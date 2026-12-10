@@ -1,0 +1,72 @@
+const express = require('express');
+const http = require('http');
+const cors = require('cors');
+const { Pool } = require('pg');
+const app = express();
+const server = http.createServer(app);
+app.use(cors());
+app.use(express.json());
+
+const dbPool = new Pool({
+    connectionString: process.env.DATABASE_URL
+});
+
+
+const PRICE_MANIFEST = {
+    "pack_1w_box": { type: "FIAT", cost_fiat: 0.99, waves_unlocked: 1, duration_days: 10 },
+
+
+    "pack_3w_pack": { type: "FIAT", cost_fiat: 1.99, waves_unlocked: 3, duration_days: 10 },
+    "pack_3w_vanguard": { type: "FIAT", cost_fiat: 2.50, waves_unlocked: 3, duration_days: 10 },
+    "pack_4w_chrono": { type: "FIAT", cost_fiat: 3.00, waves_unlocked: 4, duration_days: 10 },
+    "pack_5w_overlord": { type: "FIAT", cost_fiat: 4.00, waves_unlocked: 5, duration_days: 10 },
+    "pack_6w_apex": { type: "FIAT", cost_fiat: 4.99, waves_unlocked: 6, duration_days: 10 },
+    "pack_7w_imperial": { type: "FIAT", cost_fiat: 5.50, waves_unlocked: 7, duration_days: 14 },
+    "pack_8w_sovereign": { type: "FIAT", cost_fiat: 5.59, waves_unlocked: 8, duration_days: 14 },
+
+    "item_sundial_gallant": { type: "SCEAT", cost_sceat: 2500, waves_unlocked: 7, duration_days: 14 },
+    "item_bell_spring": { type: "SCEAT", cost_sceat: 2500 },
+
+    "item_const_token": { type: "SCEAT", cost_sceat: 600 },
+    "item_beatrice_offer": { type: "SCEAT", cost_sceat: 800 }
+};
+
+app.post('/api/shop/purchase', async (req, res) => {
+    const { player_id, product_sku_id } = req.body;
+    const item = PRICE_MANIFEST[product_sku_id];
+    if (!item) return res.status(404).json({ success: false, message: "Invalid SKU" });
+    try {
+        await dbPool.query('BEGIN');
+        if (item.type === "FIAT") {
+            await dbPool.query(`
+                INSERT INTO player_feature_unlocks (player_id, feature_id, is_unlocked, expires_at)
+                VALUES ($1, 'WAVE_DIAL_8_OVERRIDE', TRUE, CURRENT_TIMESTAMP + INTERVAL '${item.duration_days} days')
+                ON CONFLICT (player_id, feature_id) DO UPDATE SET is_unlocked = TRUE, expires_at = CURRENT_TIMESTAMP + INTERVAL '${item.duration_days} days';
+            `, [player_id]);
+        } else {
+            const balanceCheck = await dbPool.query("SELECT sceat_balance FROM players WHERE player_id = $1 FOR UPDATE;", [player_id]);
+            const currentSceat = balanceCheck.rows[0]?.sceat_balance || 0;
+
+            if (currentSceat < item.cost_sceat) {
+                await dbPool.query('ROLLBACK');
+                return res.status(400).json({ success: false, message: "Insufficient Sceats" });
+            }
+
+            await dbPool.query("UPDATE players SET sceat_balance = sceat_balance - $1 WHERE player_id = $2;", [item.cost_sceat, player_id]);
+        }
+        await dbPool.query('COMMIT');
+        return res.status(200).json({ success: true, message: "Purchase approved!" });
+
+    } catch (err) {
+        await dbPool.query('ROLLBACK');
+        return res.status(500).json({ success: false, error: err.message });
+    }
+});
+
+app.get('/status', (req, res) => {
+    res.status(200).json({ server_status: "ONLINE", network_channel: "GB1_SOVEREIGN_MIRROR" });
+});
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => {
+    console.log(`⚔️ Age of Renown Engine running on port ${PORT}`);
+});
