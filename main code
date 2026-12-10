@@ -70,3 +70,13 @@ const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
     console.log(`⚔️ Age of Renown Engine running on port ${PORT}`);
 });
+        } else if (item.type === "RUBY") {
+            const rubyCheck = await dbPool.query("SELECT ruby_balance FROM players WHERE player_id = $1 FOR UPDATE;", [player_id]);
+            const currentRubies = rubyCheck.rows[0]?.ruby_balance || 0;
+
+            if (currentRubies < item.cost_rubies) {
+                await dbPool.query('ROLLBACK');
+                return res.status(400).json({ success: false, message: "Insufficient Rubies" });
+            }
+            await dbPool.query("UPDATE players SET ruby_balance = ruby_balance - $1 WHERE player_id = $2;", [item.cost_rubies, player_id]);
+        }
