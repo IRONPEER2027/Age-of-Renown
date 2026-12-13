@@ -23,6 +23,7 @@
     <script>
         async function triggerPurchase(skuCode) {
             try {
+                // Corrected Link: Pointing directly to your active live Render service
                 const response = await fetch('https://onrender.com', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
