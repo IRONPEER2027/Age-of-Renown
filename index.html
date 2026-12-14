@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Age of Renown: Sandbox</title>
+    <style>
+        body { background-color: #0a0908; color: #ede3d0; font-family: sans-serif; text-align: center; padding-top: 40px; }
+        .hud-bar { display: flex; justify-content: space-around; max-width: 500px; margin: 0 auto 25px; background-color: #25211d; padding: 15px; border-radius: 8px; border: 2px solid #4a3f35; }
+        .btn { display: block; width: 85%; max-width: 400px; margin: 12px auto; background-color: #0d0c0a; border: 1px solid #4a3f35; padding: 15px; color: #ede3d0; font-weight: bold; cursor: pointer; border-radius: 6px; }
+        .price { color: #00ffcc; float: right; }
+    </style>
+</head>
+<body>
+    <h1>🛡️ AGE OF RENOWN</h1>
+    <div class="hud-bar">
+        <span>🪙 Gold: 2,132,443,561</span>
+        <span style="color: #ff3355;">💎 Rubies: 2,418,817</span>
+    </div>
+    <button class="btn" onclick="executeLocalSandbox('pack_8w_sovereign')">8-WAVE SOVEREIGN DIAL <span class="price">💷 £5.59</span></button>
+    <button class="btn" onclick="executeLocalSandbox('item_bell_spring')" style="color: #ffd700;">BELL OF SPRING <span class="price">⚒️ 2,500 Sceats</span></button>
+    <button class="btn" onclick="executeLocalSandbox('troop_yuletide_berserker')" style="border-color: #00ffcc;">🎁 YULETIDE BERSERKERS (x100) <span class="price">💷 £1.99</span></button>
+    <button class="btn" onclick="executeLocalSandbox('dec_grand_hearth_2026')" style="border-color: #ff3355;">🔥 GRAND YULETIDE HEARTH <span class="price">💎 15,000</span></button>
+    <script>
+        function executeLocalSandbox(skuCode) {
+            alert("⚡ Age of Renown Sandbox:\nTransaction Approved for SKU [" + skuCode + "].\nData synced successfully with local testing ledger profile!");
+        }
+    </script>
+</body>
+</html>
