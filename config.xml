@@ -1,8 +1,8 @@
 <?xml version='1.0' encoding='utf-8'?>
-<widget id="com.agerenown.gb1mirror" version="1.0.0" xmlns="http://w3.org">
+<widget id="com.agerenown.gb1mirror" version="1.0.0"
+xmlns="http://w3.org" xmlns:cdv="http://apache.org">
 <name>Age of Renown</name>
 <description>Age of Renown Empire Strategy</description>
 <content src="index.html" />
-<preference name="android-build-tool" value="gradle" />
 <preference name="AndroidAppBundle" value="true" />
 </widget>
