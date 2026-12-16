@@ -6,13 +6,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: {node-version: 20}
+        with:
+          node-version: 20
       - uses: actions/setup-java@v4
-        with: {distribution: temurin, java-version: 17}
+        with:
+          distribution: temurin
+          java-version: 17
       - run: |
+          rm -f package.json package-lock.json
           npm init -y && npm i @capacitor/core @capacitor/cli @capacitor/android
-          mkdir www && cp index.html www/
+          mkdir -p www && cp index.html www/
           npx cap init "Age of Renown" com.agerenown.gb1mirror --web-dir=www
-          npx cap add android && cd android && ./gradlew bundleRelease
+          npx cap add android
+          keytool -genkey -v -keystore android/app/k.jks -alias k -keyalg RSA -keysize 2048 -validity 10000 -storepass pass12 -keypass pass12 -dname "CN=A"
+          cd android && ./gradlew bundleRelease -Pandroid.injected.signing.store.file=k.jks -Pandroid.injected.signing.store.password=pass12 -Pandroid.injected.signing.key.alias=k -Pandroid.injected.signing.key.password=pass12
       - uses: actions/upload-artifact@v4
-        with: {name: app-aab, path: android/app/build/outputs/bundle/release/*.aab}
+        with:
+          name: app-aab
+          path: android/app/build/outputs/bundle/release/*.aab
