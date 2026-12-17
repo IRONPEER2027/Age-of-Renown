@@ -19,14 +19,10 @@ jobs:
           npx cap init "Age of Renown" com.agerenown.gb1mirror --web-dir=www
           npx cap add android
           sed -i 's/minSdkVersion = 22/minSdkVersion = 24/g' android/variables.gradle
+          cp k.jks android/app/k.jks
           cd android
-          keytool -genkey -v -keystore app/k.jks -alias k -keyalg RSA -keysize 2048 -validity 10000 -storepass pass12 -keypass pass12 -dname "CN=A"
-          keytool -export -rfc -keystore app/k.jks -alias k -storepass pass12 -file upload_certificate.pem
           ./gradlew bundleRelease -Pandroid.injected.signing.store.file=$(pwd)/app/k.jks -Pandroid.injected.signing.store.password=pass12 -Pandroid.injected.signing.key.alias=k -Pandroid.injected.signing.key.password=pass12
       - uses: actions/upload-artifact@v4
         with:
           name: app-aab
-          path: |
-            android/app/build/outputs/bundle/release/*.aab
-            android/upload_certificate.pem
-            android/app/k.jks
+          path: android/app/build/outputs/bundle/release/*.aab
