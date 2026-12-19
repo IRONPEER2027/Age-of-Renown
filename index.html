@@ -6,81 +6,112 @@
 <title>Age of Renown</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{background:#0b0908;color:#f0e6d2;font-family:system-ui,-apple-system,sans-serif;margin:0;padding:10px 10px 40px}
-.hdr{text-align:center;padding:8px 0 6px;border-bottom:1px solid #3a3026;margin-bottom:8px}
-.hdr h1{margin:0;font-size:18px;letter-spacing:1.5px;color:#e5bd53;text-shadow:0 2px 6px rgba(0,0,0,.8)}
-.hud{display:flex;justify-content:space-between;background:linear-gradient(180deg,#231d17,#16120e);padding:9px 12px;border:1.5px solid #c99e38;border-radius:10px;font-weight:700;font-size:13px;box-shadow:0 4px 12px rgba(0,0,0,.6)}
-.tabs{display:flex;overflow-x:auto;gap:6px;margin:10px 0;padding-bottom:4px;scrollbar-width:none}
+body{background:#0b0908;color:#f0e6d2;font-family:system-ui,-apple-system,sans-serif;margin:0;padding:8px 8px 74px}
+.hdr{display:flex;justify-content:space-between;align-items:center;padding:6px 4px;border-bottom:1px solid #3a3026;margin-bottom:6px;gap:6px}
+.hdr h1{margin:0;font-size:13px;letter-spacing:.4px;color:#e5bd53;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lvl{background:linear-gradient(180deg,#382914,#1f160a);border:1px solid #ffd166;padding:3px 7px;border-radius:6px;font-size:9.5px;font-weight:800;color:#ffe38f;white-space:nowrap}
+.sandbox-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:6px}
+.sb-btn{background:#18130f;border:1px solid #4d3e2e;color:#b5aa99;padding:5px 4px;border-radius:6px;font-size:10px;font-weight:800;text-align:center}
+.sb-btn.act{background:linear-gradient(180deg,#2e2212,#1a1208);border-color:#ffd166;color:#ffe38f}
+.hud{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:linear-gradient(180deg,#231d17,#15110d);padding:7px 8px;border:1.5px solid #c99e38;border-radius:9px;font-weight:700;font-size:10.5px}
+.hud div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tabs{display:flex;overflow-x:auto;gap:5px;margin:8px 0;padding-bottom:3px;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
-.tab{background:#1b1612;color:#d4af37;border:1px solid #4d3e2e;padding:7px 12px;border-radius:8px;white-space:nowrap;font-size:12px;font-weight:700}
+.tab{background:#1b1612;color:#d4af37;border:1px solid #4d3e2e;padding:6px 9px;border-radius:7px;white-space:nowrap;font-size:11px;font-weight:700}
 .tab.act{background:linear-gradient(180deg,#e5bd53,#b58924);color:#0b0908;border-color:#ffe38f}
-.card{display:flex;align-items:center;background:linear-gradient(180deg,#191511,#120f0c);border:1px solid #443729;border-radius:10px;padding:10px;margin-bottom:9px;box-shadow:0 3px 8px rgba(0,0,0,.5)}
-.card.feat{border-color:#d4af37;background:linear-gradient(180deg,#241c13,#15100b)}
-.art{width:54px;height:54px;border:1.5px solid #d4af37;border-radius:9px;display:flex;align-items:center;justify-content:center;margin-right:11px;background:radial-gradient(circle at 30% 30%,#2e251b,#120e0a);flex-shrink:0;overflow:hidden}
-.art svg{width:46px;height:46px}
-.art.em{font-size:26px}
-.inf{flex:1;min-width:0;padding-right:8px}
-.tag{display:inline-block;font-size:9px;font-weight:800;text-transform:uppercase;padding:2px 6px;border-radius:4px;background:#332719;color:#f3cb63;margin-bottom:3px;letter-spacing:.5px}
-.nm{font-weight:800;font-size:13.5px;color:#fff;line-height:1.25}
-.ds{font-size:11px;color:#b5aa99;margin-top:3px;line-height:1.3}
-.btn{background:linear-gradient(180deg,#112622,#091714);border:1.5px solid #00f0c0;color:#00f0c0;padding:9px 10px;border-radius:8px;font-weight:800;font-size:12.5px;min-width:74px;text-align:center;flex-shrink:0}
-.btn:active{transform:scale(.96)}
+.card{display:flex;align-items:center;background:linear-gradient(180deg,#191511,#120f0c);border:1px solid #443729;border-radius:9px;padding:9px;margin-bottom:8px}
+.card.feat{border-color:#d4af37;background:linear-gradient(180deg,#261d13,#15100b)}
+.card.brel{border:1.5px solid #38bdf8;background:linear-gradient(180deg,#0c1e2e,#08131d)}
+.box{background:#16120e;border:1px solid #4d3e2e;border-radius:9px;padding:10px;margin-bottom:9px}
+.box h3{margin:0 0 7px;font-size:13px;color:#e5bd53;border-bottom:1px solid #2e251c;padding-bottom:4px;display:flex;justify-content:space-between;align-items:center}
+.art{width:44px;height:44px;border:1.5px solid #d4af37;border-radius:8px;display:flex;align-items:center;justify-content:center;margin-right:9px;background:radial-gradient(circle at 30% 30%,#2e251b,#120e0a);flex-shrink:0;font-size:21px}
+.inf{flex:1;min-width:0;padding-right:6px}
+.tag{display:inline-block;font-size:8.5px;font-weight:800;text-transform:uppercase;padding:2px 5px;border-radius:4px;background:#332719;color:#f3cb63;margin-bottom:2px;margin-right:3px}
+.btag{display:inline-block;font-size:8.5px;font-weight:900;text-transform:uppercase;padding:2px 5px;border-radius:4px;background:#0284c7;color:#e0f2fe;margin-bottom:2px;margin-right:3px}
+.off{display:inline-block;font-size:8.5px;font-weight:900;padding:2px 5px;border-radius:4px;background:#b91c1c;color:#fff;margin-bottom:2px}
+.nm{font-weight:800;font-size:12.5px;color:#fff;line-height:1.2}
+.ds{font-size:10.5px;color:#b5aa99;margin-top:2px;line-height:1.3}
+.btn{background:linear-gradient(180deg,#112622,#091714);border:1.5px solid #00f0c0;color:#00f0c0;padding:7px 8px;border-radius:7px;font-weight:800;font-size:11px;min-width:68px;text-align:center;flex-shrink:0}
+.btn.full{width:100%;margin-top:6px;padding:9px;font-size:12.5px}
 .rbtn{background:linear-gradient(180deg,#2b1016,#17080b);border-color:#ff3b5c;color:#ff5470}
-.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#1c1712;border:1.5px solid #e5bd53;color:#fff;padding:10px 16px;border-radius:10px;font-size:12.5px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.85);z-index:99;display:none;white-space:nowrap}
+.gbtn{background:linear-gradient(180deg,#2b2210,#171208);border-color:#e5bd53;color:#ffe38f}
+.bbtn{background:linear-gradient(180deg,#0c293d,#071824);border-color:#38bdf8;color:#7dd3fc}
+.row{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;padding:4px 0;border-bottom:1px solid #241d16;gap:6px}
+.row:last-child{border-bottom:none}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.map-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:radial-gradient(circle at center,#1d2b18,#0d140b);border:1.5px solid #4c6b3c;border-radius:9px;padding:8px;margin-bottom:8px}
+.map-node{background:rgba(18,15,12,.92);border:1px solid #6b563c;border-radius:7px;padding:6px;text-align:center;font-size:10px}
+.map-node.mine{border-color:#ffd166;box-shadow:0 0 8px rgba(255,209,102,.25)}
+.map-node.ally{border-color:#38bdf8}
+.map-node.enemy{border-color:#ff3b5c}
+.nav{position:fixed;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(6,1fr);background:#14100c;border-top:1.5px solid #c99e38;z-index:50}
+.nb{background:none;border:none;color:#a89b87;padding:6px 1px;font-size:9.5px;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:2px}
+.nb span{font-size:15px}
+.nb.act{color:#ffe38f;background:#261d13}
+.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#1c1712;border:1.5px solid #e5bd53;color:#fff;padding:9px 14px;border-radius:9px;font-size:11.5px;font-weight:800;box-shadow:0 6px 20px rgba(0,0,0,.9);z-index:99;display:none;max-width:92%;text-align:center}
+select,input{background:#211a14;color:#fff;border:1px solid #5c4936;padding:6px;border-radius:6px;font-size:11.5px;width:100%}
 </style>
 </head>
 <body>
-<div class="hdr"><h1>⚔️ AGE OF RENOWN ⚔️</h1></div>
-<div class="hud">
-  <span>🪙 <span id="gd">2,132,443,561</span></span>
-  <span style="color:#ff5470">💎 <span id="rb">2,418,817</span></span>
+
+<div class="hdr">
+  <h1 id="hdr_title">👑 SIR G OF MALTBY</h1>
+  <div class="lvl" id="hdr_badge">LVL 70 • LEG 950 • SOVEREIGN</div>
 </div>
-<div class="tabs" id="tb"></div>
-<div id="ls"></div>
+
+<div class="sandbox-bar">
+  <button class="sb-btn act" id="sb_founder" onclick="switchAccount('founder')">👑 Sir G (Founder)</button>
+  <button class="sb-btn" id="sb_ally" onclick="switchAccount('ally')">🛡️ Lady Rowena (Ally)</button>
+  <button class="sb-btn" id="sb_rival" onclick="switchAccount('rival')">⚔️ Lord Ironclad (PvP)</button>
+</div>
+
+<div class="hud">
+  <div>🪙 <span id="h_gd">MAX 9.99B</span></div>
+  <div style="color:#ff5470">💎 <span id="h_rb">MAX 999M</span></div>
+  <div style="color:#ffd166">🍺 <span id="h_md">∞ UNLIM</span></div>
+  <div>🪵 <span id="h_wd">∞ UNLIM</span></div>
+  <div>🪨 <span id="h_st">∞ UNLIM</span></div>
+  <div style="color:#80ed99">🍖 <span id="h_fd">∞ UNLIM</span></div>
+</div>
+
+<div id="view"></div>
+
+<div class="nav">
+  <button class="nb act" onclick="go('castle',this)"><span>🗺️</span>Kingdoms</button>
+  <button class="nb" onclick="go('inn',this)"><span>🏰</span>Buildings</button>
+  <button class="nb" onclick="go('mon',this)"><span>🗿</span>Comps</button>
+  <button class="nb" onclick="go('atk',this)"><span>⚔️</span>War Room</button>
+  <button class="nb" onclick="go('forge',this)"><span>🔷</span>Blue Relics</button>
+  <button class="nb" onclick="go('shop',this)"><span>🛒</span>Shop</button>
+</div>
+
 <div class="toast" id="tst"></div>
 
 <script>
-let rub=2418817,gold=2132443561;
+const MASTER_TROOPS = [
+  {id:'demon_horror',name:'Demon Horror',cat:'horror',role:'atk',type:'melee',atk:155,defM:18,defR:12,food:5,cost:450},
+  {id:'deathly_horror',name:'Deathly Horror',cat:'horror',role:'atk',type:'ranged',atk:148,defM:14,defR:20,food:5,cost:450},
+  {id:'vet_demon_horror',name:'Veteran Demon Horror',cat:'horror',role:'atk',type:'melee',atk:182,defM:25,defR:18,food:5,cost:650},
+  {id:'vet_deathly_horror',name:'Veteran Deathly Horror',cat:'horror',role:'atk',type:'ranged',atk:175,defM:20,defR:26,food:5,cost:650},
+  {id:'shield_maiden',name:'Shield-Maiden (Mead)',cat:'mead',role:'both',type:'melee',atk:195,defM:185,defR:165,food:6,cost:800},
+  {id:'valkyrie_ranger',name:'Valkyrie Ranger (Mead)',cat:'mead',role:'both',type:'ranged',atk:190,defM:160,defR:190,food:6,cost:800},
+  {id:'mead_berserker',name:'Mead Berserker (Beef)',cat:'mead',role:'both',type:'melee',atk:215,defM:170,defR:155,food:6,cost:950},
+  {id:'relic_axeman',name:'Relic Axeman',cat:'barracks',role:'atk',type:'melee',atk:168,defM:24,defR:19,food:4,cost:500},
+  {id:'relic_shortbow',name:'Relic Shortbowman',cat:'barracks',role:'atk',type:'ranged',atk:162,defM:21,defR:25,food:4,cost:500},
+  {id:'relic_hammerman',name:'Relic Hammerman',cat:'barracks',role:'def',type:'melee',atk:22,defM:176,defR:164,food:4,cost:520},
+  {id:'relic_longbow',name:'Relic Longbowman',cat:'barracks',role:'def',type:'ranged',atk:20,defM:162,defR:180,food:4,cost:520},
+  {id:'vet_halberdier',name:'Veteran Halberdier',cat:'barracks',role:'def',type:'melee',atk:19,defM:148,defR:136,food:4,cost:360},
+  {id:'vet_longbowman',name:'Veteran Longbowman',cat:'barracks',role:'def',type:'ranged',atk:18,defM:134,defR:152,food:4,cost:360},
+  {id:'vet_twohand',name:'Veteran Two-Handed Swordsman',cat:'barracks',role:'atk',type:'melee',atk:146,defM:20,defR:16,food:4,cost:360},
+  {id:'shadow_rogue',name:'Shadow Rogue (Mercenary)',cat:'shadow',role:'atk',type:'melee',atk:152,defM:15,defR:15,food:0,cost:400},
+  {id:'shadow_felon',name:'Shadow Felon (Mercenary)',cat:'shadow',role:'atk',type:'ranged',atk:149,defM:15,defR:15,food:0,cost:400},
+  {id:'demon_shadow',name:'Demon Shadow (Mercenary)',cat:'shadow',role:'atk',type:'melee',atk:178,defM:22,defR:18,food:0,cost:700},
+  {id:'deathly_shadow',name:'Deathly Shadow (Mercenary)',cat:'shadow',role:'atk',type:'ranged',atk:172,defM:18,defR:22,food:0,cost:700},
+  {id:'great_rift_dragon',name:'Great Rift Dragon (PvP Def Only)',cat:'dragon',role:'def',type:'melee',atk:0,defM:340,defR:320,food:0,cost:2500},
+  {id:'baby_dragon',name:'Baby Dragon Claw (PvP Def Only)',cat:'dragon',role:'def',type:'ranged',atk:0,defM:260,defR:285,food:0,cost:1800},
+  {id:'spore_gnasher',name:'Spore Gnasher (PvP Def Only)',cat:'dragon',role:'def',type:'melee',atk:0,defM:245,defR:230,food:0,cost:1500},
+  {id:'rift_witch',name:'Rift Mistress Witch (PvP Def Only)',cat:'dragon',role:'def',type:'ranged',atk:0,defM:235,defR:265,food:0,cost:1600}
+];
 
-const ART={
-  phantom:`<svg viewBox="0 0 64 64"><defs><radialGradient id="pg" cx="50%" cy="40%" r="55%"><stop offset="0%" stop-color="#6ef7e8"/><stop offset="100%" stop-color="#132229"/></radialGradient></defs><rect width="64" height="64" rx="10" fill="url(#pg)"/><path d="M12 52V26l6-6 6 6v8h16v-8l6-6 6 6v26H12z" fill="#182b33" stroke="#7efcf0" stroke-width="2"/><path d="M24 52V38a8 8 0 0 1 16 0v14" fill="#0b1519"/><circle cx="27" cy="24" r="2.5" fill="#7efcf0"/><circle cx="37" cy="24" r="2.5" fill="#7efcf0"/><path d="M10 14c12-6 32-6 44 0" stroke="#7efcf0" stroke-width="2" fill="none" stroke-dasharray="4 3"/></svg>`,
-  rampart:`<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="10" fill="#291d14"/><path d="M8 54V22h8v6h8v-6h16v6h8v-6h8v32H8z" fill="#8c6d46" stroke="#f5cb5c" stroke-width="2"/><rect x="26" y="36" width="12" height="18" fill="#2b1e12" stroke="#f5cb5c" stroke-width="1.5"/><path d="M16 16l16-8 16 8" stroke="#f5cb5c" stroke-width="2.5" fill="none"/></svg>`,
-  dragonlook:`<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="10" fill="#1f1116"/><path d="M14 52V24l9-9 9 9 9-9 9 9v28H14z" fill="#2c1d24" stroke="#ff4d6d" stroke-width="2"/><path d="M18 18c-6-6-10-2-8 4M46 18c6-6 10-2 8 4" stroke="#ff9e00" stroke-width="2.5" fill="none"/><polygon points="32,26 26,38 38,38" fill="#ff4d6d"/></svg>`,
-  frostlook:`<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="10" fill="#102536"/><path d="M14 52L22 18l10 12 10-12 8 34H14z" fill="#48cae4" stroke="#caf0f8" stroke-width="2"/><path d="M32 10v44M14 32h36" stroke="#ffffff" stroke-width="1.5" opacity=".7"/></svg>`,
-  goldcap:`<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="10" fill="#2e210a"/><path d="M10 52V26l11-10 11 10 11-10 11 10v26H10z" fill="#d4af37" stroke="#fff3b0" stroke-width="2"/><polygon points="32,6 27,15 37,15" fill="#fff3b0"/><rect x="27" y="36" width="10" height="16" fill="#4a3508"/></svg>`,
-  harvest:`<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="10" fill="#2b210e"/><ellipse cx="32" cy="36" rx="18" ry="14" fill="#e09f3e" stroke="#fff3b0" stroke-width="2"/><path d="M16 32h32M15 38h34M18 44h28" stroke="#542e07" stroke-width="2"/><path d="M26 18c4-6 8-6 12 0" stroke="#9ef01a" stroke-width="3" fill="none"/></svg>`,
-  complook:`<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="10" fill="#261313"/><path d="M18 10v44" stroke="#f5cb5c" stroke-width="3"/><path d="M18 12h30l-6 11 6 11H18z" fill="#d62828" stroke="#f5cb5c" stroke-width="2"/><circle cx="31" cy="23" r="4" fill="#f5cb5c"/></svg>`,
-  dial:`<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="10" fill="#1c1610"/><circle cx="32" cy="32" r="22" fill="#2b2116" stroke="#e5bd53" stroke-width="2.5"/><circle cx="32" cy="32" r="14" fill="none" stroke="#00f0c0" stroke-width="1.5" stroke-dasharray="3 3"/><polygon points="32,12 36,32 32,36 28,32" fill="#ff4d6d"/><circle cx="32" cy="32" r="3.5" fill="#e5bd53"/></svg>`,
-  toolbox:`<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="10" fill="#1d1915"/><rect x="12" y="22" width="40" height="28" rx="4" fill="#6f4e37" stroke="#e5bd53" stroke-width="2"/><path d="M24 22v-6h16v6" stroke="#e5bd53" stroke-width="2.5" fill="none"/><rect x="28" y="31" width="8" height="9" fill="#e5bd53"/></svg>`,
-  sundial:`<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="10" fill="#151b26"/><circle cx="32" cy="34" r="20" fill="#293241" stroke="#e5bd53" stroke-width="2"/><path d="M32 34L44 16" stroke="#ff9e00" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="34" r="4" fill="#e5bd53"/></svg>`,
-  beef:`<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="10" fill="#2b1212"/><path d="M16 40c0-12 10-20 22-20 8 0 12 6 12 12 0 10-12 16-24 16-6 0-10-3-10-8z" fill="#c1121f" stroke="#fdf0d5" stroke-width="2"/><circle cx="38" cy="29" r="3.5" fill="#fdf0d5"/></svg>`,
-  dragon:`<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="10" fill="#240e13"/><path d="M14 44c4-16 14-26 30-26l-6 10 10 4-12 8c-6 4-14 6-22 4z" fill="#e63946" stroke="#ffb703" stroke-width="2"/><circle cx="36" cy="24" r="2.5" fill="#ffb703"/></svg>`
-};
-
-const I=[
-  ['Mix','👑','Grand Sovereign Chest','1.5M Rubies, 500 Affluence (Halved), 100k Relic, 2.5k Sceats, 500 Tokens','£40.00',0,1],
-  ['Mix','👑','Imperial War Chest','1.2M Rubies, 400 Affluence (Halved), 150k Horrors, 50 Offerings, 10k Tools','£40.00',0,1],
-  ['Mix','⚔️','Warlord Dominion Pack','450k Rubies, 0 Affluence (Removed), 40k Relic L10, 800 Sceats, 150 Tokens','£20.00',0],
-  ['Adv','🎖️','Nomad Invasion Advisor','+50% Khan Tablets & Fury Booster','£3.00',0],
-  ['Adv','🎖️','Samurai Invasion Advisor','+50% Samurai Tokens & Daimyo Points','£3.00',0],
-  ['Adv','🎖️','War of the Realms Advisor','+50% Glory Points & Foreign Castle Loot','£3.00',0],
-  ['Adv','🎖️','Bloodcrow Invasion Advisor','+50% Glory & Bloodcrow Chests','£3.00',0],
-  ['Adv','🎖️','Battle for Berimond Advisor','+50% Gallantry Points & Auxiliaries','£3.00',0],
-  ['Adv','🎖️','Outer Realms Advisor','+50% Inheritance & Rank Points','£3.00',0],
-  ['Adv','🎖️','Storm Islands Advisor','+50% Aquamarine Cargo & Resource Haul','£3.00',0],
-  ['Gen','🍺','Patrons Starter Tab','25x General Offerings (Ulrich, Ludwig & Beatrice)','£3.99',0],
-  ['Gen','🍺','Generals Feast Crate','100x Mixed Offerings + 50,000 General XP','£8.00',0],
-  ['Gen','🍺','High Commanders Tribute','300x Premium General Offerings + 250k XP','£20.00',0],
-  ['Gen','⭐','Star Ascension Vault','150x Universal General Shards + 100 Offerings','£32.00',0],
-  ['Rub','💎','Squires Ruby Pouch','15,000 Rubies','£3.99',0],
-  ['Rub','💎','Knights Ruby Coffer','50,000 Rubies + 5,000 Coins','£9.99',0],
-  ['Rub','💎','Barons Ruby Chest','130,000 Rubies + 25 Construction Tokens','£8.00',0],
-  ['Rub','💎','Dukes Ruby Treasury','350,000 Rubies + 100 Upgrade Tokens','£20.00',0],
-  ['Rub','💎','Kings Imperial Vault','850,000 Rubies + 500 Sceats + 250 Tokens','£40.00',0],
-  ['Rub','🔨','Master Architect Token Pack','500 Build Tokens + 1,000 Upgrade Tokens + 1,000 Sceats','£12.00',0],
-  ['Beef','svg:beef','Early Beef Starter Pack','10k Melee + 10k Ranged L1 Beef, 100k Mead, 7d +30% Front Wall Look','£9.99',0,1],
-  ['Beef','svg:dragon','Crown of Empire Dragon Pack','15k Melee + 15k Ranged Dragons (PvP & Def), 300k Mead, 14d Flank/Court Look','£14.99',0,1],
-  ['Beef','svg:dragon','Elder Crimson Dragon Flight','2,500 Elder Fire Dragons + 2,500 Glacial Wyrms (Dual PvP & Defence)','£8.00',0],
-  ['Beef','👾','Abyssal Rift Fiend Vanguard','5,000 Rift Stalkers + 5,000 Void Guardians (Dual PvP & Defence)','£5.99',0],
-  ['Beef','⚔️','Relic L10-11 Melee & Ranged','15k Relic Hammer/Axe + 15k Relic Long/Shortbowmen','£12.00',0],
-  ['Beef','🐻','Level 10 Armored Frost Bears','10,000 Armored Frost Bears + 5,000 Valkyrie Snipers','£8.00',0],
+const MASTER_TOOLS = [
