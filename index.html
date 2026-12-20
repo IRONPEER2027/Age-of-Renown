@@ -6,7 +6,7 @@
 <title>Age of Renown</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{background:#0b0908;color:#f0e6d2;font-family:system-ui,-apple-system,sans-serif;margin:0;padding:8px 8px 74px}
+body{background:#0b0908;color:#f0e6d2;font-family:system-ui,-apple-system,sans-serif;margin:0;padding:8px 8px 74px;max-width:960px;margin-left:auto;margin-right:auto}
 .hdr{display:flex;justify-content:space-between;align-items:center;padding:6px 4px;border-bottom:1px solid #3a3026;margin-bottom:6px;gap:6px}
 .hdr h1{margin:0;font-size:13px;letter-spacing:.4px;color:#e5bd53;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lvl{background:linear-gradient(180deg,#382914,#1f160a);border:1px solid #ffd166;padding:3px 7px;border-radius:6px;font-size:9.5px;font-weight:800;color:#ffe38f;white-space:nowrap}
@@ -39,25 +39,24 @@ body{background:#0b0908;color:#f0e6d2;font-family:system-ui,-apple-system,sans-s
 .row{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;padding:4px 0;border-bottom:1px solid #241d16;gap:6px}
 .row:last-child{border-bottom:none}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
 .map-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:radial-gradient(circle at center,#1d2b18,#0d140b);border:1.5px solid #4c6b3c;border-radius:9px;padding:8px;margin-bottom:8px}
 .map-node{background:rgba(18,15,12,.92);border:1px solid #6b563c;border-radius:7px;padding:6px;text-align:center;font-size:10px}
 .map-node.mine{border-color:#ffd166;box-shadow:0 0 8px rgba(255,209,102,.25)}
 .map-node.ally{border-color:#38bdf8}
 .map-node.enemy{border-color:#ff3b5c}
-.nav{position:fixed;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(6,1fr);background:#14100c;border-top:1.5px solid #c99e38;z-index:50}
+.nav{position:fixed;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(6,1fr);background:#14100c;border-top:1.5px solid #c99e38;z-index:50;max-width:960px;margin:0 auto}
 .nb{background:none;border:none;color:#a89b87;padding:6px 1px;font-size:9.5px;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:2px}
 .nb span{font-size:15px}
 .nb.act{color:#ffe38f;background:#261d13}
 .toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#1c1712;border:1.5px solid #e5bd53;color:#fff;padding:9px 14px;border-radius:9px;font-size:11.5px;font-weight:800;box-shadow:0 6px 20px rgba(0,0,0,.9);z-index:99;display:none;max-width:92%;text-align:center}
-select,input{background:#211a14;color:#fff;border:1px solid #5c4936;padding:6px;border-radius:6px;font-size:11.5px;width:100%}
+.ad-modal{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:120;display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center}
 </style>
 </head>
 <body>
 
 <div class="hdr">
   <h1 id="hdr_title">👑 SIR G OF MALTBY</h1>
-  <div class="lvl" id="hdr_badge">LVL 70 • LEG 950 • SOVEREIGN</div>
+  <div class="lvl" id="hdr_badge">LVL 70 • LEG 950 • FOUNDER</div>
 </div>
 
 <div class="sandbox-bar">
@@ -83,35 +82,187 @@ select,input{background:#211a14;color:#fff;border:1px solid #5c4936;padding:6px;
   <button class="nb" onclick="go('mon',this)"><span>🗿</span>Comps</button>
   <button class="nb" onclick="go('atk',this)"><span>⚔️</span>War Room</button>
   <button class="nb" onclick="go('forge',this)"><span>🔷</span>Blue Relics</button>
-  <button class="nb" onclick="go('shop',this)"><span>🛒</span>Shop</button>
+  <button class="nb" onclick="go('shop',this)"><span>🛒</span>Shop & Ads</button>
 </div>
 
 <div class="toast" id="tst"></div>
 
+<div class="ad-modal" id="ad_modal">
+  <div style="font-size:38px;margin-bottom:8px">🎬</div>
+  <div id="ad_title" style="font-size:16px;font-weight:900;color:#ffd166;margin-bottom:6px">Rewarded Video Playing...</div>
+  <div id="ad_sub" style="font-size:12px;color:#b5aa99;margin-bottom:14px">Completing reward in 3 seconds...</div>
+  <div id="ad_timer" style="font-size:28px;font-weight:900;color:#00f0c0">3s</div>
+</div>
+
 <script>
 const MASTER_TROOPS = [
-  {id:'demon_horror',name:'Demon Horror',cat:'horror',role:'atk',type:'melee',atk:155,defM:18,defR:12,food:5,cost:450},
-  {id:'deathly_horror',name:'Deathly Horror',cat:'horror',role:'atk',type:'ranged',atk:148,defM:14,defR:20,food:5,cost:450},
-  {id:'vet_demon_horror',name:'Veteran Demon Horror',cat:'horror',role:'atk',type:'melee',atk:182,defM:25,defR:18,food:5,cost:650},
-  {id:'vet_deathly_horror',name:'Veteran Deathly Horror',cat:'horror',role:'atk',type:'ranged',atk:175,defM:20,defR:26,food:5,cost:650},
-  {id:'shield_maiden',name:'Shield-Maiden (Mead)',cat:'mead',role:'both',type:'melee',atk:195,defM:185,defR:165,food:6,cost:800},
-  {id:'valkyrie_ranger',name:'Valkyrie Ranger (Mead)',cat:'mead',role:'both',type:'ranged',atk:190,defM:160,defR:190,food:6,cost:800},
-  {id:'mead_berserker',name:'Mead Berserker (Beef)',cat:'mead',role:'both',type:'melee',atk:215,defM:170,defR:155,food:6,cost:950},
-  {id:'relic_axeman',name:'Relic Axeman',cat:'barracks',role:'atk',type:'melee',atk:168,defM:24,defR:19,food:4,cost:500},
-  {id:'relic_shortbow',name:'Relic Shortbowman',cat:'barracks',role:'atk',type:'ranged',atk:162,defM:21,defR:25,food:4,cost:500},
-  {id:'relic_hammerman',name:'Relic Hammerman',cat:'barracks',role:'def',type:'melee',atk:22,defM:176,defR:164,food:4,cost:520},
-  {id:'relic_longbow',name:'Relic Longbowman',cat:'barracks',role:'def',type:'ranged',atk:20,defM:162,defR:180,food:4,cost:520},
-  {id:'vet_halberdier',name:'Veteran Halberdier',cat:'barracks',role:'def',type:'melee',atk:19,defM:148,defR:136,food:4,cost:360},
-  {id:'vet_longbowman',name:'Veteran Longbowman',cat:'barracks',role:'def',type:'ranged',atk:18,defM:134,defR:152,food:4,cost:360},
-  {id:'vet_twohand',name:'Veteran Two-Handed Swordsman',cat:'barracks',role:'atk',type:'melee',atk:146,defM:20,defR:16,food:4,cost:360},
-  {id:'shadow_rogue',name:'Shadow Rogue (Mercenary)',cat:'shadow',role:'atk',type:'melee',atk:152,defM:15,defR:15,food:0,cost:400},
-  {id:'shadow_felon',name:'Shadow Felon (Mercenary)',cat:'shadow',role:'atk',type:'ranged',atk:149,defM:15,defR:15,food:0,cost:400},
-  {id:'demon_shadow',name:'Demon Shadow (Mercenary)',cat:'shadow',role:'atk',type:'melee',atk:178,defM:22,defR:18,food:0,cost:700},
-  {id:'deathly_shadow',name:'Deathly Shadow (Mercenary)',cat:'shadow',role:'atk',type:'ranged',atk:172,defM:18,defR:22,food:0,cost:700},
-  {id:'great_rift_dragon',name:'Great Rift Dragon (PvP Def Only)',cat:'dragon',role:'def',type:'melee',atk:0,defM:340,defR:320,food:0,cost:2500},
-  {id:'baby_dragon',name:'Baby Dragon Claw (PvP Def Only)',cat:'dragon',role:'def',type:'ranged',atk:0,defM:260,defR:285,food:0,cost:1800},
-  {id:'spore_gnasher',name:'Spore Gnasher (PvP Def Only)',cat:'dragon',role:'def',type:'melee',atk:0,defM:245,defR:230,food:0,cost:1500},
-  {id:'rift_witch',name:'Rift Mistress Witch (PvP Def Only)',cat:'dragon',role:'def',type:'ranged',atk:0,defM:235,defR:265,food:0,cost:1600}
+  {id:'demon_horror',name:'Demon Horror',cat:'horror',role:'atk',type:'melee',atk:155,defM:18,defR:12,food:5},
+  {id:'deathly_horror',name:'Deathly Horror',cat:'horror',role:'atk',type:'ranged',atk:148,defM:14,defR:20,food:5},
+  {id:'vet_demon_horror',name:'Veteran Demon Horror',cat:'horror',role:'atk',type:'melee',atk:182,defM:25,defR:18,food:5},
+  {id:'vet_deathly_horror',name:'Veteran Deathly Horror',cat:'horror',role:'atk',type:'ranged',atk:175,defM:20,defR:26,food:5},
+  {id:'shield_maiden',name:'Shield-Maiden (Mead)',cat:'mead',role:'both',type:'melee',atk:195,defM:185,defR:165,food:6},
+  {id:'valkyrie_ranger',name:'Valkyrie Ranger (Mead)',cat:'mead',role:'both',type:'ranged',atk:190,defM:160,defR:190,food:6},
+  {id:'mead_berserker',name:'Mead Berserker (Beef)',cat:'mead',role:'both',type:'melee',atk:215,defM:170,defR:155,food:6},
+  {id:'relic_axeman',name:'Relic Axeman',cat:'barracks',role:'atk',type:'melee',atk:168,defM:24,defR:19,food:4},
+  {id:'relic_shortbow',name:'Relic Shortbowman',cat:'barracks',role:'atk',type:'ranged',atk:162,defM:21,defR:25,food:4},
+  {id:'relic_hammerman',name:'Relic Hammerman',cat:'barracks',role:'def',type:'melee',atk:22,defM:176,defR:164,food:4},
+  {id:'relic_longbow',name:'Relic Longbowman',cat:'barracks',role:'def',type:'ranged',atk:20,defM:162,defR:180,food:4},
+  {id:'vet_halberdier',name:'Veteran Halberdier',cat:'barracks',role:'def',type:'melee',atk:19,defM:148,defR:136,food:4},
+  {id:'vet_longbowman',name:'Veteran Longbowman',cat:'barracks',role:'def',type:'ranged',atk:18,defM:134,defR:152,food:4},
+  {id:'vet_twohand',name:'Veteran Two-Handed Swordsman',cat:'barracks',role:'atk',type:'melee',atk:146,defM:20,defR:16,food:4},
+  {id:'shadow_rogue',name:'Shadow Rogue (Mercenary)',cat:'shadow',role:'atk',type:'melee',atk:152,defM:15,defR:15,food:0},
+  {id:'shadow_felon',name:'Shadow Felon (Mercenary)',cat:'shadow',role:'atk',type:'ranged',atk:149,defM:15,defR:15,food:0},
+  {id:'demon_shadow',name:'Demon Shadow (Mercenary)',cat:'shadow',role:'atk',type:'melee',atk:178,defM:22,defR:18,food:0},
+  {id:'deathly_shadow',name:'Deathly Shadow (Mercenary)',cat:'shadow',role:'atk',type:'ranged',atk:172,defM:18,defR:22,food:0},
+  {id:'great_rift_dragon',name:'Great Rift Dragon (PvP Def Only)',cat:'dragon',role:'def',type:'melee',atk:0,defM:340,defR:320,food:0},
+  {id:'baby_dragon',name:'Baby Dragon Claw (PvP Def Only)',cat:'dragon',role:'def',type:'ranged',atk:0,defM:260,defR:285,food:0},
+const WEBSHOP_MIRROR = [
+  { id: 'ws_rb_1', cat: 'Webshop Rubies', name: 'Pouch of 1,500 Rubies', price: '£0.99', cur: 'GBP', give: { rub: 1500 } },
+  { id: 'ws_rb_2', cat: 'Webshop Rubies', name: 'Chest of 6,500 Rubies', price: '£3.99', cur: 'GBP', give: { rub: 6500 } },
+  { id: 'ws_rb_3', cat: 'Webshop Rubies', name: 'Coffer of 15,000 Rubies', price: '£7.99', cur: 'GBP', give: { rub: 15000 } },
+  { id: 'ws_rb_4', cat: 'Webshop Rubies', name: 'Vault of 32,000 Rubies', price: '£15.99', cur: 'GBP', give: { rub: 32000 } },
+  { id: 'ws_rb_5', cat: 'Webshop Rubies', name: 'Royal Treasury 50,000 Rubies', price: '£24.99', cur: 'GBP', give: { rub: 50000 } },
+  { id: 'ws_rb_6', cat: 'Webshop Rubies', name: 'Sovereign Hoard 112,000 Rubies', price: '£49.99', cur: 'GBP', give: { rub: 112000 } },
+
+  { id: 'dial_1w', cat: 'Wave Dials (7d/14d)', name: '1 Wave Dial (7 Days)', price: '£0.99', cur: 'GBP', waves: 1, cap: 26000 },
+  { id: 'dial_3w', cat: 'Wave Dials (7d/14d)', name: '3 Wave Dial (7 Days)', price: '£1.99', cur: 'GBP', waves: 3, cap: 26000 },
+  { id: 'dial_5w', cat: 'Wave Dials (7d/14d)', name: '5 Wave Dial (7 Days)', price: '£3.99', cur: 'GBP', waves: 5, cap: 26000 },
+  { id: 'dial_6w', cat: 'Wave Dials (7d/14d)', name: '6 Wave Assault (+50 Tools/Box, +20% Final, +50% Flank • 7d)', price: '£3.99', cur: 'GBP', waves: 6, cap: 26000 },
+  { id: 'dial_7w', cat: 'Wave Dials (7d/14d)', name: '7 Wave Dial (Unlocks 28k Cap • 14 Days)', price: '£4.99', cur: 'GBP', waves: 7, cap: 28000 },
+  { id: 'dial_8w', cat: 'Wave Dials (7d/14d)', name: '8 Wave Sovereign (+20% Front/Flank, +10% CY Str/Cap • 14d)', price: '£5.99', cur: 'GBP', waves: 8, cap: 28000 },
+
+  { id: 'lk_30u', cat: 'Castle Looks', name: 'Vanguard Look (+30% Unit Cap • Permanent)', price: '£3.99', cur: 'GBP' },
+  { id: 'lk_50cy', cat: 'Castle Looks', name: 'Courtyard Bastion Look (+50% CY Str • Permanent)', price: '£3.99', cur: 'GBP' },
+  { id: 'lk_flank', cat: 'Castle Looks', name: 'Flank & CY Look (+20% Front/Flank, +10% CY • Perm)', price: '£4.99', cur: 'GBP' },
+  { id: 'lk_war', cat: 'Castle Looks', name: 'Warlord Look (+30% Front/Flank/CY Str • Permanent)', price: '£5.99', cur: 'GBP' },
+  { id: 'lk_marsh', cat: 'Castle Looks', name: 'Grand Marshal Look (+50% CY, +20% Ranged/Melee • Perm)', price: '£7.99', cur: 'GBP' },
+  { id: 'lk_imp', cat: 'Castle Looks', name: 'Imperial Citadel (+50% CY/Ranged/Melee/Wall/Moat/Gate • Perm)', price: '£9.99', cur: 'GBP' },
+  { id: 'lk_mir', cat: 'Castle Looks', name: 'Mirage Disruption Look (-2 Waves, -50 Tools/Box on Attacker • 7d)', price: '£3.99', cur: 'GBP' },
+
+  { id: 'adv_rb', cat: 'Advisors (£2.99)', name: 'Robber Baron Advisor (7 Days)', price: '£2.99', cur: 'GBP' },
+  { id: 'adv_st', cat: 'Advisors (£2.99)', name: 'Storm Islands Advisor (Until Comp Ends)', price: '£2.99', cur: 'GBP' },
+  { id: 'adv_bz', cat: 'Advisors (£2.99)', name: 'Blitz Outer Realms Advisor (Until Comp Ends)', price: '£2.99', cur: 'GBP' },
+  { id: 'adv_hz', cat: 'Advisors (£2.99)', name: 'Beyond the Horizon Advisor (Until Comp Ends)', price: '£2.99', cur: 'GBP' },
+  { id: 'adv_sm', cat: 'Advisors (£2.99)', name: 'Samurai Invasion Advisor (Until Comp Ends)', price: '£2.99', cur: 'GBP' },
+  { id: 'adv_nm', cat: 'Advisors (£2.99)', name: 'Nomad Invasion Advisor (Until Comp Ends)', price: '£2.99', cur: 'GBP' },
+  { id: 'adv_gl', cat: 'Advisors (£2.99)', name: 'Glory / Bloodcrow Advisor (Until Comp Ends)', price: '£2.99', cur: 'GBP' },
+  { id: 'adv_bc', cat: 'Advisors (£2.99)', name: 'Blade Coast Advisor (Until Comp Ends)', price: '£2.99', cur: 'GBP' },
+  { id: 'adv_bm', cat: 'Advisors (£2.99)', name: 'Berimond Advisor (Until Comp Ends)', price: '£2.99', cur: 'GBP' },
+  { id: 'adv_tw', cat: 'Advisors (£2.99)', name: 'Alliance 400k Tower Advisor (Until Comp Ends)', price: '£2.99', cur: 'GBP' },
+
+  { id: 'bs_rel_10k', cat: 'Bestseller Troops', name: '10,000x Lvl 10 Relic Units (Hammer/Bow/Axe/Shortbow)', price: '8,750 Rubies', cur: 'RUB', cost: 8750, give: { atkMix: 5000, defMix: 5000 } },
+  { id: 'bs_hor_10k', cat: 'Bestseller Troops', name: '10,000x Veteran Demon & Deathly Horrors', price: '6,600 Rubies', cur: 'RUB', cost: 6600, give: { atkMix: 10000 } },
+  { id: 'bs_ban_5k', cat: 'Bestseller Flags/Chests', name: "5,000x Emperor's & Viscount's Glory Banners (+10%)", price: '24,750 Rubies', cur: 'RUB', cost: 24750, give: { flagsCount: 5000 } },
+  { id: 'bs_ch_5k', cat: 'Bestseller Flags/Chests', name: '5,000x Huge Nomad & Samurai Chests + Savior of Berimond', price: '16,250 Rubies', cur: 'RUB', cost: 16250, give: { chestsCount: 5000 } },
+  { id: 'bs_aff_60', cat: 'Webshop Bundles', name: '60k Anniversary Bundle (60 Affluence + 60 Wheel Tickets)', price: '60,000 Rubies', cur: 'RUB', cost: 60000, give: { chestsCount: 60, toolsCount: 15000 } },
+  { id: 'bs_gen_150', cat: 'Webshop Bundles', name: '150k Generals Bundle (115k General XP + 30 Krith Offerings)', price: '150,000 Rubies', cur: 'RUB', cost: 150000, give: { generalsLvl: 10 } }
 ];
 
-const MASTER_TOOLS = [
+const NPC_TARGETS = [
+  { id: 'rb_green', cdKey: 'rb', name: 'Green Robber Baron Lvl 81', realm: 'Green', rubyChance: 0, rubies: 0, gold: 45000, def: 1200 },
+  { id: 'rb_ice', cdKey: 'rb', name: 'Ice Barbarian Tower Lvl 81', realm: 'Ice', rubyChance: 15, rubies: 4, gold: 65000, def: 2400 },
+  { id: 'rb_sands', cdKey: 'rb', name: 'Desert Renegade Tower Lvl 81', realm: 'Sands', rubyChance: 15, rubies: 6, gold: 85000, def: 3200 },
+  { id: 'rb_fire', cdKey: 'rb', name: 'Fire Cultist Tower Lvl 81', realm: 'Fire', rubyChance: 15, rubies: 8, gold: 110000, def: 4500 },
+  { id: 'camp_nomad', cdKey: 'nomad', name: 'Nomad Invasion Camp Lvl 90', realm: 'Event', rubyChance: 0, rubies: 0, gold: 140000, def: 6500 },
+  { id: 'camp_khan', cdKey: 'khan', name: "Khan's Fortress Camp", realm: 'Event', rubyChance: 0, rubies: 0, gold: 220000, def: 12000 },
+  { id: 'camp_samurai', cdKey: 'samurai', name: 'Samurai Daimyo Camp Lvl 90', realm: 'Event', rubyChance: 0, rubies: 0, gold: 150000, def: 7000 },
+  { id: 'fort_ice', cdKey: null, name: 'Everwinter Ice Fortress', realm: 'Ice', rubyChance: 100, rubies: 50, gold: 250000, def: 18000 },
+  { id: 'fort_sands', cdKey: null, name: 'Burning Sands Fortress', realm: 'Sands', rubyChance: 100, rubies: 100, gold: 400000, def: 28000 },
+  { id: 'fort_fire', cdKey: null, name: 'Fire Peaks Dragon Lair', realm: 'Fire', rubyChance: 100, rubies: 150, gold: 650000, def: 42000 }
+];
+
+function getAcc() { return ACCOUNTS[CUR_ACC]; }
+function fmt(n) {
+  if (n >= 1e9) return (n / 1e9).toFixed(2) + 'B';
+  if (n >= 1e6) return (n / 1e6).toFixed(2) + 'M';
+  if (n >= 1e3) return (n / 1e3).toFixed(1) + 'K';
+  return n.toLocaleString();
+}
+function toast(msg) {
+  const t = document.getElementById('tst');
+  t.innerText = msg;
+  t.style.display = 'block';
+  clearTimeout(window._tt);
+  window._tt = setTimeout(() => t.style.display = 'none', 2800);
+}
+function secsLeft(ts) {
+  return Math.max(0, Math.ceil((ts - Date.now()) / 1000));
+}
+
+function playRewardedAd(label, onComplete) {
+  const modal = document.getElementById('ad_modal');
+  const title = document.getElementById('ad_title');
+  const sub = document.getElementById('ad_sub');
+  const timer = document.getElementById('ad_timer');
+  title.innerText = label;
+  sub.innerText = 'Test Ad Player (Android AdMob / Windows PC)...';
+  modal.style.display = 'flex';
+  let left = 3;
+  timer.innerText = left + 's';
+  const iv = setInterval(() => {
+    left--;
+    if (left > 0) {
+      timer.innerText = left + 's';
+    } else {
+      clearInterval(iv);
+      modal.style.display = 'none';
+      AD_STATE.totalAdsWatched++;
+      onComplete();
+      render();
+    }
+  }, 1000);
+}
+
+function watchRubyAd() {
+  const wait = secsLeft(AD_STATE.rubyNextAt);
+  if (wait > 0) return toast(`Free Ruby Ad on cooldown: ${wait}s remaining (2-min gap)`);
+  playRewardedAd('Free Rubies Video (+50 Rubies)', () => {
+    getAcc().rub += 50;
+    AD_STATE.rubyNextAt = Date.now() + 120000;
+    toast('+50 Rubies added! Next Ruby ad ready in 2 minutes.');
+  });
+}
+
+function watchCheapWheelAd() {
+  const wait = secsLeft(AD_STATE.cheapWheelNextAt);
+  if (wait > 0) return toast(`Cheap Wheel on cooldown: ${wait}s remaining (5-min cooldown)`);
+  playRewardedAd('Cheap Wheel Video (1 Ad = 30 Tickets -> Instant Spin)', () => {
+    AD_STATE.cheapWheelNextAt = Date.now() + 300000;
+    const prizes = [
+      { txt: '500 Rubies', fn: a => a.rub += 500 },
+      { txt: '5,000 Veteran Horrors', fn: a => a.locs[a.activeLoc].atkMix += 5000 },
+      { txt: '2,500 Glory Flags', fn: a => a.flagsCount += 2500 },
+      { txt: '500,000 Gold Coins', fn: a => a.gold += 500000 }
+    ];
+    const win = prizes[Math.floor(Math.random() * prizes.length)];
+    win.fn(getAcc());
+    toast(`Cheap Wheel Spun (30 Tickets)! Won: ${win.txt}`);
+  });
+}
+
+function watchGrandWheelAd() {
+  const wait = secsLeft(AD_STATE.grandWheelNextAt);
+  if (wait > 0) return toast(`Grand Wheel on cooldown: ${wait}s remaining (5-min cooldown)`);
+  const nextCount = AD_STATE.grandWheelAds + 1;
+  playRewardedAd(`Grand Wheel Video (${nextCount}/3 Ads for 1 Ticket)`, () => {
+    AD_STATE.grandWheelAds++;
+    if (AD_STATE.grandWheelAds >= 3) {
+      AD_STATE.grandWheelAds = 0;
+      AD_STATE.grandWheelNextAt = Date.now() + 300000;
+      const jackpots = [
+        { txt: 'JACKPOT: 1x Blue Relic Gear!', fn: a => a.chestsCount += 1 },
+        { txt: 'JACKPOT: 2,500 Rubies!', fn: a => a.rub += 2500 },
+        { txt: 'JACKPOT: 10,000 Defense Dragons!', fn: a => a.locs[a.activeLoc].dragonsDef += 10000 }
+      ];
+      const win = jackpots[Math.floor(Math.random() * jackpots.length)];
+      win.fn(getAcc());
+      toast(`Grand Wheel Spun (3/3 Ads = 1 Ticket)! Won: ${win.txt}`);
+    } else {
+      toast(`Grand Wheel Progress: ${AD_STATE.grandWheelAds}/3 Ads watched toward 1 Spin!`);
+    }
+  });
+}
+
+function skipCampAd(cdKey, label) {
+  playRewardedAd(`Instant Skip Ad: ${label} Cooldown`, () => {
+    AD_STATE.campCooldowns[cdKey] = 0;
