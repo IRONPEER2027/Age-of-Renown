@@ -1,3 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Age of Renown</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:#0b0908;color:#f0e6d2;font-family:system-ui,-apple-system,sans-serif;margin:0;padding:8px 8px 74px;max-width:960px;margin-left:auto;margin-right:auto}
+.hdr{display:flex;justify-content:space-between;align-items:center;padding:6px 4px;border-bottom:1px solid #3a3026;margin-bottom:6px;gap:6px}
+.hdr h1{margin:0;font-size:13px;color:#e5bd53;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lvl{background:linear-gradient(180deg,#382914,#1f160a);border:1px solid #ffd166;padding:3px 7px;border-radius:6px;font-size:9.5px;font-weight:800;color:#ffe38f;white-space:nowrap}
+.sandbox-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:6px}
+.sb-btn{background:#18130f;border:1px solid #4d3e2e;color:#b5aa99;padding:5px 4px;border-radius:6px;font-size:10px;font-weight:800;text-align:center}
+.sb-btn.act{background:linear-gradient(180deg,#2e2212,#1a1208);border-color:#ffd166;color:#ffe38f}
+.hud{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:linear-gradient(180deg,#231d17,#15110d);padding:7px 8px;border:1.5px solid #c99e38;border-radius:9px;font-weight:700;font-size:10.5px}
+.hud div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tabs{display:flex;overflow-x:auto;gap:5px;margin:8px 0;padding-bottom:3px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{background:#1b1612;color:#d4af37;border:1px solid #4d3e2e;padding:6px 9px;border-radius:7px;white-space:nowrap;font-size:11px;font-weight:700}
+.tab.act{background:linear-gradient(180deg,#e5bd53,#b58924);color:#0b0908;border-color:#ffe38f}
+.card{display:flex;align-items:center;background:linear-gradient(180deg,#191511,#120f0c);border:1px solid #443729;border-radius:9px;padding:9px;margin-bottom:8px}
+.card.feat{border-color:#d4af37;background:linear-gradient(180deg,#261d13,#15100b)}
+.card.brel{border:1.5px solid #38bdf8;background:linear-gradient(180deg,#0c1e2e,#08131d)}
+.box{background:#16120e;border:1px solid #4d3e2e;border-radius:9px;padding:10px;margin-bottom:9px}
+.box h3{margin:0 0 7px;font-size:13px;color:#e5bd53;border-bottom:1px solid #2e251c;padding-bottom:4px;display:flex;justify-content:space-between;align-items:center}
+.art{width:42px;height:42px;border:1.5px solid #d4af37;border-radius:8px;display:flex;align-items:center;justify-content:center;margin-right:9px;background:#1d1711;flex-shrink:0;font-size:20px}
+.inf{flex:1;min-width:0;padding-right:6px}
+.tag,.btag,.off{display:inline-block;font-size:8.5px;font-weight:800;text-transform:uppercase;padding:2px 5px;border-radius:4px;margin-bottom:2px;margin-right:3px}
+.tag{background:#332719;color:#f3cb63}
+.btag{background:#0284c7;color:#e0f2fe}
+.off{background:#b91c1c;color:#fff}
+.nm{font-weight:800;font-size:12.5px;color:#fff;line-height:1.2}
+.ds{font-size:10.5px;color:#b5aa99;margin-top:2px;line-height:1.3}
+.btn{background:linear-gradient(180deg,#112622,#091714);border:1.5px solid #00f0c0;color:#00f0c0;padding:7px 8px;border-radius:7px;font-weight:800;font-size:11px;min-width:68px;text-align:center;flex-shrink:0}
+.rbtn{background:linear-gradient(180deg,#2b1016,#17080b);border-color:#ff3b5c;color:#ff5470}
+.gbtn{background:linear-gradient(180deg,#2b2210,#171208);border-color:#e5bd53;color:#ffe38f}
+.bbtn{background:linear-gradient(180deg,#0c293d,#071824);border-color:#38bdf8;color:#7dd3fc}
+.row{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;padding:4px 0;border-bottom:1px solid #241d16;gap:6px}
+.row:last-child{border-bottom:none}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.map-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:radial-gradient(circle at center,#1d2b18,#0d140b);border:1.5px solid #4c6b3c;border-radius:9px;padding:8px;margin-bottom:8px}
+.map-node{background:rgba(18,15,12,.92);border:1px solid #6b563c;border-radius:7px;padding:6px;text-align:center;font-size:10px}
+.map-node.mine{border-color:#ffd166}
+.map-node.ally{border-color:#38bdf8}
+.map-node.enemy{border-color:#ff3b5c}
+.nav{position:fixed;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(6,1fr);background:#14100c;border-top:1.5px solid #c99e38;z-index:50;max-width:960px;margin:0 auto}
+.nb{background:none;border:none;color:#a89b87;padding:6px 1px;font-size:9.5px;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:2px}
+.nb span{font-size:15px}
+.nb.act{color:#ffe38f;background:#261d13}
+.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#1c1712;border:1.5px solid #e5bd53;color:#fff;padding:9px 14px;border-radius:9px;font-size:11.5px;font-weight:800;box-shadow:0 6px 20px rgba(0,0,0,.9);z-index:99;display:none;max-width:92%;text-align:center}
+.ad-modal{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:120;display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center}
+</style>
+</head>
+<body>
+<div class="hdr"><h1 id="hdr_title">👑 SIR G OF MALTBY</h1><div class="lvl" id="hdr_badge">LVL 70 • LEG 950 • FOUNDER</div></div>
+<div class="sandbox-bar">
+  <button class="sb-btn act" id="sb_founder" onclick="switchAccount('founder')">👑 Sir G (Founder)</button>
+  <button class="sb-btn" id="sb_ally" onclick="switchAccount('ally')">🛡️ Lady Rowena (Ally)</button>
+  <button class="sb-btn" id="sb_rival" onclick="switchAccount('rival')">⚔️ Lord Ironclad (PvP)</button>
+</div>
+<div class="hud">
+  <div>🪙 <span id="h_gd">MAX 9.99B</span></div>
+  <div style="color:#ff5470">💎 <span id="h_rb">MAX 999M</span></div>
+  <div style="color:#ffd166">🍺 <span id="h_md">∞ UNLIM</span></div>
+  <div>🪵 <span id="h_wd">∞ UNLIM</span></div>
+  <div>🪨 <span id="h_st">∞ UNLIM</span></div>
+  <div style="color:#80ed99">🍖 <span id="h_fd">∞ UNLIM</span></div>
+</div>
+<div id="view"></div>
+<div class="nav">
+  <button class="nb act" onclick="go('castle',this)"><span>🗺️</span>Kingdoms</button>
+  <button class="nb" onclick="go('inn',this)"><span>🏰</span>Buildings</button>
+  <button class="nb" onclick="go('mon',this)"><span>🗿</span>Comps</button>
+  <button class="nb" onclick="go('atk',this)"><span>⚔️</span>War Room</button>
+  <button class="nb" onclick="go('forge',this)"><span>🔷</span>Blue Relics</button>
+  <button class="nb" onclick="go('shop',this)"><span>🛒</span>Shop & Ads</button>
+</div>
+<div class="toast" id="tst"></div>
+<div class="ad-modal" id="ad_modal">
+  <div style="font-size:38px;margin-bottom:8px">🎬</div>
+  <div id="ad_title" style="font-size:16px;font-weight:900;color:#ffd166;margin-bottom:6px">Rewarded Video Playing...</div>
+  <div id="ad_sub" style="font-size:12px;color:#b5aa99;margin-bottom:14px">Completing reward in 3 seconds...</div>
+  <div id="ad_timer" style="font-size:28px;font-weight:900;color:#00f0c0">3s</div>
+</div>
+<script>
+const MASTER_TROOPS=[
+  {id:'demon_horror',name:'Demon Horror',cat:'horror',role:'atk',type:'melee',atk:155,defM:18,defR:12,food:5},
+  {id:'deathly_horror',name:'Deathly Horror',cat:'horror',role:'atk',type:'ranged',atk:148,defM:14,defR:20,food:5},
+  {id:'vet_demon_horror',name:'Veteran Demon Horror',cat:'horror',role:'atk',type:'melee',atk:182,defM:25,defR:18,food:5},
+  {id:'vet_deathly_horror',name:'Veteran Deathly Horror',cat:'horror',role:'atk',type:'ranged',atk:175,defM:20,defR:26,food:5},
+  {id:'shield_maiden',name:'Shield-Maiden (Mead)',cat:'mead',role:'both',type:'melee',atk:195,defM:185,defR:165,food:6},
+  {id:'valkyrie_ranger',name:'Valkyrie Ranger (Mead)',cat:'mead',role:'both',type:'ranged',atk:190,defM:160,defR:190,food:6},
+  {id:'mead_berserker',name:'Mead Berserker (Beef)',cat:'mead',role:'both',type:'melee',atk:215,defM:170,defR:155,food:6},
+  {id:'relic_axeman',name:'Relic Axeman',cat:'barracks',role:'atk',type:'melee',atk:168,defM:24,defR:19,food:4},
+  {id:'relic_shortbow',name:'Relic Shortbowman',cat:'barracks',role:'atk',type:'ranged',atk:162,defM:21,defR:25,food:4},
+  {id:'relic_hammerman',name:'Relic Hammerman',cat:'barracks',role:'def',type:'melee',atk:22,defM:176,defR:164,food:4},
+  {id:'relic_longbow',name:'Relic Longbowman',cat:'barracks',role:'def',type:'ranged',atk:20,defM:162,defR:180,food:4},
+  {id:'vet_halberdier',name:'Veteran Halberdier',cat:'barracks',role:'def',type:'melee',atk:19,defM:148,defR:136,food:4},
+  {id:'vet_longbowman',name:'Veteran Longbowman',cat:'barracks',role:'def',type:'ranged',atk:18,defM:134,defR:152,food:4},
+  {id:'vet_twohand',name:'Veteran Two-Handed Swordsman',cat:'barracks',role:'atk',type:'melee',atk:146,defM:20,defR:16,food:4},
+  {id:'shadow_rogue',name:'Shadow Rogue (Mercenary)',cat:'shadow',role:'atk',type:'melee',atk:152,defM:15,defR:15,food:0},
+  {id:'shadow_felon',name:'Shadow Felon (Mercenary)',cat:'shadow',role:'atk',type:'ranged',atk:149,defM:15,defR:15,food:0},
+  {id:'demon_shadow',name:'Demon Shadow (Mercenary)',cat:'shadow',role:'atk',type:'melee',atk:178,defM:22,defR:18,food:0},
+  {id:'deathly_shadow',name:'Deathly Shadow (Mercenary)',cat:'shadow',role:'atk',type:'ranged',atk:172,defM:18,defR:22,food:0},
+  {id:'great_rift_dragon',name:'Great Rift Dragon (PvP Def Only)',cat:'dragon',role:'def',type:'melee',atk:0,defM:340,defR:320,food:0},
+  {id:'baby_dragon',name:'Baby Dragon Claw (PvP Def Only)',cat:'dragon',role:'def',type:'ranged',atk:0,defM:260,defR:285,food:0},
+  {id:'spore_gnasher',name:'Spore Gnasher (PvP Def Only)',cat:'dragon',role:'def',type:'melee',atk:0,defM:245,defR:230,food:0},
+  {id:'rift_witch',name:'Rift Mistress Witch (PvP Def Only)',cat:'dragon',role:'def',type:'ranged',atk:0,defM:235,defR:265,food:0}
+];
+
+const MASTER_MODS=[
+  {id:'m_granary',bld:'Granary',stat:'+50% Melee & +50% Ranged Strength',role:'Atk & Def',days:4},
+  {id:'m_barracks',bld:'Barracks',stat:'+500% Units on Wall',role:'Defense',days:4},
+  {id:'m_mill_def',bld:'Flour Mill (Def)',stat:'+400% Defense Units',role:'Defense',days:4},
+  {id:'m_stables',bld:'Stables',stat:'+80% Courtyard Strength',role:'Defense',days:4},
+  {id:'m_hospital',bld:'Hospital',stat:'+80% Flank Units',role:'Attack',days:4},
+  {id:'m_storehouse',bld:'Storehouse',stat:'+80% Front Units',role:'Attack',days:4},
+  {id:'m_drill',bld:'Drill Ground',stat:'+80% Flank Attack',role:'Attack',days:4},
+  {id:'m_sawmill',bld:'Sawmill',stat:'+80% Front Attack',role:'Attack',days:4},
+  {id:'m_keep',bld:'Keep',stat:'+80% Courtyard Strength',role:'Attack',days:4},
+  {id:'m_market',bld:'Marketplace',stat:'+20% Final Assault',role:'Attack',days:4},
+  {id:'m_mill_1',bld:'Flour Mill T1',stat:'+45% Flank Units',role:'Attack',days:4},
+  {id:'m_mill_2',bld:'Flour Mill T2',stat:'+65% Flank Units',role:'Attack',days:4},
+  {id:'m_mill_3',bld:'Flour Mill T3',stat:'+80% Flank Units',role:'Attack',days:4},
+  {id:'m_res_1',bld:'Research Tower T1',stat:'+35% Flank Units',role:'Attack',days:4},
+  {id:'m_res_2',bld:'Research Tower T2',stat:'+45% Flank Units',role:'Attack',days:4},
+  {id:'m_res_3',bld:'Research Tower T3',stat:'+65% Flank Units',role:'Attack',days:4},
+  {id:'m_est_1',bld:'Estate T1',stat:'+8% Front Units',role:'Attack',days:4},
+  {id:'m_est_2',bld:'Estate T2',stat:'+12% Front Units',role:'Attack',days:4},
+  {id:'m_est_3',bld:'Estate T3',stat:'+15% Front Units',role:'Attack',days:4},
+  {id:'m_siege',bld:'Siege Workshop',stat:'+50% Ranged/Melee/CY +30% Flank/CY Def',role:'Defense',days:4}
+];
+
+const MASTER_DECORATIONS=[
+  {id:'d_green_guard',name:'Exalted Green Guardian of Nature',po:36800,bonus:'+412.5k Mead/hr • +41.2k Honey/Food',price:'£4.99'},
+  {id:'d_red_guard',name:'Exalted Red Guardian of Renewal',po:34500,bonus:'+60% Courtyard • +49% Wall • +65.6k Cap',price:'£4.99'},
+  {id:'d_easter_park',name:'Exalted Easter Park',po:33600,bonus:'+150k Mead/hr • +15k Honey/hr • +15k Food/hr',price:'£4.99'},
+  {id:'d_red_spring',name:'4x Exalted Red Spring of Elation',po:16400,bonus:'+20% Melee Atk • +20% Ranged Atk',price:'£4.99'},
+  {id:'d_ice_citadel',name:'Crystalline Ice Citadel',po:32000,bonus:'+45% Wall Protection • +25% Courtyard',price:'£4.99'},
+  {id:'d_violet_spire',name:'Violet Relic Spire',po:34000,bonus:'+35% Relic Drop & +30% Flank Strength',price:'£4.99'},
+  {id:'d_golden_nest',name:'Golden Dragon Nest Shrine',po:31500,bonus:'+25% Dragon Defense Strength',price:'£4.99'},
+  {id:'d_corsair_ship',name:'Corsair Galleon Warship',po:28000,bonus:'+20% Blade Coast & Sea Speed',price:'£4.99'},
+  {id:'d_leprechaun',name:'St. Patrick Emerald Cauldron',po:29500,bonus:'+25% Gold & Mead Production',price:'£4.99'},
+  {id:'d_samurai_pagoda',name:'Imperial Samurai Pagoda',po:26500,bonus:'+20% Samurai & Honor Gains',price:'£4.99'},
+  {id:'d_colossus',name:'Custom Sculpted Colossus',po:15000,bonus:'Upgradeable Resource Monument',price:'Build'},
+  {id:'d_festival',name:'Festival Square & Jousting Arena',po:180,bonus:'Classic Empire Castle PO',price:'Build'}
+];
+const MASTER_COMPS=[
+  {id:'tower_400k',name:'Alliance Leader 400k Token Tower',timer:'4 Days Active',rule:'Leader sets defense • 400,000 tokens • Berimond rank rewards',currency:'Tower Tokens',tokens:400000},
+  {id:'rift_raid',name:'Rift Raid (Original Launch Rewards)',timer:'Active',rule:'Original launch quantities: 10pt Tools, 20pt Coins, 30pt Valkyries, 50pt Sundial',currency:'Rift Coins',tokens:12500},
+  {id:'blitz',name:'Blitz (Outer Realms Mirror)',timer:'2 Days Run',rule:'Mirrored Main + 10k Mead Def + 5k Mead Atk + 50k Mead/Food',currency:'Blitz Sceats',tokens:8400},
+  {id:'horizon',name:'Beyond the Horizon (Shrinking Map)',timer:'7 Days Run',rule:'All buildings start Lvl 2 • Map shrinks every 12h until Day 7 bundle',currency:'Heritage Pts',tokens:15000},
+  {id:'storm',name:'Storm Islands',timer:'14 Days Run',rule:'Aquamarine cargo forts • Alliance fleet rewards',currency:'Aquamarine',tokens:87300},
+  {id:'samurai',name:'Samurai Invasion (Mirrored)',timer:'Active',rule:'Mirrored Samurai rewards, Daimyo tokens & Blue Relics',currency:'Samurai Tokens',tokens:45000,hasSkipAd:true},
+  {id:'nomads',name:'Nomad Invasion & Khan (Mirrored)',timer:'Active',rule:'Mirrored Khan tablets, medals & Horsetail banners',currency:'Khan Tablets',tokens:52000,hasSkipAd:true},
+  {id:'glory',name:'Glory / Bloodcrow War (Mirrored)',timer:'Active',rule:'Mirrored Glory ladders, Horrors & Monthly League points',currency:'Glory Points',tokens:980000},
+  {id:'blade',name:'The Blade Coast (Mirrored)',timer:'Active',rule:'Mirrored Kraken pearls, Corsair relics & troop chests',currency:'Pearls',tokens:18500},
+  {id:'berimond',name:'Battle for Berimond (Mirrored)',timer:'Active',rule:'Mirrored Gallantry ladder & Lion/Bear trophies',currency:'Gallantry',tokens:64000},
+  {id:'thorn_king',name:'Classic: The Thorn King (Restored)',timer:'Active',rule:'Retired fan-favorite restored: Dark bridges & Necromancer citadel',currency:'Thorn Relics',tokens:9200},
+  {id:'underworld',name:'Classic: Into the Underworld (Restored)',timer:'Active',rule:'Retired fan-favorite restored: Runestones & Abyssal Lord',currency:'Runestones',tokens:11400}
+];
+
 const WEBSHOP_MIRROR=[
   {id:'ws_rb_1',cat:'Webshop Rubies',name:'Pouch of 1,500 Rubies',price:'£0.99',cur:'GBP',give:{rub:1500}},
   {id:'ws_rb_2',cat:'Webshop Rubies',name:'Chest of 6,500 Rubies',price:'£3.99',cur:'GBP',give:{rub:6500}},
@@ -48,7 +211,6 @@ const NPC_TARGETS=[
   {id:'fort_sands',cdKey:null,name:'Burning Sands Fortress',realm:'Sands',rubyChance:100,rubies:100,gold:400000,def:28000},
   {id:'fort_fire',cdKey:null,name:'Fire Peaks Dragon Lair',realm:'Fire',rubyChance:100,rubies:150,gold:650000,def:42000}
 ];
-
 function createAccountState(role){
   const f=role==='founder',al=role==='ally';
   return {
@@ -60,8 +222,7 @@ function createAccountState(role){
     waves:f?15:4,maxAtkCap:f?99000:26000,rift15DialCount:f?5:0,
     permWallUnitsPct:f?100:0,permCyStrPct:f?30:0,beefMeadDefMode:false,
     toolsCount:f?999999:200000,flagsCount:f?999999:200000,chestsCount:f?9999:50,
-    generalsUnlocked:17,generalsLvl:f?10:3,
-    defAlloc:{left:25,front:50,right:25},
+    generalsUnlocked:17,generalsLvl:f?10:3,defAlloc:{left:25,front:50,right:25},
     modsQty:Object.fromEntries(MASTER_MODS.map(m=>[m.id,f?5:1])),activeMods:{},
     locs:{
       main:{name:f?'Main Castle (Sir G)':(al?'Rowena Allied Keep':'Ironclad Citadel'),realm:'Green',po:f?184500:84500,defMix:f?3000000:50000,dragonsDef:f?500000:5000,atkMix:f?1000000:20000,foodTroops:500000},
@@ -73,15 +234,13 @@ function createAccountState(role){
       fire:{name:'Fire Peaks (Mirrored)',realm:'Fire',po:f?96000:0,defMix:f?3000000:0,dragonsDef:f?500000:0,atkMix:f?300000:0,foodTroops:300000}
     },
     monuments:[
-      {id:1,name:'Sovereign Glory Monument',base:12,cur:f?40:12},
-      {id:2,name:'Emerald Dragon Spire',base:12,cur:f?40:12},
-      {id:3,name:'Iron Vanguard Obelisk',base:6,cur:f?40:6},
-      {id:4,name:'Mead Valley Shrine',base:6,cur:f?32:6},
-      {id:5,name:'Northwatch Pillar',base:2,cur:f?24:2},
-      {id:6,name:'Eastmarch Cairn',base:2,cur:f?18:2}
+      {id:1,name:'Sovereign Glory Monument',base:12,cur:f?40:12},{id:2,name:'Emerald Dragon Spire',base:12,cur:f?40:12},
+      {id:3,name:'Iron Vanguard Obelisk',base:6,cur:f?40:6},{id:4,name:'Mead Valley Shrine',base:6,cur:f?32:6},
+      {id:5,name:'Northwatch Pillar',base:2,cur:f?24:2},{id:6,name:'Eastmarch Cairn',base:2,cur:f?18:2}
     ]
   };
 }
+
 const ACCOUNTS={founder:createAccountState('founder'),ally:createAccountState('ally'),rival:createAccountState('rival')};
 let CUR_ACC='founder',CUR_TAB='castle',ATK_PRESET='rift15';
 let TOWER_TOKENS={sovereign:400000,crimson:400000,supportTroops:150000};
@@ -95,33 +254,12 @@ function el(tag,cls,txt){const d=document.createElement(tag);if(cls)d.className=
 
 function playRewardedAd(label,cb){
   const m=document.getElementById('ad_modal'),tm=document.getElementById('ad_timer');
-  document.getElementById('ad_title').textContent=label;
-  m.style.display='flex';let l=3;tm.textContent=l+'s';
+  document.getElementById('ad_title').textContent=label;m.style.display='flex';let l=3;tm.textContent=l+'s';
   const iv=setInterval(()=>{l--;if(l>0)tm.textContent=l+'s';else{clearInterval(iv);m.style.display='none';AD_STATE.totalAdsWatched++;cb();render();}},1000);
 }
-function watchRubyAd(){
-  const w=secsLeft(AD_STATE.rubyNextAt);
-  if(w>0)return toast('Free Ruby Ad on cooldown: '+w+'s (2-min gap)');
-  playRewardedAd('Free Rubies Video (+50 Rubies)',()=>{getAcc().rub+=50;AD_STATE.rubyNextAt=Date.now()+120000;toast('+50 Rubies added! Next ad in 2 mins.');});
-}
-function watchCheapWheelAd(){
-  const w=secsLeft(AD_STATE.cheapWheelNextAt);
-  if(w>0)return toast('Cheap Wheel on cooldown: '+w+'s (5-min CD)');
-  playRewardedAd('Cheap Wheel (1 Ad = 30 Tickets -> Spin)',()=>{
-    AD_STATE.cheapWheelNextAt=Date.now()+300000;
-    const p=['500 Rubies','5,000 Vet Horrors','2,500 Glory Flags','500,000 Gold'];
-    getAcc().rub+=500;toast('Cheap Wheel Spun! Won: '+p[Math.floor(Math.random()*p.length)]);
-  });
-}
-function watchGrandWheelAd(){
-  const w=secsLeft(AD_STATE.grandWheelNextAt);
-  if(w>0)return toast('Grand Wheel on cooldown: '+w+'s (5-min CD)');
-  playRewardedAd('Grand Wheel ('+(AD_STATE.grandWheelAds+1)+'/3 Ads = 1 Ticket)',()=>{
-    AD_STATE.grandWheelAds++;
-    if(AD_STATE.grandWheelAds>=3){AD_STATE.grandWheelAds=0;AD_STATE.grandWheelNextAt=Date.now()+300000;getAcc().rub+=2500;toast('Grand Wheel JACKPOT: +2,500 Rubies & Blue Relic!');}
-    else toast('Grand Wheel Progress: '+AD_STATE.grandWheelAds+'/3 Ads');
-  });
-}
+function watchRubyAd(){const w=secsLeft(AD_STATE.rubyNextAt);if(w>0)return toast('Cooldown: '+w+'s (2-min gap)');playRewardedAd('Free Rubies (+50)',()=>{getAcc().rub+=50;AD_STATE.rubyNextAt=Date.now()+120000;toast('+50 Rubies added!');});}
+function watchCheapWheelAd(){const w=secsLeft(AD_STATE.cheapWheelNextAt);if(w>0)return toast('Cooldown: '+w+'s (5-min CD)');playRewardedAd('Cheap Wheel (30 Tickets -> Spin)',()=>{AD_STATE.cheapWheelNextAt=Date.now()+300000;getAcc().rub+=500;toast('Cheap Wheel Spun! Won +500 Rubies!');});}
+function watchGrandWheelAd(){const w=secsLeft(AD_STATE.grandWheelNextAt);if(w>0)return toast('Cooldown: '+w+'s (5-min CD)');playRewardedAd('Grand Wheel ('+(AD_STATE.grandWheelAds+1)+'/3 Ads)',()=>{AD_STATE.grandWheelAds++;if(AD_STATE.grandWheelAds>=3){AD_STATE.grandWheelAds=0;AD_STATE.grandWheelNextAt=Date.now()+300000;getAcc().rub+=2500;toast('Grand Wheel JACKPOT: +2,500 Rubies!');}else toast('Grand Wheel: '+AD_STATE.grandWheelAds+'/3 Ads');});}
 function skipCampAd(k,lbl){playRewardedAd('Instant Skip: '+lbl,()=>{AD_STATE.campCooldowns[k]=0;toast(lbl+' cooldown skipped!');});}
 
 function updateHUD(){
@@ -136,67 +274,20 @@ function updateHUD(){
   document.getElementById('h_fd').textContent=a.unlimProd?'∞ UNLIM':fmt(a.food);
   ['founder','ally','rival'].forEach(k=>document.getElementById('sb_'+k).classList.toggle('act',CUR_ACC===k));
 }
-
 function switchAccount(r){CUR_ACC=r;render();toast('Active Castle: '+ACCOUNTS[r].name);}
 function go(t,b){CUR_TAB=t;document.querySelectorAll('.nb').forEach(x=>x.classList.remove('act'));if(b)b.classList.add('act');render();}
-
-function makeBox(titleText,tagText,tagCls){
-  const b=el('div','box'),h=el('h3');
-  h.appendChild(el('span','',titleText));
-  if(tagText)h.appendChild(el('span',tagCls||'tag',tagText));
-  b.appendChild(h);return b;
-}
-function makeRow(leftTxt,rightNode){
-  const r=el('div','row');r.appendChild(el('span','',leftTxt));
-  if(typeof rightNode==='string')r.appendChild(el('strong','',rightNode));
-  else r.appendChild(rightNode);
-  return r;
-}
-function makeBtn(txt,cls,fn){const b=el('button','btn '+(cls||''),txt);b.onclick=fn;return b;}
-function makeCard(icon,badges,title,desc,btnNode,cardCls){
-  const c=el('div','card '+(cardCls||''));
-  c.appendChild(el('div','art',icon));
-  const inf=el('div','inf');
-  badges.forEach(bg=>inf.appendChild(el('span',bg[1]||'tag',bg[0])));
-  inf.appendChild(el('div','nm',title));
-  if(desc)inf.appendChild(el('div','ds',desc));
-  c.appendChild(inf);if(btnNode)c.appendChild(btnNode);return c;
-}
-
-function render(){
-  updateHUD();
-  const v=document.getElementById('view');v.innerHTML='';
-  if(CUR_TAB==='castle')renderKingdoms(v);
-  else if(CUR_TAB==='inn')renderBuildings(v);
-  else if(CUR_TAB==='mon')renderComps(v);
-  else if(CUR_TAB==='atk')renderWarRoom(v);
-  else if(CUR_TAB==='forge')renderRelics(v);
-  else if(CUR_TAB==='shop')renderShop(v);
-}
+function makeBox(t,tg,tc){const b=el('div','box'),h=el('h3');h.appendChild(el('span','',t));if(tg)h.appendChild(el('span',tc||'tag',tg));b.appendChild(h);return b;}
+function makeRow(l,r){const d=el('div','row');d.appendChild(el('span','',l));if(typeof r==='string')d.appendChild(el('strong','',r));else d.appendChild(r);return d;}
+function makeBtn(t,c,f){const b=el('button','btn '+(c||''),t);b.onclick=f;return b;}
+function makeCard(ic,bd,ti,ds,bn,cc){const c=el('div','card '+(cc||''));c.appendChild(el('div','art',ic));const i=el('div','inf');bd.forEach(x=>i.appendChild(el('span',x[1]||'tag',x[0])));i.appendChild(el('div','nm',ti));if(ds)i.appendChild(el('div','ds',ds));c.appendChild(i);if(bn)c.appendChild(bn);return c;}
+function render(){updateHUD();const v=document.getElementById('view');v.innerHTML='';if(CUR_TAB==='castle')renderKingdoms(v);else if(CUR_TAB==='inn')renderBuildings(v);else if(CUR_TAB==='mon')renderComps(v);else if(CUR_TAB==='atk')renderWarRoom(v);else if(CUR_TAB==='forge')renderRelics(v);else if(CUR_TAB==='shop')renderShop(v);}
 function renderKingdoms(v){
   const a=getAcc(),loc=a.locs[a.activeLoc],tabs=el('div','tabs');
-  Object.entries(a.locs).forEach(([k,l])=>{
-    const b=el('button','tab '+(a.activeLoc===k?'act':''),l.realm+': '+l.name.split(' ')[0]);
-    b.onclick=()=>{a.activeLoc=k;render();};tabs.appendChild(b);
-  });
+  Object.entries(a.locs).forEach(([k,l])=>{const b=el('button','tab '+(a.activeLoc===k?'act':''),l.realm+': '+l.name.split(' ')[0]);b.onclick=()=>{a.activeLoc=k;render();};tabs.appendChild(b);});
   v.appendChild(tabs);
   const mb=makeBox('🗺️ World Map (X: 837 / Y: 943)','Android + PC'),mg=el('div','map-grid');
-  [
-    ['🏰','Sir G Main','Lvl 950 • 3M Def','mine',()=>{a.activeLoc='main';render();}],
-    ['🗼','Sovereign Tower',fmt(TOWER_TOKENS.sovereign)+' Tokens','mine',()=>go('mon',document.querySelectorAll('.nb')[2])],
-    ['🛡️','Lady Rowena','Ally • +Support','ally',allySupportAction],
-    ['🌾','8-Food Outpost','3M Def • 500k Drg','mine',()=>{a.activeLoc='op1';render();}],
-    ['🔥','Lord Ironclad','Rival PvP Target','enemy',quickPvP],
-    ['🏴','Crimson Tower',fmt(TOWER_TOKENS.crimson)+' Tokens','enemy',attackRivalTower]
-  ].forEach(n=>{
-    const nd=el('div','map-node '+n[3]);nd.appendChild(el('div','',n[0]));nd.appendChild(el('strong','',n[1]));nd.appendChild(el('div','ds',n[2]));nd.onclick=n[4];mg.appendChild(nd);
-  });
-  mb.appendChild(mg);
-  const g2=el('div','grid2');
-  g2.appendChild(makeBtn('🛡️ Send Rowena Support (+50k)','bbtn',allySupportAction));
-  g2.appendChild(makeBtn('⚔️ PvP Attack Ironclad','rbtn',quickPvP));
-  mb.appendChild(g2);v.appendChild(mb);
-
+  [['🏰','Sir G Main','Lvl 950 • 3M Def','mine',()=>{a.activeLoc='main';render();}],['🗼','Sovereign Tower',fmt(TOWER_TOKENS.sovereign)+' Tokens','mine',()=>go('mon',document.querySelectorAll('.nb')[2])],['🛡️','Lady Rowena','Ally • +Support','ally',allySupportAction],['🌾','8-Food Outpost','3M Def • 500k Drg','mine',()=>{a.activeLoc='op1';render();}],['🔥','Lord Ironclad','Rival PvP Target','enemy',quickPvP],['🏴','Crimson Tower',fmt(TOWER_TOKENS.crimson)+' Tokens','enemy',attackRivalTower]].forEach(n=>{const nd=el('div','map-node '+n[3]);nd.appendChild(el('div','',n[0]));nd.appendChild(el('strong','',n[1]));nd.appendChild(el('div','ds',n[2]));nd.onclick=n[4];mg.appendChild(nd);});
+  mb.appendChild(mg);const g2=el('div','grid2');g2.appendChild(makeBtn('🛡️ Send Rowena Support (+50k)','bbtn',allySupportAction));g2.appendChild(makeBtn('⚔️ PvP Attack Ironclad','rbtn',quickPvP));mb.appendChild(g2);v.appendChild(mb);
   const cb=makeBox('🏰 '+loc.name,'PO '+fmt(loc.po));
   cb.appendChild(makeRow('Permanent Wall & CY Buff','+'+a.permWallUnitsPct+'% Wall Units • +'+a.permCyStrPct+'% CY Str'));
   cb.appendChild(makeRow('Garrison Defense Mix',fmt(loc.defMix)+' Troops'));
@@ -204,72 +295,37 @@ function renderKingdoms(v){
   cb.appendChild(makeRow('Offensive Attack Army',fmt(loc.atkMix)+' Mead + '+fmt(loc.foodTroops)+' Food'));
   cb.appendChild(makeRow('Beef/Mead Troops Role',makeBtn(a.beefMeadDefMode?'🛡️ Switched to DEF':'⚔️ Attack Mode (Switch)','gbtn',()=>{a.beefMeadDefMode=!a.beefMeadDefMode;render();toast(a.beefMeadDefMode?'Switched to DEF!':'Back to ATK!');})));
   v.appendChild(cb);
-
   const tb=makeBox('⚔️ Barracks & Recruitment','No Mace/Xbow');
-  MASTER_TROOPS.forEach(t=>{
-    const ic=t.cat==='dragon'?'🐉':t.cat==='horror'?'👹':t.cat==='shadow'?'🥷':'🛡️';
-    tb.appendChild(makeCard(ic,[[t.role==='def'?'DEF ONLY':t.type.toUpperCase(),t.cat==='dragon'?'btag':'tag']],t.name,'Atk: '+t.atk+' • Def M/R: '+t.defM+'/'+t.defR+' • Food: '+t.food,makeBtn('+1,000','',()=>{
-      if(t.cat==='dragon')loc.dragonsDef+=1000;else if(t.role==='def')loc.defMix+=1000;else loc.atkMix+=1000;
-      render();toast('Recruited +1,000 '+t.name);
-    }),t.cat==='dragon'?'brel':''));
-  });
+  MASTER_TROOPS.forEach(t=>{const ic=t.cat==='dragon'?'🐉':t.cat==='horror'?'👹':t.cat==='shadow'?'🥷':'🛡️';tb.appendChild(makeCard(ic,[[t.role==='def'?'DEF ONLY':t.type.toUpperCase(),t.cat==='dragon'?'btag':'tag']],t.name,'Atk: '+t.atk+' • Def M/R: '+t.defM+'/'+t.defR+' • Food: '+t.food,makeBtn('+1,000','',()=>{if(t.cat==='dragon')loc.dragonsDef+=1000;else if(t.role==='def')loc.defMix+=1000;else loc.atkMix+=1000;render();toast('Recruited +1,000 '+t.name);}),t.cat==='dragon'?'brel':''));});
   v.appendChild(tb);
 }
-
 function renderBuildings(v){
-  const a=getAcc();
-  const bb=makeBox('🏛️ Maxed Castle Buildings & Districts','Lvl 70 / 950');
+  const a=getAcc(),bb=makeBox('🏛️ Maxed Castle Buildings & Districts','Lvl 70 / 950');
   bb.appendChild(makeRow('Keep (Lvl 8) • Barracks (Lvl 20) • Watchtower (Lvl 10)','MAXED'));
   bb.appendChild(makeRow('Mead, Military, Food, Inner & Trade Districts','BUILT & SKINNED'));
   bb.appendChild(makeRow('Generals Inn ('+a.generalsUnlocked+'/17 Unlocked)','All Lvl '+a.generalsLvl+' (Max)'));
   bb.appendChild(makeRow('Inventory: Tools / Flags / Chests',fmt(a.toolsCount)+' / '+fmt(a.flagsCount)+' / '+fmt(a.chestsCount)));
   v.appendChild(bb);
-
   const mb=makeBox('⚡ 4-Day Building Mods (x5 Each)','Tap to Activate');
-  MASTER_MODS.forEach(m=>{
-    const act=a.activeMods[m.id];
-    mb.appendChild(makeCard('⚙️',[[m.bld+' • '+m.role,'tag'],[m.days+' DAYS','off']],m.stat,'Owned: x'+(a.modsQty[m.id]||0)+' • '+(act?'ACTIVE NOW':'Ready'),makeBtn(act?'ACTIVE':'Activate',act?'gbtn':'',()=>{
-      if(a.activeMods[m.id])return toast('Already active (4d)');
-      if((a.modsQty[m.id]||0)<=0)return toast('Out of stock');
-      a.modsQty[m.id]--;a.activeMods[m.id]=true;render();toast('Activated 4-Day Mod!');
-    }),act?'feat':''));
-  });
+  MASTER_MODS.forEach(m=>{const act=a.activeMods[m.id];mb.appendChild(makeCard('⚙️',[[m.bld+' • '+m.role,'tag'],[m.days+' DAYS','off']],m.stat,'Owned: x'+(a.modsQty[m.id]||0)+' • '+(act?'ACTIVE NOW':'Ready'),makeBtn(act?'ACTIVE':'Activate',act?'gbtn':'',()=>{if(a.activeMods[m.id])return toast('Already active (4d)');if((a.modsQty[m.id]||0)<=0)return toast('Out of stock');a.modsQty[m.id]--;a.activeMods[m.id]=true;render();toast('Activated 4-Day Mod!');}),act?'feat':''));});
   v.appendChild(mb);
-
   const db=makeBox('🗿 Exalted & Empire Decorations','Scanned');
-  MASTER_DECORATIONS.forEach(d=>{
-    db.appendChild(makeCard('✨',[['+'+d.po.toLocaleString()+' PO','tag'],[d.price,'btag']],d.name,d.bonus,makeBtn('Place','gbtn',()=>{a.locs[a.activeLoc].po+=d.po;render();toast('Placed '+d.name);}),'feat'));
-  });
+  MASTER_DECORATIONS.forEach(d=>{db.appendChild(makeCard('✨',[['+'+d.po.toLocaleString()+' PO','tag'],[d.price,'btag']],d.name,d.bonus,makeBtn('Place','gbtn',()=>{a.locs[a.activeLoc].po+=d.po;render();toast('Placed '+d.name);}),'feat'));});
   v.appendChild(db);
 }
-
 function renderComps(v){
-  const a=getAcc();
-  const tw=makeBox('🗼 Alliance Leader 400k Token Tower','4 DAYS','off');
+  const a=getAcc(),tw=makeBox('🗼 Alliance Leader 400k Token Tower','4 DAYS','off');
   tw.appendChild(makeRow('Sovereign Order Tower (Sir G)',TOWER_TOKENS.sovereign.toLocaleString()+' Tokens'));
   tw.appendChild(makeRow('Allied Support Garrison (Rowena)',TOWER_TOKENS.supportTroops.toLocaleString()+' Defenders'));
   tw.appendChild(makeRow('Crimson Dominion Tower (Ironclad)',TOWER_TOKENS.crimson.toLocaleString()+' Tokens'));
-  const g2=el('div','grid2');g2.style.marginTop='6px';
-  g2.appendChild(makeBtn('🛡️ Support Tower (+50k)','bbtn',allySupportAction));
-  g2.appendChild(makeBtn('⚔️ Steal Tokens','rbtn',attackRivalTower));
-  tw.appendChild(g2);v.appendChild(tw);
-
+  const g2=el('div','grid2');g2.style.marginTop='6px';g2.appendChild(makeBtn('🛡️ Support Tower (+50k)','bbtn',allySupportAction));g2.appendChild(makeBtn('⚔️ Steal Tokens','rbtn',attackRivalTower));tw.appendChild(g2);v.appendChild(tw);
   const cb=makeBox('🏆 Mirrored & Classic Comps','Instant Ad Skips');
-  MASTER_COMPS.forEach(c=>{
-    const wrap=el('div');wrap.style.display='flex';wrap.style.flexDirection='column';wrap.style.gap='4px';
-    wrap.appendChild(makeBtn('Enter','',()=>{c.tokens+=2500;if(c.hasSkipAd)AD_STATE.campCooldowns[c.id]=Date.now()+900000;render();toast('Attacked '+c.name+'! +2,500 '+c.currency);}));
-    if(c.hasSkipAd)wrap.appendChild(makeBtn('🎬 Skip','gbtn',()=>skipCampAd(c.id,c.name)));
-    cb.appendChild(makeCard('🏆',[[c.timer,'tag'],[c.currency+': '+fmt(c.tokens),'btag']],c.name,c.rule,wrap,c.id==='rift_raid'||c.id==='blitz'?'brel':''));
-  });
+  MASTER_COMPS.forEach(c=>{const w=el('div');w.style.display='flex';w.style.flexDirection='column';w.style.gap='4px';w.appendChild(makeBtn('Enter','',()=>{c.tokens+=2500;if(c.hasSkipAd)AD_STATE.campCooldowns[c.id]=Date.now()+900000;render();toast('Attacked '+c.name+'! +2,500 '+c.currency);}));if(c.hasSkipAd)w.appendChild(makeBtn('🎬 Skip','gbtn',()=>skipCampAd(c.id,c.name)));cb.appendChild(makeCard('🏆',[[c.timer,'tag'],[c.currency+': '+fmt(c.tokens),'btag']],c.name,c.rule,w,c.id==='rift_raid'||c.id==='blitz'?'brel':''));});
   v.appendChild(cb);
-
   const mn=makeBox('🗿 Glory Monuments (2% / 6% / 12% Base)','Max 40%');
-  a.monuments.forEach(m=>{
-    mn.appendChild(makeRow(m.name+' (Base '+m.base+'%)',makeBtn('+'+m.cur+'% Glory (Upg)','gbtn',()=>{if(m.cur>=40)return toast('Max 40%!');m.cur=Math.min(40,m.cur+4);render();})));
-  });
+  a.monuments.forEach(m=>{mn.appendChild(makeRow(m.name+' (Base '+m.base+'%)',makeBtn('+'+m.cur+'% Glory (Upg)','gbtn',()=>{if(m.cur>=40)return toast('Max 40%!');m.cur=Math.min(40,m.cur+4);render();})));});
   v.appendChild(mn);
 }
-
 function renderWarRoom(v){
   const a=getAcc(),cap=ATK_PRESET==='rift15'?99000:(ATK_PRESET==='dial8'||ATK_PRESET==='dial7'?28000:26000),waves=ATK_PRESET==='rift15'?15:(ATK_PRESET==='dial8'?8:(ATK_PRESET==='dial7'?7:4));
   const ab=makeBox('⚔️ Attack Wave & Cap Presets','Max Com: 300%');
@@ -280,43 +336,36 @@ function renderWarRoom(v){
   g2.appendChild(makeBtn('8 Sundial (28k Cap)',ATK_PRESET==='dial8'?'gbtn':'',()=>{ATK_PRESET='dial8';render();}));
   g2.appendChild(makeBtn('15-Wave Rift (99k Cap)',ATK_PRESET==='rift15'?'bbtn':'',()=>{ATK_PRESET='rift15';render();}));
   ab.appendChild(g2);ab.appendChild(makeRow('Active Setup',waves+' Waves • '+cap.toLocaleString()+' Max • Dragons Excluded'));v.appendChild(ab);
-
   const db=makeBox('🛡️ Adjustable Wall & Keep Defense','+'+a.permWallUnitsPct+'% Wall');
   db.appendChild(makeRow('Left Flank (5 Slots)',makeBtn(a.defAlloc.left+'% Units (T11 Mach)','',()=>{a.defAlloc={left:35,front:30,right:35};render();})));
   db.appendChild(makeRow('Front Wall & Gate (6 Slots)',makeBtn(a.defAlloc.front+'% Units (T11 Portcullis)','',()=>{a.defAlloc={left:20,front:60,right:20};render();})));
   db.appendChild(makeRow('Right Flank (5 Slots)',makeBtn(a.defAlloc.right+'% Units (T10 Moat Bomb)','',()=>{a.defAlloc={left:30,front:30,right:40};render();})));
   db.appendChild(makeRow('The Keep Courtyard (6 Slots)','+'+a.permCyStrPct+'% Perm CY + Barricades'));v.appendChild(db);
-
   const nb=makeBox('🎯 NPC Targets & Instant Ad Skips','Back-to-Back');
-  NPC_TARGETS.forEach(n=>{
-    const cd=n.cdKey&&secsLeft(AD_STATE.campCooldowns[n.cdKey])>0;
-    const btn=cd?makeBtn('🎬 Skip CD','gbtn',()=>skipCampAd(n.cdKey,n.name)):makeBtn('Attack','rbtn',()=>{
-      a.gold+=n.gold;const w=n.rubyChance===100||(n.rubyChance>0&&Math.random()*100<=n.rubyChance);
-      if(w)a.rub+=n.rubies;if(n.cdKey)AD_STATE.campCooldowns[n.cdKey]=Date.now()+900000;
-      render();toast('Defeated '+n.name+'! +'+n.gold.toLocaleString()+' Gold'+(w?' & +'+n.rubies+' Rubies!':''));
-    });
-    nb.appendChild(makeCard(n.rubies>=50?'🐉':'🏰',[[n.realm,'tag'],[n.rubyChance+'% -> '+n.rubies+' 💎','btag']],n.name,'Def: '+n.def.toLocaleString()+' • '+(cd?'On Cooldown (Skip via Ad)':'Ready'),btn));
-  });
+  NPC_TARGETS.forEach(n=>{const cd=n.cdKey&&secsLeft(AD_STATE.campCooldowns[n.cdKey])>0;const btn=cd?makeBtn('🎬 Skip CD','gbtn',()=>skipCampAd(n.cdKey,n.name)):makeBtn('Attack','rbtn',()=>{a.gold+=n.gold;const w=n.rubyChance===100||(n.rubyChance>0&&Math.random()*100<=n.rubyChance);if(w)a.rub+=n.rubies;if(n.cdKey)AD_STATE.campCooldowns[n.cdKey]=Date.now()+900000;render();toast('Defeated '+n.name+'!');});nb.appendChild(makeCard(n.rubies>=50?'🐉':'🏰',[[n.realm,'tag'],[n.rubyChance+'% -> '+n.rubies+' 💎','btag']],n.name,'Def: '+n.def.toLocaleString(),btn));});
   v.appendChild(nb);
 }
-
 function renderRelics(v){
   const a=getAcc(),rb=makeBox('🔷 Equipment Trader (Blue Relics Only)','9,999 Each','btag');
   rb.appendChild(el('div','ds','All common/rare/epic/unique gear & gems purged. Dials removed. Every Blue Relic is 9,999 each.'));
-  [
-    {name:'Blue Relic Warlord Blade (+95% Melee, +45% CY)',slot:'Commander'},
-    {name:'Blue Relic Eagle Bow (+95% Ranged, +45% Flank)',slot:'Commander'},
-    {name:'Blue Relic Immortal Breastplate (+110% Wall, +90% Gate)',slot:'Castellan'},
-    {name:'Blue Relic Dragon Gem (+35% Courtyard & +30% Front)',slot:'Blue Gem'}
-  ].forEach(r=>{
-    rb.appendChild(makeCard('🔷',[[r.slot,'btag'],['9,999 Rubies','tag']],r.name,'',makeBtn('9,999','bbtn',()=>{
-      if(!a.unlimProd&&a.rub<9999)return toast('Need 9,999 Rubies');
-      if(!a.unlimProd)a.rub-=9999;render();toast('Purchased Blue Relic for 9,999 Rubies!');
-    }),'brel'));
-  });
+  [{name:'Blue Relic Warlord Blade (+95% Melee, +45% CY)',slot:'Commander'},{name:'Blue Relic Eagle Bow (+95% Ranged, +45% Flank)',slot:'Commander'},{name:'Blue Relic Immortal Breastplate (+110% Wall, +90% Gate)',slot:'Castellan'},{name:'Blue Relic Dragon Gem (+35% Courtyard & +30% Front)',slot:'Blue Gem'}].forEach(r=>{rb.appendChild(makeCard('🔷',[[r.slot,'btag'],['9,999 Rubies','tag']],r.name,'',makeBtn('9,999','bbtn',()=>{if(!a.unlimProd&&a.rub<9999)return toast('Need 9,999 Rubies');if(!a.unlimProd)a.rub-=9999;render();toast('Purchased Blue Relic!');}),'brel'));});
   v.appendChild(rb);
 }
-
 function renderShop(v){
   const a=getAcc(),rbW=secsLeft(AD_STATE.rubyNextAt),cwW=secsLeft(AD_STATE.cheapWheelNextAt),gwW=secsLeft(AD_STATE.grandWheelNextAt);
   const ab=makeBox('🎬 Rewarded Ad Paywall & Dual Wheels','Watched: '+AD_STATE.totalAdsWatched);
+  ab.appendChild(makeCard('💎',[['2-Min Gap','tag'],['+50 Rubies','btag']],'Watch Ad for 50 Rubies',rbW>0?'Cooldown: '+rbW+'s':'Ready now!',makeBtn(rbW>0?rbW+'s':'Watch Ad','gbtn',watchRubyAd),'feat'));
+  ab.appendChild(makeCard('🎡',[['5-Min CD','tag'],['1 Ad = 30 Tickets','btag']],'Cheap Wheel (Instant Spin)','No hoarding • '+(cwW>0?'CD: '+cwW+'s':'1 Ad = 1 Spin'),makeBtn(cwW>0?cwW+'s':'Spin (1 Ad)','bbtn',watchCheapWheelAd),'brel'));
+  ab.appendChild(makeCard('👑',[['5-Min CD','tag'],['3 Ads = 1 Ticket','btag']],'Grand Wheel (Instant Spin)','Progress: '+AD_STATE.grandWheelAds+'/3 Ads',makeBtn(gwW>0?gwW+'s':'Watch ('+AD_STATE.grandWheelAds+'/3)','bbtn',watchGrandWheelAd),'brel'));
+  v.appendChild(ab);
+  const sb=makeBox('🛒 Mirrored Goodgame Webshop & GBP Offers','Android + PC');
+  WEBSHOP_MIRROR.forEach(it=>{sb.appendChild(makeCard(it.cur==='GBP'?'💷':'💎',[[it.cat,'tag'],[it.price,'btag']],it.name,'',makeBtn('Claim',it.cur==='GBP'?'gbtn':'bbtn',()=>{if(it.cur==='RUB'&&!a.unlimProd){if(a.rub<it.cost)return toast('Need Rubies');a.rub-=it.cost;}if(it.waves){a.waves=Math.max(a.waves,it.waves);a.maxAtkCap=Math.max(a.maxAtkCap,it.cap);}if(it.give){if(it.give.rub)a.rub+=it.give.rub;if(it.give.atkMix)a.locs[a.activeLoc].atkMix+=it.give.atkMix;if(it.give.defMix)a.locs[a.activeLoc].defMix+=it.give.defMix;if(it.give.flagsCount)a.flagsCount+=it.give.flagsCount;if(it.give.chestsCount)a.chestsCount+=it.give.chestsCount;if(it.give.toolsCount)a.toolsCount+=it.give.toolsCount;if(it.give.generalsLvl)a.generalsLvl=it.give.generalsLvl;}render();toast('Claimed '+it.name);}),it.cur==='GBP'?'feat':'brel'));});
+  v.appendChild(sb);
+}
+function allySupportAction(){TOWER_TOKENS.supportTroops+=50000;ACCOUNTS.founder.locs.main.defMix+=50000;render();toast('Lady Rowena sent +50,000 Defenders!');}
+function quickPvP(){const cap=ATK_PRESET==='rift15'?99000:(ATK_PRESET==='dial8'||ATK_PRESET==='dial7'?28000:26000);ACCOUNTS.rival.locs.main.defMix=Math.max(0,ACCOUNTS.rival.locs.main.defMix-cap);render();toast('Victory vs Ironclad! Deployed '+cap.toLocaleString());}
+function attackRivalTower(){TOWER_TOKENS.crimson=Math.max(0,TOWER_TOKENS.crimson-25000);TOWER_TOKENS.sovereign+=25000;render();toast('Stole 25,000 Tokens!');}
+render();
+</script>
+</body>
+</html>
