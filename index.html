@@ -129,3 +129,44 @@
 
     <div class="realm-bar">
       <button class="realm-btn active" data-realm="green" onclick="GAME.setRealm('green')">🌿 Green (⛓️)</button>
+      <button class="realm-btn" data-realm="fire" onclick="GAME.setRealm('fire')">🌋 Fire (🪟)</button>
+      <button class="realm-btn" data-realm="storm" onclick="GAME.setRealm('storm')">🌊 Storm</button>
+    </div>
+  </header>
+
+  <aside class="quick-stack">
+    <button class="q-btn" onclick="UI.openModal('events')">🏆<span>All 10 Comps</span></button>
+    <button class="q-btn purple" onclick="UI.openModal('shadow')">🥷<span>Shadow (∞)</span></button>
+    <button class="q-btn green" onclick="UI.openModal('gifts')">🎁<span>Gifts & Ally</span></button>
+    <button class="q-btn" onclick="UI.openModal('cargo')">🚢<span>Realm Cargo</span></button>
+    <button class="q-btn red" onclick="GAME.triggerIncomingRaid()">⚠️<span>Test Horn</span></button>
+  </aside>
+
+  <canvas id="game-canvas"></canvas>
+
+  <div id="chat-dock" class="chat-dock">
+    <div class="chat-hdr" onclick="UI.toggleChat()"><span>💬 ALLIANCE CHAT [SIR G]</span><span id="chat-toggle-lbl">▲ Expand</span></div>
+    <div id="chat-log" class="chat-log"></div>
+    <div class="chat-input-row"><input id="chat-inp" type="text" placeholder="Message alliance..." onkeydown="if(event.key==='Enter')UI.sendChat()"><button class="y-btn" onclick="UI.sendChat()">Send</button></div>
+  </div>
+  <nav class="block-bar">
+    <button class="block-btn active" id="nav-castle" onclick="GAME.setScene('castle')"><div class="b-ico">🏰</div><span>Castle</span></button>
+    <button class="block-btn" id="nav-map" onclick="GAME.setScene('map')"><div class="b-ico">🗺️</div><span>World Map</span></button>
+    <button class="block-btn" onclick="UI.openModal('troops')"><div class="b-ico">⚔️</div><span>Barracks</span></button>
+    <button class="block-btn" onclick="UI.openDefense()"><div class="b-ico">🛡️</div><span>Defense</span></button>
+    <button class="block-btn" onclick="UI.openAttack()"><div class="b-ico">🔥</div><span>Attack</span></button>
+    <button class="block-btn" onclick="UI.openModal('mail')"><div class="b-ico">✉️</div><span>Reports</span></button>
+    <button class="block-btn" onclick="UI.openModal('shop')"><div class="b-ico">🛒</div><span>Webshop</span></button>
+  </nav>
+
+  <div id="modal-overlay" class="modal-overlay">
+    <div class="modal-window">
+      <div class="modal-hdr"><span id="modal-title">Panel</span><button class="x-btn" onclick="UI.closeModal()">✕</button></div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script src="game.js"></script>
+</body>
+</html>
