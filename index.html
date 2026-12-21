@@ -336,3 +336,9 @@ let tt;function toast(m){const t=document.getElementById('tst');t.textContent=m;
 try{const d=JSON.parse(localStorage.getItem('aor_solo_v1'));if(d)Object.assign(S,d)}catch(e){}
 setInterval(()=>{try{localStorage.setItem('aor_solo_v1',JSON.stringify({gd:S.gd,rb:S.rb,md:S.md,wd:S.wd,st:S.st,fd:S.fd,wv:S.wv,lk:S.lk,wg:S.wg,ag:S.ag,tr:S.tr,tl:S.tl,def:S.def,msgs:S.msgs}))}catch(e){}},5000);
 if('serviceWorker' in navigator)navigator.serviceWorker.register
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+drawLoaderScene();let lp=0;const lt=setInterval(()=>{lp+=25;document.getElementById('ldF').style.width=lp+'%';document.getElementById('ldTxt').textContent='General Theron Holding the Dragon at Bay... '+lp+'%';if(lp>=100){clearInterval(lt);setTimeout(()=>document.getElementById('loader').classList.add('hide'),300)}},300);
+hud();loop();
+</script>
+</body>
+</html>
