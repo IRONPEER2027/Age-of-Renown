@@ -289,3 +289,178 @@
       dragDist += Math.hypot(nx - camX, ny - camY);
       camX = nx; camY = ny;
     });
+    function handleCanvasTap(px, py) {
+      if (STATE.scene === 'castle') {
+        const hit = castleHitboxes.find(b => Math.hypot(px - b.x, py - b.y) < 34);
+        if (hit) hit.act();
+      } else {
+        const hit = mapHitboxes.find(m => Math.hypot(px - m.x, py - m.y) < 30);
+        if (hit) {
+          const n = hit.node;
+          STATE.target = { name: n.name, x: n.x, y: n.y, icon: n.icon };
+          if (n.type === 'MINE') UI.openDefense();
+          else if (n.type === 'ALLY') {
+            STATE.marches.push({ fromX: 0, fromY: 0, toX: n.x, toY: n.y, targetName: n.name, support: true, progress: 0 });
+            UI.toast(`🛡️ Support Garrison marching to ${n.name}!`);
+          } else UI.openAttack();
+        }
+      }
+    }
+
+    function mainLoop() {
+      if (STATE.scene === 'castle') renderCastleView();
+      else renderMapView();
+      requestAnimationFrame(mainLoop);
+    }
+
+    const GAME = {
+      setScene(sc) {
+        STATE.scene = sc; camX = 0; camY = 0;
+        document.getElementById('scene-badge').textContent = sc === 'castle' ? 'CASTLE VIEW' : 'WORLD MAP';
+        document.getElementById('nav-castle').classList.toggle('active', sc === 'castle');
+        document.getElementById('nav-map').classList.toggle('active', sc === 'map');
+      },
+      setRealm(r) {
+        STATE.realm = r;
+        document.querySelectorAll('.realm-btn').forEach(b => b.classList.toggle('active', b.dataset.realm === r));
+        UI.toast('Entered ' + REALMS[r].name);
+      },
+      triggerIncomingRaid() {
+        this.setScene('map');
+        STATE.incomingHorns.push({ attacker: 'Lord Tronclad (PvP)', eta: '04:30' });
+        STATE.marches.push({ fromX: 195, fromY: 25, toX: 0, toY: 0, incoming: true, progress: 0 });
+        UI.updateHorns();
+        UI.toast('📯 INCOMING ATTACK HORN! Lord Tronclad is marching on your Castle!');
+      }
+    };
+
+    const UI = {
+      fmt(n) { return n >= 1e9 ? (n / 1e9).toFixed(2) + 'B' : n >= 1e6 ? (n / 1e6).toFixed(2) + 'M' : n >= 1e3 ? (n / 1e3).toFixed(0) + 'K' : n; },
+      updateHUD() {
+        document.getElementById('res-gold').textContent = this.fmt(STATE.gold);
+        document.getElementById('res-ruby').textContent = this.fmt(STATE.rubies);
+        document.getElementById('res-beef').textContent = this.fmt(STATE.beef);
+        document.getElementById('res-honey').textContent = this.fmt(STATE.honey);
+        document.getElementById('res-mead').textContent = this.fmt(STATE.mead);
+        document.getElementById('res-food').textContent = this.fmt(STATE.food);
+        document.getElementById('res-wood').textContent = this.fmt(STATE.wood);
+        document.getElementById('res-stone').textContent = this.fmt(STATE.stone);
+        document.getElementById('res-iron').textContent = this.fmt(STATE.iron);
+        document.getElementById('res-coal').textContent = this.fmt(STATE.coal);
+        document.getElementById('res-oil').textContent = this.fmt(STATE.oil);
+        document.getElementById('res-glass').textContent = this.fmt(STATE.glass);
+      },
+      brewMead() {
+        if (STATE.food < 25000 || STATE.honey < 25000) {
+          return this.toast('⚠️ Need 25,000 Food + 25,000 Honey to brew Mead!');
+        }
+        STATE.food -= 25000; STATE.honey -= 25000; STATE.mead += 25000;
+        this.updateHUD();
+        this.toast('🍺 Royal Brewery: Mixed 25K Food + 25K Honey -> +25,000 Mead!');
+      },
+      updateHorns() {
+        const cnt = STATE.incomingHorns.length;
+        document.getElementById('horn-atk-cnt').textContent = cnt;
+        document.getElementById('horn-atk').classList.toggle('active', cnt > 0);
+      },
+      openHornPanel() {
+        this.openModalRaw('📯 INCOMING ATTACK HORNS', STATE.incomingHorns.length
+          ? STATE.incomingHorns.map(h => `<div class="crd"><b>⚠️ ${h.attacker}</b><span>ETA ${h.eta}</span></div>`).join('')
+          : '<div class="crd"><b>No incoming attacks right now. Tap "Test Horn" on the right to simulate an AI PvP invasion!</b></div>');
+      },
+      toggleChat() {
+        const d = document.getElementById('chat-dock');
+        d.classList.toggle('expanded');
+        document.getElementById('chat-toggle-lbl').textContent = d.classList.contains('expanded') ? '▼ Collapse' : '▲ Expand';
+      },
+      appendChat(m) {
+        const log = document.getElementById('chat-log');
+        log.innerHTML += `<div><b style="color:#ffd970">[${m.alliance}] ${m.sender}:</b> ${m.text}</div>`;
+        log.scrollTop = log.scrollHeight;
+      },
+      sendChat() {
+        const inp = document.getElementById('chat-inp');
+        const txt = inp.value.trim();
+        if (!txt) return;
+        inp.value = '';
+        this.appendChat({ sender: 'Sir G of Maltby', alliance: 'SIR G', text: txt });
+      },
+      closeModal() { document.getElementById('modal-overlay').classList.remove('open'); },
+      openModalRaw(title, html) {
+        document.getElementById('modal-title').textContent = title;
+        document.getElementById('modal-body').innerHTML = html;
+        document.getElementById('modal-overlay').classList.add('open');
+      },
+      openAttack() {
+        const tg = STATE.target, fk = STATE.atkFlank, gn = GENERALS[STATE.genIdx];
+        const uCap = fk === 'f' ? 280 : (fk === 'c' ? 2082 : 134);
+        const tCap = fk === 'f' ? 50 : (fk === 'c' ? 0 : 40);
+
+        let html = `
+          <div class="crd" style="background:#5c4332;color:#fff">
+            <div><b>🥷 Sir G vs ${tg.icon} ${tg.name}</b><div style="font-size:10px;color:#ffd970">${gn.name} • ${gn.buff}</div></div>
+            <button class="y-btn" onclick="STATE.genIdx=(STATE.genIdx+1)%GENERALS.length;UI.openAttack()">Swap General</button>
+          </div>
+          <div style="display:flex;gap:4px">
+            <button class="y-btn" style="flex:1;opacity:${fk==='l'?1:0.6}" onclick="STATE.atkFlank='l';UI.openAttack()">⬅️ Left (2+2)</button>
+            <button class="y-btn" style="flex:1;opacity:${fk==='f'?1:0.6}" onclick="STATE.atkFlank='f';UI.openAttack()">⬆️ Front (2+3)</button>
+            <button class="y-btn" style="flex:1;opacity:${fk==='r'?1:0.6}" onclick="STATE.atkFlank='r';UI.openAttack()">➡️ Right (2+2)</button>
+            <button class="y-btn" style="flex:1;opacity:${fk==='c'?1:0.6}" onclick="STATE.atkFlank='c';UI.openAttack()">👑 CY (2,082)</button>
+          </div>
+          <div style="display:flex;gap:4px">
+            <button class="y-btn" style="flex:1" onclick="UI.autoFill()">⚡ Auto-Fill All</button>
+            <button class="y-btn" style="flex:1" onclick="UI.copyWave1()">📋 Copy W1 to All</button>
+          </div>`;
+
+        if (fk === 'c') {
+          const used = STATE.waves[0].cy.reduce((a, b) => a + b.c, 0);
+          html += `<div class="w-hdr"><span>👑 COURTYARD RESERVE (2 BOXES)</span><span>Units ${used} / 2,082</span></div>
+          <div class="w-grid" style="grid-template-columns:1fr">
+            <div class="slots-row">${STATE.waves[0].cy.map((b, i) => `<div class="slot-box" onclick="UI.editSlot('cy',0,${i},2082)">${b.id ? TROOPS.find(x => x.id === b.id).icon : '+'}<span>${b.c || ''}</span></div>`).join('')}</div>
+          </div>`;
+        } else {
+          STATE.waves.forEach((w, wi) => {
+            const d = w[fk];
+            const uUsed = d.u.reduce((a, b) => a + b.c, 0);
+            const tUsed = d.t.reduce((a, b) => a + b.c, 0);
+            html += `<div class="w-hdr"><span>${wi + 1} Attack Wave (${fk.toUpperCase()})</span><span>+${(uUsed * 1028).toLocaleString()} PWR</span></div>
+            <div class="w-grid">
+              <div><small>Units ${uUsed}/${uCap} (2 Boxes)</small><div class="slots-row">${d.u.map((b, i) => `<div class="slot-box" onclick="UI.editSlot('u',${wi},${i},${uCap})">${b.id ? TROOPS.find(x => x.id === b.id).icon : '+'}<span>${b.c || ''}</span></div>`).join('')}</div></div>
+              <div><small>Tools ${tUsed}/${tCap} (${d.t.length} Boxes)</small><div class="slots-row">${d.t.map((b, i) => `<div class="slot-box" onclick="UI.editSlot('t',${wi},${i},${tCap})">${b.id ? TOOLS.find(x => x.id === b.id).icon : '+'}<span>${b.c || ''}</span></div>`).join('')}</div></div>
+            </div>`;
+          });
+        }
+
+        html += `<div class="crd">
+          <button class="y-btn" onclick="STATE.anon=!STATE.anon;UI.openAttack()">${STATE.anon ? '🥷 Anonymous Shadow Hit' : '⚔️ Named Attack'}</button>
+          <span>🐎 Max Travel: 45:00</span>
+          <button class="g-btn" onclick="UI.launchAttack()">🚀 Launch Attack</button>
+        </div>`;
+        this.openModalRaw(`🔥 ATTACK PLANNING: ${tg.name}`, html);
+      },
+      autoFill() {
+        STATE.waves.forEach(w => {
+          w.l.u = [{ id: 'sh_mace', c: 67 }, { id: 'r_baby', c: 67 }];
+          w.l.t = [{ id: 'ladder', c: 20 }, { id: 'banner', c: 20 }];
+          w.f.u = [{ id: 'bf_ber', c: 140 }, { id: 'md_jarl', c: 140 }];
+          w.f.t = [{ id: 'iron_ram', c: 18 }, { id: 'steel_mantlet', c: 16 }, { id: 'horsetail', c: 16 }];
+          w.r.u = [{ id: 'sh_xbow', c: 67 }, { id: 'r_baby', c: 67 }];
+          w.r.t = [{ id: 'moat_rocks', c: 20 }, { id: 'banner', c: 20 }];
+        });
+        STATE.waves[0].cy = [{ id: 'bf_ber', c: 1041 }, { id: 'md_jarl', c: 1041 }];
+        this.openAttack();
+        this.toast('Filled Front (2+3), Flanks (2+2) & 2,082 Courtyard!');
+      },
+      copyWave1() {
+        STATE.waves.forEach(w => {
+          w.l = JSON.parse(JSON.stringify(STATE.waves[0].l));
+          w.f = JSON.parse(JSON.stringify(STATE.waves[0].f));
+          w.r = JSON.parse(JSON.stringify(STATE.waves[0].r));
+        });
+        this.openAttack();
+        this.toast('Copied Wave 1 to all 4 waves!');
+      },
+      editSlot(kind, wi, bi, cap) {
+        const fk = STATE.atkFlank;
+        const arr = kind === 'cy' ? STATE.waves[0].cy : (kind === 'u' ? STATE.waves[wi][fk].u : STATE.waves[wi][fk].t);
+        const list = kind === 't' ? TOOLS.filter(x => x.side === 'atk') : TROOPS.filter(x => x.role !== 'def');
