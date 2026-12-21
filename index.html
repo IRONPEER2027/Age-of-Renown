@@ -1,3 +1,48 @@
+{
+  "name": "Age of Renown",
+  "short_name": "AgeOfRenown",
+  "description": "Four Realms Kingdom Strategy, Castle Defense & Conquest",
+  "start_url": "/Age-of-Renown/",
+  "scope": "/Age-of-Renown/",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#0b0908",
+  "theme_color": "#4a2e16",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%233d2510'/%3E%3Cpath d='M96 144h320v144c0 96-160 160-160 160S96 384 96 288V144z' fill='%23d4941a' stroke='%23ffd970' stroke-width='16'/%3E%3Ctext x='256' y='305' font-size='170' text-anchor='middle'%3E%F0%9F%91%91%3C/text%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
+const CACHE_NAME = 'age-of-renown-v3';
+const ASSETS = [
+  '/Age-of-Renown/',
+  '/Age-of-Renown/index.html',
+  '/Age-of-Renown/manifest.json'
+];
+
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(ASSETS)));
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', e => {
+  e.waitUntil(
+    caches.keys().then(ks =>
+      Promise.all(ks.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))
+    )
+  );
+  self.clients.claim();
+});
+
+self.addEventListener('fetch', e => {
+  e.respondWith(
+    caches.match(e.request).then(r => r || fetch(e.request))
+  );
+});
 <!DOCTYPE html>
 <html>
 <head>
@@ -244,6 +289,24 @@ function handleTap(px,py){
   S.radialNode=mapNodes.find(n=>Math.hypot(px-(cx+n.x),py-(cy+n.y))<28)||null;
 }
 function loop(){if(S.sc==='castle')drawCastle();else drawMap();requestAnimationFrame(loop)}
+function closeAll(){document.querySelectorAll('.scr').forEach(x=>x.classList.remove('open'))}
+function setScene(s){S.sc=s;closeAll();document.getElementById('mb').textContent=s==='castle'?'🏰 CASTLE':'🗺️ WORLD MAP';document.getElementById('tvb').textContent=s==='castle'?'🗺️ Map':'🏰 Castle';document.getElementById('nc').classList.toggle('act',s==='castle');document.getElementById('nm').classList.toggle('act',s==='map')}
+function toggleScene(){setScene(S.sc==='castle'?'map':'castle')}
+function setRealm(r){S.rl=r;['green','ice','sands','fire','storm'].forEach(k=>document.getElementById('p_'+k).classList.toggle('act',k===r));toast('Realm: '+REALMS[r].n)}
+function triggerSoloAiAttack(){setScene('map');S.marches.push({tx:-210,ty:-15,tn:'AI Warlord',incoming:true,sp:0.0015,p:0});toast('⚠️ AI Warlord marching on your Main Castle!')}
+function openAttackScreen(){
+  closeAll();document.getElementById('atkScr').classList.add('open');
+  const tg=S.sel||S.nodes[5],fk=S.atkFlank,uCap=fk==='f'?280:134,tCap=fk==='f'?50:40;
+  let html=`<div style="display:grid;grid-template-columns:1fr 1.6fr 1fr;gap:6px;background:#5c4332;padding:6px;border-radius:6px;color:#fff;align-items:center;text-align:center"><div><div style="font-size:26px">🥷</div><div style="font-size:10px;font-weight:800">Sir G</div></div><div><div style="background:#3d2b1f;padding:4px;border-radius:5px;font-size:10.5px;font-weight:900;color:#ffd970">👑 General Theron</div><div style="font-size:11px;font-weight:900">VS</div></div><div><div style="font-size:26px">${tg.i}</div><div style="font-size:10px;font-weight:800">${tg.n}</div></div></div>
+  <div style="display:flex;justify-content:space-between;background:#4a3525;padding:5px 8px;border-radius:6px"><div style="display:flex;gap:5px"><button class="ybtn" onclick="S.atkFlank='l';openAttackScreen()">⬅️ Left</button><button class="ybtn" onclick="S.atkFlank='f';openAttackScreen()">⬆️ Front</button><button class="ybtn" onclick="S.atkFlank='r';openAttackScreen()">➡️ Right</button></div><button class="ybtn" onclick="autoFillWaves()">⚡ Auto-Fill</button></div>
+  <div class="whdr"><span>🌿 Support wave</span><span>Tools ${S.waves[0].sup.filter(Boolean).length}/3</span></div>
+  <div class="wgrid" style="grid-template-columns:1fr"><div class="slots">${[0,1,2].map(i=>`<div class="slot" onclick="pickSlot('sup',0,${i})">${S.waves[0].sup[i]?TOOLS.find(x=>x.id===S.waves[0].sup[i]).i:'+'}</div>`).join('')}</div></div>`;
+  S.waves.forEach((w,wi)=>{const d=w[fk],uUsed=d.u.filter(Boolean).length*(uCap/2),tUsed=d.t.filter(Boolean).length*(tCap/2);html+=`<div class="whdr"><span>${wi+1} Attack wave (${fk.toUpperCase()})</span><span>+${(uUsed*1028).toLocaleString()} PWR</span></div><div class="wgrid"><div><small>Units ${uUsed}/${uCap}</small><div class="slots">${d.u.map((u,ui)=>`<div class="slot" onclick="pickSlot('u',${wi},${ui})">${u?TROOPS.find(x=>x.id===u).i:'+'}<span>${u?(uCap/2):''}</span></div>`).join('')}</div></div><div><small>Tools ${tUsed}/${tCap}</small><div class="slots">${d.t.map((t,ti)=>`<div class="slot" onclick="pickSlot('t',${wi},${ti})">${t?TOOLS.find(x=>x.id===t).i:'+'}<span>${t?(tCap/2):''}</span></div>`).join('')}</div></div></div>`;});
+  html+=`<div class="crd"><button class="ybtn" onclick="S.anon=!S.anon;openAttackScreen()">${S.anon?'🥷 Anon Shadow':'⚔️ Named Hit'}</button><button class="ybtn" onclick="S.spd=S.spd==='norm'?'gold':(S.spd==='gold'?'ruby':'norm');openAttackScreen()">🐎 ${S.spd==='ruby'?'07:30':(S.spd==='gold'?'22:30':'45:00')}</button><button class="gbtn" onclick="closeAll();setScene('map');S.marches.push({tx:${tg.x},ty:${tg.y},tn:'${tg.n}',sp:0.001,p:0});toast('Army Marching!')">Attack</button></div>`;
+  document.getElementById('atkBody').innerHTML=html;
+}
+function autoFillWaves(){S.waves.forEach(w=>{w.l.u=['sh_mace','r_baby'];w.l.t=['ladder'];w.f.u=['bf_ber','hr_vdm','r_baby'];w.f.t=['iron_ram','steel_mantlet'];w.r.u=['sh_xbow','r_baby'];w.r.t=['moat_rocks']});openAttackScreen();toast('Filled all 4 waves!')}
+function pickSlot(kind,wi,si){const sub=document.getElementById('subScr'),sb=document.getElementById('subBody');document.getElementById('subTitle').textContent=kind==='u'?'Select Unit':'Select Tool';sb.innerHTML='';sub.classList.add('open');(kind==='u'?TROOPS.filter(x=>x.r!=='def'):TOOLS.filter(x=>x.s==='atk')).forEach(item=>{const r=document.createElement('div');r.className='crd';r.innerHTML=`<div><b>${item.i} ${item.n}</b><div style="font-size:10px">${item.t||item.e}</div></div><button class="ybtn">Assign</button>`;r.onclick=()=>{if(kind==='sup')S.waves[0].sup[si]=item.id;else if(kind==='u')S.waves[wi][S.atkFlank].u[si]=item.id;else S.waves[wi][S.atkFlank].t[si]=item.id;sub.classList.remove('open');openAttackScreen();};sb.appendChild(r);});}
 function openDefenseScreen(){
   closeAll();document.getElementById('defScr').classList.add('open');
   const df=S.defFlank,rt=S.tr[S.rl],slots=S.def.slots[df];
@@ -272,9 +335,4 @@ function hud(){document.getElementById('rG').textContent=fmt(S.gd);document.getE
 let tt;function toast(m){const t=document.getElementById('tst');t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',2400)}
 try{const d=JSON.parse(localStorage.getItem('aor_solo_v1'));if(d)Object.assign(S,d)}catch(e){}
 setInterval(()=>{try{localStorage.setItem('aor_solo_v1',JSON.stringify({gd:S.gd,rb:S.rb,md:S.md,wd:S.wd,st:S.st,fd:S.fd,wv:S.wv,lk:S.lk,wg:S.wg,ag:S.ag,tr:S.tr,tl:S.tl,def:S.def,msgs:S.msgs}))}catch(e){}},5000);
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-drawLoaderScene();let lp=0;const lt=setInterval(()=>{lp+=25;document.getElementById('ldF').style.width=lp+'%';document.getElementById('ldTxt').textContent='General Theron Holding the Dragon at Bay... '+lp+'%';if(lp>=100){clearInterval(lt);setTimeout(()=>document.getElementById('loader').classList.add('hide'),300)}},300);
-hud();loop();
-</script>
-</body>
-</html>
+if('serviceWorker' in navigator)navigator.serviceWorker.register
