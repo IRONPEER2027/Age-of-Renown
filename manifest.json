@@ -10,10 +10,10 @@
   "theme_color": "#4a2e16",
   "icons": [
     {
-      "src": "https://flaticon.com",
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%233d2510'/%3E%3Cpath d='M96 144h320v144c0 96-160 160-160 160S96 384 96 288V144z' fill='%23d4941a' stroke='%23ffd970' stroke-width='16'/%3E%3Ctext x='256' y='305' font-size='170' text-anchor='middle'%3E%F0%9F%91%91%3C/text%3E%3C/svg%3E",
       "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
+      "type": "image/svg+xml",
+      "purpose": "any"
     }
   ]
 }
