@@ -1,6 +1,3 @@
-// Age of Renown — Phaser 3 Isometric Engine + Multiplayer Socket.io Client
-const SOCKET = typeof io !== 'undefined' ? io() : null;
-
 const REALMS = {
   green: { name: 'Emerald Heartland', bg: 0x5c9134, tileA: 0x67a13b, tileB: 0x568730 },
   ice:   { name: 'Frostpeak Citadel', bg: 0xd9edf7, tileA: 0xe6f4fa, tileB: 0xcbe3f0 },
@@ -64,7 +61,6 @@ const STATE = {
   gold: 2130930401, rubies: 2429145, mead: 500000, wood: 100000, stone: 100000, food: 500000,
   atkFlank: 'f', defFlank: 'l', anon: false, speed: 'norm',
   target: { name: 'Khan Fortress Camp', x: 220, y: -90, icon: '🏯' },
-  // Exact Wave Architecture: Front (2 Unit + 3 Tool boxes), Left & Right Flanks (2 Unit + 2 Tool boxes), Courtyard (2,082 Cap)
   waves: Array.from({ length: 4 }, () => ({
     sup: [null, null, null],
     l: { u: [{ id: null, c: 0 }, { id: null, c: 0 }], t: [{ id: null, c: 0 }, { id: null, c: 0 }] },
@@ -97,65 +93,60 @@ const STATE = {
   ]
 };
 
-// Phaser 3 Isometric Scene
-class IsometricWorldScene extends Phaser.Scene {
-  constructor() { super('IsometricWorld'); }
+let PHASER_GAME = null;
 
-  create() {
-    this.buildProceduralTextures();
-    this.worldLayer = this.add.container(this.scale.width / 2, this.scale.height * 0.42);
-    this.marchGraphics = this.add.graphics();
-    this.marchIcons = [];
-
-    this.renderCurrentView();
-    this.setupCameraControls();
-  }
-
-  buildProceduralTextures() {
-    // Painted Isometric Castle Keep Texture
-    const g = this.make.graphics({ x: 0, y: 0, add: false });
-    g.fillStyle(0xd9b650, 1); g.fillRect(16, 28, 64, 52);
-    g.lineStyle(2, 0x5c3a14, 1); g.strokeRect(16, 28, 64, 52);
-    g.fillStyle(0x24588a, 1); g.beginPath(); g.moveTo(10, 28); g.lineTo(48, 4); g.lineTo(86, 28); g.closePath(); g.fill(); g.stroke();
-    g.fillStyle(0xffd970, 1); g.fillRect(42, 48, 12, 32);
-    g.generateTexture('tex_keep', 96, 88);
-
-    // Painted Isometric Barracks / House Texture
-    g.clear();
-    g.fillStyle(0xc8a454, 1); g.fillRect(10, 22, 52, 36); g.strokeRect(10, 22, 52, 36);
-    g.fillStyle(0x922b21, 1); g.beginPath(); g.moveTo(6, 22); g.lineTo(36, 4); g.lineTo(66, 22); g.closePath(); g.fill(); g.stroke();
-    g.generateTexture('tex_house', 72, 64);
-
-    // Painted Lush Tree Texture
-    g.clear();
-    g.fillStyle(0x4a2e16, 1); g.fillRect(18, 26, 6, 16);
-    g.fillStyle(0x276318, 1); g.fillCircle(21, 20, 14);
-    g.fillStyle(0x3a8c24, 1); g.fillCircle(16, 16, 10); g.fillCircle(26, 17, 10);
-    g.generateTexture('tex_tree', 42, 44);
-
-    // Painted Shadow & Event Tent Texture
-    g.clear();
-    g.fillStyle(0x6c3483, 1); g.beginPath(); g.moveTo(6, 44); g.lineTo(32, 8); g.lineTo(58, 44); g.closePath(); g.fill(); g.stroke();
-    g.fillStyle(0xf5c43d, 1); g.fillRect(28, 24, 8, 20);
-    g.generateTexture('tex_tent', 64, 48);
-  }
-
-  isoToScreen(gx, gy) {
-    return { x: (gx - gy) * 34, y: (gx + gy) * 18 };
-  }
-
-  renderCurrentView() {
-    this.worldLayer.removeAll(true);
-    const theme = REALMS[STATE.realm];
-    this.cameras.main.setBackgroundColor(theme.bg);
-
-    if (STATE.scene === 'castle') {
-      this.renderCastleInterior(theme);
-    } else {
-      this.renderWorldMap(theme);
+const GAME = {
+  setScene(sc) {
+    STATE.scene = sc;
+    document.getElementById('scene-badge').textContent = sc === 'castle' ? 'CASTLE VIEW' : 'WORLD MAP';
+    document.getElementById('nav-castle').classList.toggle('active', sc === 'castle');
+    document.getElementById('nav-map').classList.toggle('active', sc === 'map');
+    if (PHASER_GAME) {
+      const s = PHASER_GAME.scene.getScene('IsometricWorld');
+      if (s && s.worldLayer) {
+        s.worldLayer.setPosition(s.scale.width / 2, s.scale.height * 0.42);
+        s.renderCurrentView();
+      }
     }
+  },
+  setRealm(r) {
+    STATE.realm = r;
+    document.querySelectorAll('.realm-btn').forEach(b => b.classList.toggle('active', b.dataset.realm === r));
+    if (PHASER_GAME) {
+      const s = PHASER_GAME.scene.getScene('IsometricWorld');
+      if (s) s.renderCurrentView();
+    }
+    UI.toast('Entered ' + REALMS[r].name);
+  },
+  triggerIncomingRaid() {
+    this.setScene('map');
+    STATE.incomingHorns.push({ attacker: 'Lord Tronclad (PvP)', eta: '04:30' });
+    STATE.marches.push({ fromX: 280, fromY: 30, toX: 0, toY: 0, incoming: true, rate: 0.14, progress: 0 });
+    UI.updateHorns();
+    UI.toast('📯 INCOMING ATTACK HORN! Lord Tronclad is marching on your Castle!');
   }
+};
 
-  renderCastleInterior(theme) {
-    const g = this.add.graphics();
-    // Draw Isometric Grass Tiles & River Moat
+const UI = {
+  fmt(n) { return n >= 1e9 ? (n / 1e9).toFixed(2) + 'B' : n >= 1e6 ? (n / 1e6).toFixed(2) + 'M' : n >= 1e3 ? (n / 1e3).toFixed(0) + 'K' : n; },
+  updateHUD() {
+    document.getElementById('res-gold').textContent = this.fmt(STATE.gold);
+    document.getElementById('res-ruby').textContent = this.fmt(STATE.rubies);
+    document.getElementById('res-mead').textContent = this.fmt(STATE.mead);
+    document.getElementById('res-wood').textContent = this.fmt(STATE.wood);
+    document.getElementById('res-stone').textContent = this.fmt(STATE.stone);
+    document.getElementById('res-food').textContent = this.fmt(STATE.food);
+  },
+  updateHorns() {
+    const cnt = STATE.incomingHorns.length;
+    document.getElementById('horn-atk-cnt').textContent = cnt;
+    document.getElementById('horn-atk').classList.toggle('active', cnt > 0);
+  },
+  openHornPanel() {
+    this.openModalRaw('📯 INCOMING ATTACK HORNS', STATE.incomingHorns.length
+      ? STATE.incomingHorns.map(h => `<div class="crd"><b>⚠️ ${h.attacker}</b><span>ETA ${h.eta}</span></div>`).join('')
+      : '<div class="crd"><b>No incoming attacks right now. Tap "Test Horn" on the right to simulate an AI PvP invasion!</b></div>');
+  },
+  toggleChat() {
+    const d = document.getElementById('chat-dock');
+    d.classList.toggle('expanded');
