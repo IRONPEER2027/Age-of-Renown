@@ -1,4 +1,4 @@
-const CACHE_NAME = 'age-of-renown-v2';
+const CACHE_NAME = 'age-of-renown-v3';
 const ASSETS = [
   '/Age-of-Renown/',
   '/Age-of-Renown/index.html',
