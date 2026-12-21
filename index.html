@@ -1,261 +1,99 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Age of Renown</title>
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#4a2e16">
-<style>
-*{box-sizing:border-box;user-select:none}
-html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#3a2818;color:#2b1b0e;font-family:system-ui,sans-serif}
-.top{position:fixed;top:0;left:0;right:0;z-index:20;max-width:760px;margin:0 auto;background:linear-gradient(180deg,#f5ebd6,#e3d1b0);border-bottom:2px solid #7c5832;padding:4px 6px;box-shadow:0 3px 10px rgba(0,0,0,.4)}
-.bar{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:900;color:#4a2e12;margin-bottom:3px}
-.res{display:grid;grid-template-columns:repeat(6,1fr);background:#efe2c6;border:1px solid #9c7649;border-radius:5px;padding:3px;font-size:9.5px;font-weight:800;text-align:center}
-.pills{display:flex;gap:3px;margin-top:4px}
-.pill{flex:1;text-align:center;font-size:9.5px;font-weight:800;padding:4px 2px;border-radius:5px;background:#dcc6a0;border:1px solid #8a643b;color:#3d2510;cursor:pointer}
-.pill.act{background:linear-gradient(180deg,#f7c844,#d4941a);border-color:#6e4714;color:#241202}
-#cvs{display:block;width:100vw;height:100vh;touch-action:none;cursor:grab}
-.side{position:fixed;right:8px;top:110px;z-index:20;display:flex;flex-direction:column;gap:4px}
-.fab{background:linear-gradient(180deg,#f5ebd6,#d8c29d);border:2px solid #7c5832;color:#3d2510;border-radius:8px;padding:5px 6px;font-size:8.5px;font-weight:900;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.45)}
-.nav{position:fixed;bottom:0;left:0;right:0;max-width:760px;margin:0 auto;z-index:25;display:grid;grid-template-columns:repeat(7,1fr);background:linear-gradient(180deg,#f3e6cc,#d6be96);border-top:2px solid #7c5832}
-.nb{background:none;border:none;color:#4a2e12;padding:5px 1px;font-size:9px;font-weight:900;display:flex;flex-direction:column;align-items:center;cursor:pointer}
-.nb.act{background:#e8b938;color:#241202}
-.scr{position:fixed;inset:0;max-width:760px;margin:0 auto;background:#e6d5b8;z-index:40;display:none;flex-direction:column}
-.scr.open{display:flex}
-.shdr{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:linear-gradient(180deg,#6e4726,#4a2e16);color:#ffd970;font-weight:900;font-size:13px;border-bottom:2px solid #2b1808}
-.xbtn{background:#b82929;border:1.5px solid #fff;color:#fff;font-weight:900;border-radius:5px;padding:3px 9px;cursor:pointer}
-.sbody{flex:1;overflow-y:auto;padding:6px;display:flex;flex-direction:column;gap:6px}
-.whdr{background:linear-gradient(180deg,#f5c43d,#d99b1e);border:1.5px solid #7a5214;border-radius:5px;padding:6px 10px;font-weight:900;font-size:11.5px;color:#2b1808;display:flex;justify-content:space-between}
-.wgrid{display:grid;grid-template-columns:1fr 1.2fr;gap:6px;background:#efe3cc;border:1px solid #b5966b;border-radius:5px;padding:6px}
-.slots{display:flex;gap:5px;margin-top:4px;flex-wrap:wrap}
-.slot{width:44px;height:44px;background:#f7efe0;border:2px solid #8c683e;border-radius:5px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:15px;color:#4a2e12;cursor:pointer;position:relative}
-.slot span{font-size:8.5px;background:#4a2e16;color:#ffd970;padding:0 3px;border-radius:3px;position:absolute;bottom:1px}
-.gbtn{background:linear-gradient(180deg,#5cb83c,#3b8722);border:1.5px solid #1f4d10;color:#fff;font-weight:900;padding:8px 14px;border-radius:6px;cursor:pointer;font-size:11.5px}
-.ybtn{background:linear-gradient(180deg,#f7c844,#d4941a);border:1.5px solid #6e4714;color:#241202;font-weight:900;padding:5px 8px;border-radius:5px;cursor:pointer;font-size:10px}
-.crd{display:flex;justify-content:space-between;align-items:center;background:#f4ead6;border:1px solid #a68256;border-radius:6px;padding:7px;gap:6px}
-.tst{position:fixed;top:108px;left:50%;transform:translateX(-50%);background:#3d2510;border:2px solid #ffd166;color:#ffe38f;padding:6px 12px;border-radius:7px;font-size:11px;font-weight:800;z-index:60;display:none}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <title>Age of Renown — Phaser 3 Isometric Strategy</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#4a2e16">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://jsdelivr.net"></script>
 </head>
 <body>
-<div class="top">
-  <div class="bar">
-    <div>👑 SIR G OF MALTBY (LVL 70 • LEG 950 • MAX 45M)</div>
-    <div id="mb" style="background:#d4941a;color:#241202;padding:2px 7px;border-radius:4px">🏰 CASTLE</div>
+  <!-- Top Parchment & Oak HUD -->
+  <header class="hud-top">
+    <div class="hud-row">
+      <div class="player-badge">
+        <span class="lvl-pill">70 | 950</span>
+        <strong>SIR G OF MALTBY</strong>
+        <span class="ally-tag">[SIR G]</span>
+      </div>
+      <!-- Live Incoming Attack / Support Horn -->
+      <div class="horn-rack">
+        <button id="horn-atk" class="horn-btn horn-red" onclick="UI.openHornPanel('atk')">📯 <span id="horn-atk-cnt">0</span></button>
+        <button id="horn-sup" class="horn-btn horn-blue" onclick="UI.openHornPanel('sup')">🛡️ <span id="horn-sup-cnt">0</span></button>
+        <span id="scene-badge" class="mode-tag">CASTLE VIEW</span>
+      </div>
+    </div>
+
+    <div class="res-strip">
+      <div class="res-cell">🪙 <span id="res-gold">2.13B</span></div>
+      <div class="res-cell ruby">💎 <span id="res-ruby">2.43M</span></div>
+      <div class="res-cell mead">🍺 <span id="res-mead">500K</span></div>
+      <div class="res-cell">🪵 <span id="res-wood">100K</span></div>
+      <div class="res-cell">🪨 <span id="res-stone">100K</span></div>
+      <div class="res-cell food">🌾 <span id="res-food">500K</span></div>
+    </div>
+
+    <div class="realm-bar">
+      <button class="realm-btn active" data-realm="green" onclick="GAME.setRealm('green')">🌿 Emerald</button>
+      <button class="realm-btn" data-realm="ice" onclick="GAME.setRealm('ice')">❄️ Frostpeak</button>
+      <button class="realm-btn" data-realm="sands" onclick="GAME.setRealm('sands')">🏜️ Sands</button>
+      <button class="realm-btn" data-realm="fire" onclick="GAME.setRealm('fire')">🌋 Obsidian</button>
+      <button class="realm-btn" data-realm="storm" onclick="GAME.setRealm('storm')">🌊 Storm Islands</button>
+    </div>
+  </header>
+
+  <!-- Right Quick-Access Stack -->
+  <aside class="quick-stack">
+    <button class="q-btn" onclick="UI.openModal('events')">🏆<span>All 10 Comps</span></button>
+    <button class="q-btn purple" onclick="UI.openModal('shadow')">🥷<span>Shadow (∞)</span></button>
+    <button class="q-btn green" onclick="UI.openModal('gifts')">🎁<span>Gifts & Ally</span></button>
+    <button class="q-btn" onclick="UI.openModal('cargo')">🚢<span>Realm Cargo</span></button>
+    <button class="q-btn red" onclick="GAME.triggerIncomingRaid()">⚠️<span>Test Horn</span></button>
+  </aside>
+
+  <!-- Phaser 3 Isometric Game Canvas Container -->
+  <div id="phaser-root"></div>
+
+  <!-- Live Alliance & Global Chat Dock -->
+  <div id="chat-dock" class="chat-dock">
+    <div class="chat-hdr" onclick="UI.toggleChat()">
+      <span>💬 ALLIANCE CHAT [SIR G]</span>
+      <span id="chat-toggle-lbl">▲ Expand</span>
+    </div>
+    <div id="chat-log" class="chat-log"></div>
+    <div class="chat-input-row">
+      <input id="chat-inp" type="text" placeholder="Message alliance or share coords..." onkeydown="if(event.key==='Enter')UI.sendChat()">
+      <button class="y-btn" onclick="UI.sendChat()">Send</button>
+    </div>
   </div>
-  <div class="res">
-    <div>🪙 <span id="rG">2.13B</span></div><div style="color:#b81d38">💎 <span id="rR">2.42M</span></div>
-    <div style="color:#9e5b08">🍺 <span id="rM">500K</span></div><div>🪵 <span id="rW">100K</span></div>
-    <div>🪨 <span id="rS">100K</span></div><div style="color:#26731d">🌾 <span id="rF">500K</span></div>
+
+  <!-- Authentic Bottom Block Icon Bar -->
+  <nav class="block-bar">
+    <button class="block-btn active" id="nav-castle" onclick="GAME.setScene('castle')"><div class="b-ico">🏰</div><span>Castle</span></button>
+    <button class="block-btn" id="nav-map" onclick="GAME.setScene('map')"><div class="b-ico">🗺️</div><span>World Map</span></button>
+    <button class="block-btn" onclick="UI.openModal('troops')"><div class="b-ico">⚔️</div><span>Barracks</span></button>
+    <button class="block-btn" onclick="UI.openDefense()"><div class="b-ico">🛡️</div><span>Defense</span></button>
+    <button class="block-btn" onclick="UI.openAttack()"><div class="b-ico">🔥</div><span>Attack</span></button>
+    <button class="block-btn" onclick="UI.openModal('mail')"><div class="b-ico">✉️</div><span>Reports</span></button>
+    <button class="block-btn" onclick="UI.openModal('shop')"><div class="b-ico">🛒</div><span>Webshop</span></button>
+  </nav>
+
+  <!-- Fullscreen Parchment Modal Overlay -->
+  <div id="modal-overlay" class="modal-overlay">
+    <div class="modal-window">
+      <div class="modal-hdr">
+        <span id="modal-title">Panel</span>
+        <button class="x-btn" onclick="UI.closeModal()">✕</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
   </div>
-  <div class="pills">
-    <div class="pill act" id="p_green" onclick="setRealm('green')">🌿 Emerald</div>
-    <div class="pill" id="p_ice" onclick="setRealm('ice')">❄️ Frost</div>
-    <div class="pill" id="p_sands" onclick="setRealm('sands')">🏜️ Sands</div>
-    <div class="pill" id="p_fire" onclick="setRealm('fire')">🌋 Fire</div>
-    <div class="pill" id="p_storm" onclick="setRealm('storm')">🌊 Storm</div>
-  </div>
-</div>
-<div class="side">
-  <button class="fab" id="tvb" onclick="toggleScene()">🗺️ Map</button>
-  <button class="fab" onclick="openModal('events')">🏆 All 10<br>Comps</button>
-  <button class="fab" onclick="openModal('shadow')">🥷 Shadow<br>Tent (∞)</button>
-  <button class="fab" onclick="openModal('gifts')">🎁 Gifts &<br>Alliance</button>
-  <button class="fab" onclick="openModal('cargo')">🚢 Realm<br>Cargo</button>
-  <button class="fab" style="border-color:#b82929;color:#b82929" onclick="triggerSoloAiAttack()">⚠️ AI Raid</button>
-</div>
-<canvas id="cvs"></canvas>
-<div class="scr" id="atkScr"><div class="shdr"><span>⚔️ ATTACK PLANNING</span><button class="xbtn" onclick="closeAll()">✕</button></div><div class="sbody" id="atkBody"></div></div>
-<div class="scr" id="defScr"><div class="shdr"><span>🛡️ CASTLE DEFENSE</span><button class="xbtn" onclick="closeAll()">✕</button></div><div class="sbody" id="defBody"></div></div>
-<div class="scr" id="subScr" style="top:10%;border-top:3px solid #6e4726;border-radius:12px 12px 0 0"><div class="shdr"><span id="subTitle">Menu</span><button class="xbtn" onclick="document.getElementById('subScr').classList.remove('open')">✕</button></div><div class="sbody" id="subBody"></div></div>
-<div class="nav">
-  <button class="nb act" id="nc" onclick="setScene('castle')"><span>🏰</span>Castle</button>
-  <button class="nb" id="nm" onclick="setScene('map')"><span>🗺️</span>Map</button>
-  <button class="nb" onclick="openModal('troops')"><span>⚔️</span>Troops</button>
-  <button class="nb" onclick="openDefenseScreen()"><span>🛡️</span>Defense</button>
-  <button class="nb" onclick="openAttackScreen()"><span>🔥</span>Attack</button>
-  <button class="nb" onclick="openModal('mail')"><span>✉️</span>Mail</button>
-  <button class="nb" onclick="openModal('shop')"><span>🛒</span>Shop</button>
-</div>
-<div class="tst" id="tst"></div>
-<script>
-const cvs=document.getElementById('cvs'),ctx=cvs.getContext('2d');
-let W=cvs.width=innerWidth,H=cvs.height=innerHeight;
-onresize=()=>{W=cvs.width=innerWidth;H=cvs.height=innerHeight};
-const REALMS={
-  green:{n:'Emerald Heartland',g:'#639a38',g2:'#53852d',d:'#3e691e',i:'🌲'},
-  ice:{n:'Frostpeak Citadel',g:'#e6f2f8',g2:'#cfe5f0',d:'#8fbcd4',i:'🏔️'},
-  sands:{n:'Scorched Dunes',g:'#edd296',g2:'#dfc07a',d:'#b89348',i:'🏜️'},
-  fire:{n:'Obsidian Wastes',g:'#4a362d',g2:'#3b2a23',d:'#291c17',i:'🪨'},
-  storm:{n:'The Storm Islands',g:'#1a82b8',g2:'#146c9c',d:'#0f567d',i:'🏝️'}
-};
-const TROOPS=[
-  {id:'sh_mace',n:'Shadow Maceman (∞)',r:'atk',c:'sh',t:'SHADOW • ANON ATK • 0 FOOD',i:'🥷',a:162},
-  {id:'sh_xbow',n:'Shadow Crossbow (∞)',r:'atk',c:'sh',t:'SHADOW • ANON ATK • 0 FOOD',i:'🏹',a:156},
-  {id:'sh_fel',n:'Shadow Felon (∞)',r:'atk',c:'sh',t:'SHADOW ELITE • ANON ATK',i:'🗡️',a:188},
-  {id:'r_baby',n:'Rift Hatchling (Baby Wyvern)',r:'atk',c:'rf',t:'ATK ONLY • BABY WYVERN',i:'🐣',a:285},
-  {id:'r_elder',n:'Great Rift Wyvern (Elder)',r:'def',c:'rf',t:'PVP DEF ONLY • ELDER DRAKE',i:'🐉',a:0},
-  {id:'r_spore',n:'Thorn Spore Gnasher',r:'def',c:'rf',t:'PVP DEF ONLY • SPORE BEAST',i:'🍄',a:0},
-  {id:'r_witch',n:'Rift Mist Enchantress',r:'def',c:'rf',t:'PVP DEF ONLY • MIST WITCH',i:'🔮',a:0},
-  {id:'bf_ber',n:'Frost Berserker (Beef)',r:'both',c:'bf',t:'ATK+DEF • SWITCHED POWER',i:'🪓',a:215},
-  {id:'bf_shd',n:'Valkyrie Shield (Beef)',r:'both',c:'bf',t:'ATK+DEF • SWITCHED POWER',i:'🛡️',a:195},
-  {id:'bf_hnt',n:'Valkyrie Huntress (Beef)',r:'both',c:'bf',t:'ATK+DEF • SWITCHED POWER',i:'🎯',a:190},
-  {id:'hr_dem',n:'Abyssal Horror',r:'atk',c:'hr',t:'HORROR • MELEE ATK',i:'👹',a:162},
-  {id:'hr_dth',n:'Void Horror',r:'atk',c:'hr',t:'HORROR • RANGED ATK',i:'💀',a:154},
-  {id:'hr_vdm',n:'Vet Abyssal Horror',r:'atk',c:'hr',t:'VET HORROR • MELEE ATK',i:'🔥',a:192},
-  {id:'hr_vdt',n:'Vet Void Horror',r:'atk',c:'hr',t:'VET HORROR • RANGED ATK',i:'⚡',a:184}
-];
-const TOOLS=[
-  {id:'ladder',n:'Scaffolding Ladder',s:'atk',c:'std',e:'-15% Wall Def',i:'🪜'},
-  {id:'iron_ram',n:'Iron Battering Ram',s:'atk',c:'std',e:'-25% Gate Def',i:'🐏'},
-  {id:'moat_rocks',n:'Crushing Moat Rocks',s:'atk',c:'std',e:'-20% Moat Def',i:'🪨'},
-  {id:'steel_mantlet',n:'Steel Mantlet Shield',s:'atk',c:'std',e:'-20% Ranged Def',i:'🛡️'},
-  {id:'banner',n:'War Banner of Glory (+5%)',s:'atk',c:'flg',e:'+5% Glory Points',i:'🚩'},
-  {id:'horsetail',n:'Horsetail Banner (+10% Tablets)',s:'atk',c:'flg',e:'+10% Raider Tablets',i:'🎏'},
-  {id:'shogun_flg',n:'Shogun Banner (+10% Tokens)',s:'atk',c:'flg',e:'+10% Shogun Tokens',i:'🎌'},
-  {id:'sh_ladder',n:'Shadow Scaling Ladder',s:'atk',c:'sh',e:'-20% Wall Def (Anon)',i:'🪜'},
-  {id:'sh_ram',n:'Shadow Iron Ram',s:'atk',c:'sh',e:'-25% Gate Def (Anon)',i:'🐏'},
-  {id:'sh_mantlet',n:'Shadow Steel Mantlet',s:'atk',c:'sh',e:'-20% Ranged Def (Anon)',i:'🛡️'},
-  {id:'black_bombs',n:'Black Bombs',s:'def',c:'std',e:'+40% Wall Def',i:'💣'},
-  {id:'arrow_slits',n:'Reinforced Arrow Slits',s:'def',c:'std',e:'+35% Ranged Wall Def',i:'🏹'},
-  {id:'portcullis',n:'Ironclad Castle Gate',s:'def',c:'std',e:'+40% Gate Def',i:'🚧'},
-  {id:'fire_moat',n:'Dragonfire Flame Moat',s:'def',c:'std',e:'+40% Moat Def',i:'🔥'}
-];
-const COMPS=[
-  {id:'nomads',n:'Steppe Raider & Khan Invasion',tm:'1d 10h',cur:'Raider Tablets',pts:45000,i:'⛺',node:'c_nm'},
-  {id:'samurai',n:'Eastern Shogunate Invasion',tm:'4d 08h',cur:'Shogun Tokens',pts:38000,i:'⛩️',node:'c_sm'},
-  {id:'glory',n:'Crimson War / Glory Clash',tm:'2d 19h',cur:'Glory Points',pts:125000,i:'⚔️',node:'rv1'},
-  {id:'tower',n:'Alliance 400K Token Tower',tm:'4d 00h',cur:'Alliance Tokens',pts:400000,i:'🏛️',node:'tw400'},
-  {id:'rift',n:'Rift Raid (15-Wave / 99k Cap)',tm:'4d 11h',cur:'Rift Shards',pts:14200,i:'🌋',node:'rfp'},
-  {id:'horizon',n:'Beyond the Horizon',tm:'02:37:32',cur:'Horizon Pearls',pts:9800,i:'🗿',node:'hrz'},
-  {id:'blade',n:'Corsair Blade Coast',tm:'Active',cur:'Corsair Pearls',pts:11400,i:'🏴‍☠️',node:'bld'},
-  {id:'berimond',n:'Battle for Sovereign Vale',tm:'Active',cur:'Gallantry',pts:24500,i:'🦁',node:'ber'},
-  {id:'thorn',n:'The Briar King (Restored)',tm:'Active',cur:'Briar Talismans',pts:8400,i:'🌿',node:'thn'},
-  {id:'abyss',n:'Into the Abyss (Restored)',tm:'Active',cur:'Abyssal Runes',pts:9200,i:'🕳️',node:'aby'}
-];
-const S={
-  sc:'castle',rl:'green',gd:2130930401,rb:2429145,md:500000,wd:100000,st:100000,fd:500000,
-  wv:4,atkFlank:'f',defFlank:'l',spd:'norm',anon:false,wg:false,ag:false,cargoPts:42755,cargoMax:596613,
-  def:{l:100,f:0,r:0,slots:{l:['black_bombs','black_bombs','arrow_slits','fire_moat',null],f:['portcullis','black_bombs','arrow_slits','portcullis','fire_moat',null],r:['arrow_slits','black_bombs','fire_moat','arrow_slits',null],k:['r_elder','r_spore','r_witch','bf_ber',null]}},
-  tr:{
-    green:{sh_mace:25000,sh_xbow:25000,sh_fel:15000,r_baby:15000,r_elder:10000,r_spore:8000,r_witch:8000,bf_ber:30000,bf_shd:25000,bf_hnt:25000,hr_dem:20000,hr_dth:20000,hr_vdm:15000,hr_vdt:15000},
-    ice:{sh_mace:10000,sh_xbow:10000,sh_fel:5000,r_baby:8000,r_elder:5000,r_spore:4000,r_witch:4000,bf_ber:15000,bf_shd:12000,bf_hnt:12000,hr_dem:8000,hr_dth:8000,hr_vdm:6000,hr_vdt:6000},
-    sands:{sh_mace:10000,sh_xbow:10000,sh_fel:5000,r_baby:8000,r_elder:5000,r_spore:4000,r_witch:4000,bf_ber:15000,bf_shd:12000,bf_hnt:12000,hr_dem:8000,hr_dth:8000,hr_vdm:6000,hr_vdt:6000},
-    fire:{sh_mace:10000,sh_xbow:10000,sh_fel:5000,r_baby:8000,r_elder:5000,r_spore:4000,r_witch:4000,bf_ber:15000,bf_shd:12000,bf_hnt:12000,hr_dem:8000,hr_dth:8000,hr_vdm:6000,hr_vdt:6000},
-    storm:{sh_mace:10000,sh_xbow:10000,sh_fel:5000,r_baby:8000,r_elder:500,r_spore:4000,r_witch:4000,bf_ber:15000,bf_shd:12000,bf_hnt:12000,hr_dem:8000,hr_dth:8000,hr_vdm:6000,hr_vdt:6000}
-  },
-  tl:{ladder:25000,iron_ram:25000,moat_rocks:25000,steel_mantlet:25000,banner:50000,horsetail:50000,shogun_flg:50000,sh_ladder:25000,sh_ram:25000,sh_mantlet:25000,black_bombs:25000,arrow_slits:25000,portcullis:25000,fire_moat:25000},
-  nodes:[
-    {id:'main',n:'Sir G Main Castle',x:0,y:0,i:'🏰',o:'MINE'},{id:'op1',n:'8-Food Outpost',x:-145,y:-105,i:'🌾',o:'MINE'},
-    {id:'op2',n:'Mead Outpost',x:145,y:-105,i:'🍺',o:'MINE'},{id:'ally',n:'Lady Rowena',x:-145,y:115,i:'🛡️',o:'ALLY'},
-    {id:'c_nm',n:'Steppe Raider Camp',x:-165,y:10,i:'⛺',o:'EV'},{id:'c_kh',n:'Khan Fortress',x:155,y:-65,i:'🏯',o:'EV'},
-    {id:'c_sm',n:'Shogunate Camp',x:-60,y:-175,i:'⛩️',o:'EV'},{id:'tw400',n:'400K Token Tower',x:140,y:95,i:'🏛️',o:'ALLY'},
-    {id:'rv1',n:'Lord Tronclad (PvP)',x:210,y:15,i:'⚔️',o:'EN'},{id:'rfp',n:'Rift Raid Portal',x:65,y:-185,i:'🌋',o:'EV'},
-    {id:'hrz',n:'Horizon City',x:-185,y:-165,i:'🗿',o:'EV'},{id:'bld',n:'Corsair Blade Cove',x:-195,y:175,i:'🏴‍☠️',o:'EV'},
-    {id:'ber',n:'Sovereign Vale',x:0,y:165,i:'🦁',o:'EV'},{id:'thn',n:'Briar King Keep',x:185,y:175,i:'🌿',o:'EV'},
-    {id:'aby',n:'Into the Abyss',x:195,y:-165,i:'🕳️',o:'EV'}
-  ],
-  // Front: 2 Unit slots + 3 Tool slots | Left & Right Flanks: 2 Unit slots + 2 Tool slots
-  waves:Array.from({length:4},()=>({sup:[null,null,null],l:{u:[null,null],t:[null,null]},f:{u:[null,null],t:[null,null,null]},r:{u:[null,null],t:[null,null]}})),
-  radialNode:null,sel:null,marches:[],msgs:[{f:'Royal Herald',s:'Welcome & Alliance Crates Ready',b:'Tap Gifts & Alliance on the right to claim your Welcome Crate and Alliance Friend Pack (SIRG-ALLY).'}]
-};
-let camX=0,camY=0,drag=false,sx=0,sy=0,md=0;
-cvs.onpointerdown=e=>{drag=true;sx=e.clientX-camX;sy=e.clientY-camY;md=0};
-cvs.onpointermove=e=>{if(!drag)return;const nx=e.clientX-sx,ny=e.clientY-sy;md+=Math.hypot(nx-camX,ny-camY);if(S.sc==='map'){camX=nx;camY=ny}};
-cvs.onpointerup=e=>{drag=false;if(md<10)handleTap(e.clientX,e.clientY)};
-function isoPt(gx,gy,ox,oy,tw,th){return{x:ox+(gx-gy)*(tw/2),y:oy+(gx+gy)*(th/2)}}
-function drawIsoBlock(gx,gy,w,d,h,wallCol,roofCol,ox,oy,tw,th,label){
-  const p0=isoPt(gx,gy,ox,oy,tw,th),p1=isoPt(gx+w,gy,ox,oy,tw,th),p2=isoPt(gx+w,gy+d,ox,oy,tw,th),p3=isoPt(gx,gy+d,ox,oy,tw,th);
-  ctx.fillStyle=wallCol;ctx.beginPath();ctx.moveTo(p3.x,p3.y);ctx.lineTo(p2.x,p2.y);ctx.lineTo(p2.x,p2.y-h);ctx.lineTo(p3.x,p3.y-h);ctx.closePath();ctx.fill();ctx.strokeStyle='#4a2e12';ctx.stroke();
-  ctx.fillStyle='#a68246';ctx.beginPath();ctx.moveTo(p2.x,p2.y);ctx.lineTo(p1.x,p1.y);ctx.lineTo(p1.x,p1.y-h);ctx.lineTo(p2.x,p2.y-h);ctx.closePath();ctx.fill();ctx.stroke();
-  ctx.fillStyle=roofCol;ctx.beginPath();ctx.moveTo(p0.x,p0.y-h);ctx.lineTo(p1.x,p1.y-h);ctx.lineTo(p2.x,p2.y-h);ctx.lineTo(p3.x,p3.y-h);ctx.closePath();ctx.fill();ctx.stroke();
-  if(label){ctx.fillStyle='#fff';ctx.font='bold 9px sans-serif';ctx.textAlign='center';ctx.fillText(label,p2.x,p2.y-h-7);}
-}
-function drawDetailedTree(x,y){
-  ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(x,y+4,12,6,0,0,Math.PI*2);ctx.fill();
-  ctx.strokeStyle='#5c3a21';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,y+2);ctx.lineTo(x,y-12);ctx.moveTo(x,y-7);ctx.lineTo(x-6,y-13);ctx.moveTo(x,y-9);ctx.lineTo(x+6,y-14);ctx.stroke();
-  ctx.fillStyle='#2d6a1e';ctx.beginPath();ctx.arc(x-5,y-14,7,0,Math.PI*2);ctx.arc(x+5,y-14,7,0,Math.PI*2);ctx.arc(x,y-19,8,0,Math.PI*2);ctx.fill();
-}
-function drawCastle(){
-  const th=REALMS[S.rl];ctx.fillStyle=th.g;ctx.fillRect(0,0,W,H);
-  const ox=W/2,oy=H*0.23,tw=54,thH=28;
-  drawIsoBlock(0,0,5,5,12,'#d9b650',th.g2,ox,oy,tw,thH);
-  drawIsoBlock(0,0,5,0.4,24,'#d9b650','#f7dc88',ox,oy,tw,thH);
-  drawIsoBlock(0,0,0.4,5,24,'#d9b650','#f7dc88',ox,oy,tw,thH);
-  drawIsoBlock(0,0,0.8,0.8,34,'#d9b650','#24588a',ox,oy,tw,thH);
-  drawIsoBlock(4.2,0,0.8,0.8,34,'#d9b650','#24588a',ox,oy,tw,thH);
-  drawIsoBlock(0,4.2,0.8,0.8,34,'#d9b650','#24588a',ox,oy,tw,thH);
-  drawIsoBlock(4.2,4.2,0.8,0.8,36,'#d9b650','#24588a',ox,oy,tw,thH,'🏰 Gate');
-  drawIsoBlock(0.7,0.7,1.5,1.5,46,'#d9b650','#24588a',ox,oy,tw,thH,'👑 Keep');
-  drawIsoBlock(2.5,0.7,1.4,1.4,30,'#b89846','#8c2d23',ox,oy,tw,thH,'⚔️ Barracks');
-  drawIsoBlock(0.7,2.5,1.4,1.4,28,'#b89846','#24588a',ox,oy,tw,thH,'🛠️ Workshop');
-  drawIsoBlock(2.4,2.4,1.8,1.8,16,'#27ae60','#9b59b6',ox,oy,tw,thH,'🌳 Easter Park');
-  [[-1.2,1.5],[-1.5,3.8],[6.2,1.2],[6.0,3.6],[0.5,6.4],[4.8,6.2]].forEach(([gx,gy])=>{const p=isoPt(gx,gy,ox,oy,tw,thH);drawDetailedTree(p.x,p.y);});
-  drawIsoBlock(1.1,5.6,1.1,1.1,16,'#4a235a','#9b59b6',ox,oy,tw,thH,'🥷 Shadow (∞)');
-  drawIsoBlock(2.7,5.6,1.1,1.1,16,'#935116','#f39c12',ox,oy,tw,thH,'🎪 Events');
-}
-function drawMap(){
-  const th=REALMS[S.rl];ctx.fillStyle=th.g;ctx.fillRect(0,0,W,H);
-  const cx=W/2+camX,cy=H/2+camY;
-  for(let gx=-420;gx<=420;gx+=105){for(let gy=-420;gy<=420;gy+=105){const px=cx+gx+((gy/105)%2)*45,py=cy+gy;ctx.fillStyle=th.g2;ctx.beginPath();ctx.ellipse(px,py+10,28,12,0,0,Math.PI*2);ctx.fill();if(S.rl==='green')drawDetailedTree(px,py+6);else{ctx.font='15px sans-serif';ctx.textAlign='center';ctx.fillText(th.i,px,py+8);}}}
-  S.marches.forEach((m,i)=>{
-    m.p+=m.sp;
-    const sx=m.incoming?cx+210:cx,sy=m.incoming?cy+15:cy,ex=m.incoming?cx:cx+m.tx,ey=m.incoming?cy:cy+m.ty;
-    const mx=sx+(ex-sx)*m.p,my=sy+(ey-sy)*m.p;
-    ctx.strokeStyle=m.incoming?'#ff9f1c':(m.support?'#38bdf8':'#ff3b5c');ctx.setLineDash([5,4]);ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(ex,ey);ctx.stroke();ctx.setLineDash([]);
-    ctx.font='19px sans-serif';ctx.textAlign='center';ctx.fillText(m.incoming?'👹':(m.support?'🛡️':'🐎'),mx,my);
-    if(m.p>=1){
-      S.marches.splice(i,1);
-      if(m.support){toast('🛡️ Garrison Support arrived at '+m.tn+'!');openBattleReport('Garrison Support Deployed: '+m.tn,'Your Beef Mead Defenders & Elder Rift Wyverns are now stationed at '+m.tn+'!');}
-      else if(m.incoming){S.gd+=120000;hud();openBattleReport('HEROIC DEFENSE vs AI Warlord','All 4 incoming enemy waves were crushed on your walls! Elder Rift Wyverns, Spore Beasts, Mist Witches & Beef Defenders held strong. Looted +120,000 Gold.');}
-      else{S.gd+=95000;S.rb+=15;hud();openBattleReport('VICTORY vs '+m.tn+' (4 Waves)','Wave 1–4 breached Left, Front & Right walls! Looted +95,000 Gold, +15 Rubies & +2,400 Comp Points.');}
-    }
-  });
-  S.nodes.forEach(n=>{const nx=cx+n.x,ny=cy+n.y;ctx.fillStyle='#f4ead6';ctx.strokeStyle=n.o==='MINE'?'#d4941a':(n.o==='ALLY'?'#2980b9':'#c0392b');ctx.lineWidth=3;ctx.beginPath();ctx.arc(nx,ny,22,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.font='19px sans-serif';ctx.textAlign='center';ctx.fillText(n.i,nx,ny+6);ctx.fillStyle='rgba(30,18,8,.85)';ctx.fillRect(nx-56,ny+25,112,14);ctx.fillStyle='#ffd970';ctx.font='bold 8.5px sans-serif';ctx.fillText(n.n,nx,ny+35);});
-  if(S.radialNode){const rx=cx+S.radialNode.x,ry=cy+S.radialNode.y;ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=4;ctx.beginPath();ctx.arc(rx,ry,58,0,Math.PI*2);ctx.stroke();[['ℹ️ Comps',0,-58],['🎯 Attack',56,0],['🛡️ Support',-56,0],['🕵️ Spy',0,58]].forEach(([lbl,dx,dy])=>{ctx.fillStyle='#f5ebd6';ctx.strokeStyle='#6e4726';ctx.lineWidth=2;ctx.beginPath();ctx.arc(rx+dx,ry+dy,22,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle='#2b1808';ctx.font='bold 8px sans-serif';ctx.fillText(lbl,rx+dx,ry+dy+3);});}
-}
-function handleTap(px,py){
-  if(S.sc==='castle'){if(py>H*0.58)openModal('shadow');else openDefenseScreen();return;}
-  const cx=W/2+camX,cy=H/2+camY;
-  if(S.radialNode){const rx=cx+S.radialNode.x,ry=cy+S.radialNode.y;if(Math.hypot(px-rx,py-(ry-58))<26){openModal('events');S.radialNode=null;return;}if(Math.hypot(px-(rx+56),py-ry)<26){S.sel=S.radialNode;S.radialNode=null;openAttackScreen();return;}if(Math.hypot(px-(rx-56),py-ry)<26){const t=S.radialNode;S.radialNode=null;S.marches.push({tx:t.x,ty:t.y,tn:t.n,support:true,sp:0.002,p:0});toast('🛡️ Sending Support Troops to '+t.n+'!');return;}if(Math.hypot(px-rx,py-(ry+58))<26){toast('Spy Report: Left 100% / Front 0% / Right 0% • Black Bombs');S.radialNode=null;return;}}
-  S.radialNode=S.nodes.find(n=>Math.hypot(px-(cx+n.x),py-(cy+n.y))<28)||null;
-}
-function loop(){if(S.sc==='castle')drawCastle();else drawMap();requestAnimationFrame(loop)}
-function closeAll(){document.querySelectorAll('.scr').forEach(x=>x.classList.remove('open'))}
-function setScene(s){S.sc=s;closeAll();document.getElementById('mb').textContent=s==='castle'?'🏰 CASTLE':'🗺️ WORLD MAP';document.getElementById('tvb').textContent=s==='castle'?'🗺️ Map':'🏰 Castle';document.getElementById('nc').classList.toggle('act',s==='castle');document.getElementById('nm').classList.toggle('act',s==='map')}
-function toggleScene(){setScene(S.sc==='castle'?'map':'castle')}
-function setRealm(r){S.rl=r;['green','ice','sands','fire','storm'].forEach(k=>document.getElementById('p_'+k).classList.toggle('act',k===r));toast('Realm: '+REALMS[r].n)}
-function triggerSoloAiAttack(){setScene('map');S.marches.push({tx:-210,ty:-15,tn:'AI Warlord',incoming:true,sp:0.002,p:0});toast('⚠️ AI Warlord marching on your Main Castle!')}
-function openBattleReport(subj,body){S.msgs.unshift({f:'📜 Battle Report',s:subj,b:body});const sub=document.getElementById('subScr'),st=document.getElementById('subTitle'),sb=document.getElementById('subBody');st.textContent='📜 DETAILED BATTLE REPORT';sb.innerHTML=`<div class="crd" style="flex-direction:column;align-items:stretch"><b style="color:#4a2e12;font-size:13px">${subj}</b><div style="font-size:11px;margin-top:6px;line-height:1.45">${body}</div><button class="gbtn" style="margin-top:10px" onclick="document.getElementById('subScr').classList.remove('open')">Close Report</button></div>`;sub.classList.add('open');}
-function openAttackScreen(){
-  closeAll();document.getElementById('atkScr').classList.add('open');
-  const tg=S.sel||S.nodes[4],fk=S.atkFlank,uCap=fk==='f'?280:134,tCap=fk==='f'?50:40;
-  let html=`<div style="display:grid;grid-template-columns:1fr 1.6fr 1fr;gap:6px;background:#5c4332;padding:6px;border-radius:6px;color:#fff;align-items:center;text-align:center"><div><div style="font-size:26px">🥷</div><div style="font-size:10px;font-weight:800">Sir G</div></div><div><div style="background:#3d2b1f;padding:4px;border-radius:5px;font-size:10.5px;font-weight:900;color:#ffd970">👑 General Theron</div><div style="font-size:11px;font-weight:900">VS</div></div><div><div style="font-size:26px">${tg.i}</div><div style="font-size:10px;font-weight:800">${tg.n}</div></div></div>
-  <div style="display:flex;justify-content:space-between;background:#4a3525;padding:5px 8px;border-radius:6px"><div style="display:flex;gap:5px"><button class="ybtn" onclick="S.atkFlank='l';openAttackScreen()">⬅️ Left (2+2)</button><button class="ybtn" onclick="S.atkFlank='f';openAttackScreen()">⬆️ Front (2+3)</button><button class="ybtn" onclick="S.atkFlank='r';openAttackScreen()">➡️ Right (2+2)</button></div><button class="ybtn" onclick="autoFillWaves()">⚡ Auto-Fill</button></div>
-  <div class="whdr"><span>🌿 Support wave</span><span>Tools ${S.waves[0].sup.filter(Boolean).length}/3</span></div>
-  <div class="wgrid" style="grid-template-columns:1fr"><div class="slots">${[0,1,2].map(i=>`<div class="slot" onclick="pickSlot('sup',0,${i})">${S.waves[0].sup[i]?TOOLS.find(x=>x.id===S.waves[0].sup[i]).i:'+'}</div>`).join('')}</div></div>`;
-  S.waves.forEach((w,wi)=>{const d=w[fk],uPerBox=Math.floor(uCap/d.u.length),tPerBox=Math.floor(tCap/d.t.length),uUsed=d.u.filter(Boolean).length*uPerBox,tUsed=d.t.filter(Boolean).length*tPerBox;html+=`<div class="whdr"><span>${wi+1} Attack wave (${fk.toUpperCase()})</span><span>+${(uUsed*1028).toLocaleString()} PWR</span></div><div class="wgrid"><div><small>Units ${uUsed}/${uCap} (2 Boxes)</small><div class="slots">${d.u.map((u,ui)=>`<div class="slot" onclick="pickSlot('u',${wi},${ui})">${u?TROOPS.find(x=>x.id===u).i:'+'}<span>${u?uPerBox:''}</span></div>`).join('')}</div></div><div><small>Tools ${tUsed}/${tCap} (${d.t.length} Boxes)</small><div class="slots">${d.t.map((t,ti)=>`<div class="slot" onclick="pickSlot('t',${wi},${ti})">${t?TOOLS.find(x=>x.id===t).i:'+'}<span>${t?tPerBox:''}</span></div>`).join('')}</div></div></div>`;});
-  html+=`<div class="crd"><button class="ybtn" onclick="S.anon=!S.anon;openAttackScreen()">${S.anon?'🥷 Anon Shadow':'⚔️ Named Hit'}</button><button class="ybtn" onclick="S.spd=S.spd==='norm'?'gold':(S.spd==='gold'?'ruby':'norm');openAttackScreen()">🐎 ${S.spd==='ruby'?'07:30':(S.spd==='gold'?'22:30':'45:00')}</button><button class="gbtn" onclick="closeAll();setScene('map');S.marches.push({tx:${tg.x},ty:${tg.y},tn:'${tg.n}',sp:0.002,p:0});toast('4-Wave Army Marching to ${tg.n}!')">Attack</button></div>`;
-  document.getElementById('atkBody').innerHTML=html;
-}
-function autoFillWaves(){S.waves.forEach(w=>{w.l.u=['sh_mace','r_baby'];w.l.t=['ladder','banner'];w.f.u=['bf_ber','hr_vdm'];w.f.t=['iron_ram','steel_mantlet','horsetail'];w.r.u=['sh_xbow','r_baby'];w.r.t=['moat_rocks','banner']});openAttackScreen();toast('Filled Front (2+3) & Flanks (2+2)!')}
-function pickSlot(kind,wi,si){const sub=document.getElementById('subScr'),sb=document.getElementById('subBody');document.getElementById('subTitle').textContent=kind==='u'?'Select Unit':'Select Tool / Flag';sb.innerHTML='';sub.classList.add('open');(kind==='u'?TROOPS.filter(x=>x.r!=='def'):TOOLS.filter(x=>x.s==='atk')).forEach(item=>{const r=document.createElement('div');r.className='crd';r.innerHTML=`<div><b>${item.i} ${item.n}</b><div style="font-size:10px">${item.t||item.e}</div></div><button class="ybtn">Assign</button>`;r.onclick=()=>{if(kind==='sup')S.waves[0].sup[si]=item.id;else if(kind==='u')S.waves[wi][S.atkFlank].u[si]=item.id;else S.waves[wi][S.atkFlank].t[si]=item.id;sub.classList.remove('open');openAttackScreen();};sb.appendChild(r);});}
-function openDefenseScreen(){
-  closeAll();document.getElementById('defScr').classList.add('open');
-  const df=S.defFlank,rt=S.tr[S.rl],slots=S.def.slots[df];
-  document.getElementById('defBody').innerHTML=`<div class="crd"><div><b>Unit distribution • Tool limit: 2,000/2,000</b><div style="font-size:10px">🐉 ${rt.r_elder} Wyverns • 🍄 ${rt.r_spore} Spores • 🔮 ${rt.r_witch} Witch • 🪓 ${rt.bf_ber} Beef</div></div></div>
-  <div style="background:linear-gradient(180deg,#6ba3b8,#5b8c3e);border:2px solid #6e4726;border-radius:8px;padding:12px;text-align:center"><div style="font-size:42px">🏰</div><div style="display:flex;justify-content:center;gap:6px;margin-top:6px"><button class="ybtn" onclick="S.defFlank='l';openDefenseScreen()">◀ Left</button><button class="ybtn" onclick="S.defFlank='f';openDefenseScreen()">▲ Front</button><button class="ybtn" onclick="S.defFlank='k';openDefenseScreen()">▼ Keep</button><button class="ybtn" onclick="S.defFlank='r';openDefenseScreen()">▶ Right</button></div></div>
-  <div class="whdr"><span>Wall: ${df.toUpperCase()}</span><span>565% Wall • 289% Moat • 519% Gate</span></div>
-  <div class="slots" style="justify-content:center;background:#efe3cc;padding:8px;border-radius:6px">${slots.map(s=>s?`<div class="slot">${(TOOLS.find(x=>x.id===s)||TROOPS.find(x=>x.id===s)).i}<span>${S.tl[s]||999}</span></div>`:`<div class="slot">+</div>`).join('')}</div>
-  <div class="crd"><b>Left ${S.def.l}% • Front ${S.def.f}% • Right ${S.def.r}%</b><button class="ybtn" onclick="S.def.l=S.def.l===100?25:100;S.def.f=S.def.l===100?0:50;S.def.r=S.def.l===100?0:25;openDefenseScreen()">Toggle 100/0/0</button></div>`;
-}
-function openModal(tp){
-  const sub=document.getElementById('subScr'),st=document.getElementById('subTitle'),sb=document.getElementById('subBody');
-  sb.innerHTML='';sub.classList.add('open');
-  if(tp==='events'){st.textContent='🏆 ALL 10 COMPETITIONS & EVENTS';COMPS.forEach(c=>{sb.innerHTML+=`<div class="crd"><div><b>${c.i} ${c.n}</b><div style="font-size:10px">⏳ ${c.tm} • ${c.pts.toLocaleString()} ${c.cur}</div></div><button class="gbtn" style="padding:5px 10px" onclick="S.sel=S.nodes.find(n=>n.id==='${c.node}')||S.nodes[4];sub.classList.remove('open');openAttackScreen()">Attack</button></div>`});}
-  else if(tp==='gifts'){st.textContent='🎁 FREE GIFT & REWARDS';sb.innerHTML=`<div style="background:linear-gradient(180deg,#68c7e8,#b8e9f7);border-radius:10px;padding:12px;text-align:center;color:#fff"><div style="font-size:24px;font-weight:900;text-shadow:0 2px 6px rgba(0,0,0,.35)">Redeemed — FREE GIFT!</div><div style="background:#2d1636;border-radius:8px;padding:8px;text-align:left;display:flex;flex-direction:column;gap:6px;font-size:11px;margin-top:8px"><div style="display:flex;justify-content:space-between;align-items:center"><span>🎁 <b>General Welcome Gift</b> (10k Rubies, 50k Coins, 500k Mead/Food, 15k Mead Troops, x50 Skips, x100 Siege, x300 Def, 10 Relics+4 Gems, 10 Gear)</span><button class="gbtn" onclick="S.rb+=10000;S.gd+=50000;hud();toast('Welcome Gift Claimed!')">Claim</button></div><div style="display:flex;justify-content:space-between;align-items:center"><span>🛡️ <b>Alliance Pack (SIRG-ALLY)</b> (300k Rubies, 200k Coins, 1M Food/Mead, 200k Tools/Chests/Flags, 50k Troops, Easter Park, Red Guardian, 4x War Mon)</span><button class="gbtn" onclick="S.rb+=300000;S.gd+=200000;hud();toast('Alliance Pack Claimed!')">Claim</button></div></div></div>`;}
-  else if(tp==='shop'){st.textContent='🛒 SOVEREIGN WEBSHOP';const cats=['PROMOTION PACKAGES','RUBIES','BENEFIT BUNDLES','SUPER SALE','EVENT BUNDLES','DAILY BUNDLES'];sb.innerHTML=`<div style="background:#0d4f6b;border-radius:10px;padding:10px;color:#fff;display:flex;flex-direction:column;gap:8px"><div style="border:1.5px dashed #38bdf8;background:#0a3c52;padding:8px;border-radius:6px;text-align:center;font-size:11.5px;font-weight:800;color:#7dd3fc">Up to 20% discount on all packages!</div>${cats.map(c=>`<div onclick="toast('Opened ${c}')" style="background:#136082;border:2px solid #1e7ea6;border-radius:7px;padding:12px;text-align:center;font-weight:900;font-size:12.5px;cursor:pointer">${c}</div>`).join('')}</div>`;}
-hud();loop();
-</script>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="game.js"></script>
 </body>
 </html>
