@@ -22,7 +22,6 @@
     .player-badge { display: flex; align-items: center; gap: 5px; font-size: 11px; color: #3d240e; }
     .lvl-pill { background: #4a2e16; color: #ffd970; font-weight: 900; padding: 2px 5px; border-radius: 4px; font-size: 10px; }
     .ally-tag { color: #1f618d; font-weight: 900; font-size: 10.5px; }
-
     .horn-rack { display: flex; align-items: center; gap: 4px; }
     .horn-btn { border: 2px solid #fff; border-radius: 6px; padding: 2px 7px; font-weight: 900; font-size: 10.5px; color: #fff; cursor: pointer; }
     .horn-red { background: #7f1d1d; }
@@ -49,7 +48,6 @@
       font-weight: 800; font-size: 9.5px; padding: 3px 2px; border-radius: 5px; cursor: pointer;
     }
     .realm-btn.active { background: linear-gradient(180deg, #f7c844, #d4941a); border-color: #5c3a14; color: #241202; }
-
     .quick-stack { position: fixed; right: 8px; top: 122px; z-index: 20; display: flex; flex-direction: column; gap: 5px; }
     .q-btn {
       background: linear-gradient(180deg, #f5ebd6, #d4bc94); border: 2px solid #6e4726;
@@ -71,7 +69,6 @@
     .chat-dock.expanded .chat-log { height: 145px; }
     .chat-input-row { display: flex; gap: 4px; padding: 4px; background: #2b1808; }
     .chat-input-row input { flex: 1; background: #1a0f06; border: 1px solid #7c5832; color: #fff; padding: 4px 6px; border-radius: 4px; font-size: 10.5px; }
-
     .block-bar {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 25; max-width: 960px; margin: 0 auto;
       display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px;
@@ -135,3 +132,164 @@
     </div>
 
     <div class="realm-bar">
+      <button class="realm-btn active" data-realm="green" onclick="GAME.setRealm('green')">🌿 Green (⛓️)</button>
+      <button class="realm-btn" data-realm="ice" onclick="GAME.setRealm('ice')">❄️ Ice (⚫)</button>
+      <button class="realm-btn" data-realm="sands" onclick="GAME.setRealm('sands')">🏜️ Sands (🛢️)</button>
+      <button class="realm-btn" data-realm="fire" onclick="GAME.setRealm('fire')">🌋 Fire (🪟)</button>
+      <button class="realm-btn" data-realm="storm" onclick="GAME.setRealm('storm')">🌊 Storm</button>
+    </div>
+  </header>
+
+  <aside class="quick-stack">
+    <button class="q-btn" onclick="UI.openModal('events')">🏆<span>All 10 Comps</span></button>
+    <button class="q-btn purple" onclick="UI.openModal('shadow')">🥷<span>Shadow (∞)</span></button>
+    <button class="q-btn green" onclick="UI.openModal('gifts')">🎁<span>Gifts & Ally</span></button>
+    <button class="q-btn" onclick="UI.openModal('cargo')">🚢<span>Realm Cargo</span></button>
+    <button class="q-btn red" onclick="GAME.triggerIncomingRaid()">⚠️<span>Test Horn</span></button>
+  </aside>
+
+  <canvas id="game-canvas"></canvas>
+
+  <div id="chat-dock" class="chat-dock">
+    <div class="chat-hdr" onclick="UI.toggleChat()">
+      <span>💬 ALLIANCE CHAT [SIR G]</span>
+      <span id="chat-toggle-lbl">▲ Expand</span>
+    </div>
+    <div id="chat-log" class="chat-log"></div>
+    <div class="chat-input-row">
+      <input id="chat-inp" type="text" placeholder="Message alliance or share coords..." onkeydown="if(event.key==='Enter')UI.sendChat()">
+      <button class="y-btn" onclick="UI.sendChat()">Send</button>
+    </div>
+  </div>
+
+  <nav class="block-bar">
+    <button class="block-btn active" id="nav-castle" onclick="GAME.setScene('castle')"><div class="b-ico">🏰</div><span>Castle</span></button>
+    <button class="block-btn" id="nav-map" onclick="GAME.setScene('map')"><div class="b-ico">🗺️</div><span>World Map</span></button>
+    <button class="block-btn" onclick="UI.openModal('troops')"><div class="b-ico">⚔️</div><span>Barracks</span></button>
+    <button class="block-btn" onclick="UI.openDefense()"><div class="b-ico">🛡️</div><span>Defense</span></button>
+    <button class="block-btn" onclick="UI.openAttack()"><div class="b-ico">🔥</div><span>Attack</span></button>
+    <button class="block-btn" onclick="UI.openModal('mail')"><div class="b-ico">✉️</div><span>Reports</span></button>
+    <button class="block-btn" onclick="UI.openModal('shop')"><div class="b-ico">🛒</div><span>Webshop</span></button>
+  </nav>
+
+  <div id="modal-overlay" class="modal-overlay">
+    <div class="modal-window">
+      <div class="modal-hdr">
+        <span id="modal-title">Panel</span>
+        <button class="x-btn" onclick="UI.closeModal()">✕</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script>
+    const REALMS = {
+      green: { name: 'Emerald Heartland (Main)', bg: '#568730', tileA: '#67a13b', tileB: '#5c9134', tree: '#266117', specName: 'Ironworks',       specIcon: '⛓️', specKey: 'iron',  specLabel: 'Iron' },
+      ice:   { name: 'Frostpeak Citadel (Ice)',  bg: '#cbe3f0', tileA: '#e6f4fa', tileB: '#d9edf7', tree: '#4e89a8', specName: 'Charcoal Burner', specIcon: '⚫', specKey: 'coal',  specLabel: 'Coal' },
+      sands: { name: 'Scorched Dunes (Sands)',   bg: '#d4b26e', tileA: '#edcf91', tileB: '#e3c382', tree: '#2e7d32', specName: 'Olive Oil Press', specIcon: '🛢️', specKey: 'oil',   specLabel: 'Oil' },
+      fire:  { name: 'Obsidian Wastes (Fire)',   bg: '#33211c', tileA: '#4a322b', tileB: '#3d2822', tree: '#8c2d19', specName: 'Glassworks',      specIcon: '🪟', specKey: 'glass', specLabel: 'Glass' },
+      storm: { name: 'The Storm Islands',        bg: '#126896', tileA: '#1c86bf', tileB: '#1678ad', tree: '#1b8a5a', specName: 'Aquamarine Dock', specIcon: '💎', specKey: 'rubies',specLabel: 'Aquamarine' }
+    };
+
+    const GENERALS = [
+      { id: 'theron', name: 'General Theron Valen (Lvl 70)', buff: '+60% Courtyard • +50% Front/Flank' },
+      { id: 'rowena', name: 'Lady Rowena of Ironwood',       buff: '+55% Wall/Gate • +45% Ranged' },
+      { id: 'shadow', name: 'Phantom Shadow Lord',           buff: '+65% Anonymous Hit • -40% Enemy Wall' }
+    ];
+
+    const TROOPS = [
+      { id: 'sh_mace', name: 'Shadow Maceman (∞)',          role: 'atk',  cat: 'sh', tag: 'SHADOW • ANON ATK • 0 FOOD',   icon: '🥷', atk: 162 },
+      { id: 'sh_xbow', name: 'Shadow Crossbow (∞)',         role: 'atk',  cat: 'sh', tag: 'SHADOW • ANON ATK • 0 FOOD',   icon: '🏹', atk: 156 },
+      { id: 'sh_fel',  name: 'Shadow Felon (∞)',            role: 'atk',  cat: 'sh', tag: 'SHADOW ELITE • ANON ATK',      icon: '🗡️', atk: 188 },
+      { id: 'r_baby',  name: 'Rift Hatchling (Baby Wyvern)',role: 'atk',  cat: 'rf', tag: 'ATK ONLY • BABY WYVERN',       icon: '🐣', atk: 285 },
+      { id: 'r_elder', name: 'Great Rift Wyvern (Elder)',   role: 'def',  cat: 'rf', tag: 'PVP DEF ONLY • ELDER DRAKE',   icon: '🐉', atk: 0 },
+      { id: 'r_spore', name: 'Thorn Spore Gnasher',         role: 'def',  cat: 'rf', tag: 'PVP DEF ONLY • SPORE BEAST',   icon: '🍄', atk: 0 },
+      { id: 'r_witch', name: 'Rift Mist Enchantress',       role: 'def',  cat: 'rf', tag: 'PVP DEF ONLY • MIST WITCH',    icon: '🔮', atk: 0 },
+      { id: 'bf_ber',  name: 'Frost Berserker (🥩 Beef)',   role: 'both', cat: 'bf', tag: 'BARN BEEF • ATK+DEF SWITCH',   icon: '🪓', atk: 215 },
+      { id: 'bf_shd',  name: 'Valkyrie Shield (🥩 Beef)',   role: 'both', cat: 'bf', tag: 'BARN BEEF • ATK+DEF SWITCH',   icon: '🛡️', atk: 195 },
+      { id: 'bf_hnt',  name: 'Valkyrie Huntress (🥩 Beef)', role: 'both', cat: 'bf', tag: 'BARN BEEF • ATK+DEF SWITCH',   icon: '🎯', atk: 190 },
+      { id: 'md_jarl', name: 'Royal Mead Jarl (🍺 Mead)',   role: 'both', cat: 'md', tag: 'FOOD+HONEY BREW • ELITE',      icon: '🍻', atk: 230 },
+      { id: 'hr_dem',  name: 'Abyssal Horror (🌾 Food)',    role: 'atk',  cat: 'hr', tag: 'GRANARY FOOD • MELEE ATK',     icon: '👹', atk: 162 },
+      { id: 'hr_dth',  name: 'Void Horror (🌾 Food)',       role: 'atk',  cat: 'hr', tag: 'GRANARY FOOD • RANGED ATK',    icon: '💀', atk: 154 },
+      { id: 'hr_vdm',  name: 'Vet Abyssal Horror',          role: 'atk',  cat: 'hr', tag: 'VET HORROR • MELEE ATK',       icon: '🔥', atk: 192 },
+      { id: 'hr_vdt',  name: 'Vet Void Horror',             role: 'atk',  cat: 'hr', tag: 'VET HORROR • RANGED ATK',      icon: '⚡', atk: 184 }
+    ];
+
+    const TOOLS = [
+      { id: 'ladder',        name: 'Scaffolding Ladder',       side: 'atk', eff: '-15% Wall Def',          icon: '🪜' },
+      { id: 'iron_ram',      name: 'Iron Battering Ram',       side: 'atk', eff: '-25% Gate Def',          icon: '🐏' },
+      { id: 'moat_rocks',    name: 'Crushing Moat Rocks',      side: 'atk', eff: '-20% Moat Def',          icon: '🪨' },
+      { id: 'steel_mantlet', name: 'Steel Mantlet Shield',     side: 'atk', eff: '-20% Ranged Def',        icon: '🛡️' },
+      { id: 'banner',        name: 'War Banner of Glory (+5%)',side: 'atk', eff: '+5% Glory Points',       icon: '🚩' },
+      { id: 'horsetail',     name: 'Horsetail Banner (+10%)',  side: 'atk', eff: '+10% Raider Tablets',    icon: '🎏' },
+      { id: 'shogun_flg',    name: 'Shogun Banner (+10%)',     side: 'atk', eff: '+10% Shogun Tokens',     icon: '🎌' },
+      { id: 'black_bombs',   name: 'Black Bombs',              side: 'def', eff: '+40% Wall Def',          icon: '💣' },
+      { id: 'arrow_slits',   name: 'Reinforced Arrow Slits',   side: 'def', eff: '+35% Ranged Wall Def',   icon: '🏹' },
+      { id: 'portcullis',    name: 'Ironclad Castle Gate',     side: 'def', eff: '+40% Gate Def',          icon: '🚧' },
+      { id: 'fire_moat',     name: 'Dragonfire Flame Moat',    side: 'def', eff: '+40% Moat Def',          icon: '🔥' }
+    ];
+
+    const COMPS = [
+      { id: 'nomads',   name: 'Steppe Raider & Khan Invasion',  timer: '1d 10h', cur: 'Raider Tablets',  pts: 45000,  icon: '⛺', x: -175, y: 15,   loot: ['oil', 'glass'],   lootTxt: '+18,500 Oil & +14,200 Glass' },
+      { id: 'samurai',  name: 'Eastern Shogunate Invasion',     timer: '4d 08h', cur: 'Shogun Tokens',   pts: 38000,  icon: '⛩️', x: -75,  y: -175, loot: ['coal', 'iron'],   lootTxt: '+19,000 Coal & +15,500 Iron' },
+      { id: 'glory',    name: 'Crimson War / Glory Clash',      timer: '2d 19h', cur: 'Glory Points',    pts: 125000, icon: '⚔️', x: 195,  y: 25,   loot: ['iron', 'coal', 'oil', 'glass'], lootTxt: '+12,000 Iron, Coal, Oil & Glass' },
+      { id: 'tower',    name: 'Alliance 400K Token Tower',      timer: '4d 00h', cur: 'Alliance Tokens', pts: 400000, icon: '🏛️', x: 145,  y: 115,  loot: ['iron', 'glass'],  lootTxt: '+25,000 Iron & +25,000 Glass' },
+      { id: 'rift',     name: 'Rift Raid (15-Wave / 99k Cap)',  timer: '4d 11h', cur: 'Rift Shards',     pts: 14200,  icon: '🌋', x: 85,   y: -185, loot: ['glass', 'coal'],  lootTxt: '+22,000 Glass & +18,000 Coal' },
+      { id: 'horizon',  name: 'Beyond the Horizon',             timer: '02:37:32',cur:'Horizon Pearls',  pts: 9800,   icon: '🗿', x: -185, y: -155, loot: ['glass', 'iron'],  lootTxt: '+16,000 Glass & +16,000 Iron' },
+      { id: 'blade',    name: 'Corsair Blade Coast',            timer: 'Active', cur: 'Corsair Pearls',  pts: 11400,  icon: '🏴‍☠️', x: -195, y: 165,  loot: ['oil', 'iron'],    lootTxt: '+17,500 Oil & +14,000 Iron' },
+      { id: 'berimond', name: 'Battle for Sovereign Vale',      timer: 'Active', cur: 'Gallantry',       pts: 24500,  icon: '🦁', x: 0,    y: 185,  loot: ['coal', 'oil', 'iron'], lootTxt: '+15,000 Coal, Oil & Iron' },
+      { id: 'thorn',    name: 'The Briar King (Restored)',      timer: 'Active', cur: 'Briar Talismans', pts: 8400,   icon: '🌿', x: 185,  y: 175,  loot: ['iron', 'oil'],    lootTxt: '+14,500 Iron & +14,500 Oil' },
+      { id: 'abyss',    name: 'Into the Abyss (Restored)',      timer: 'Active', cur: 'Abyssal Runes',   pts: 9200,   icon: '🕳️', x: 195,  y: -165, loot: ['coal', 'glass'],  lootTxt: '+16,000 Coal & +16,000 Glass' }
+    ];
+
+    const STATE = {
+      scene: 'castle', realm: 'green', genIdx: 0,
+      gold: 2130930401, rubies: 2429145, beef: 500000, honey: 500000, mead: 500000, food: 500000,
+      wood: 100000, stone: 100000, iron: 100000, coal: 100000, oil: 100000, glass: 100000,
+      atkFlank: 'f', defFlank: 'l', anon: false,
+      target: { name: 'Steppe Raider & Khan Invasion', x: -175, y: 15, icon: '⛺' },
+      waves: Array.from({ length: 4 }, () => ({
+        l: { u: [{ id: null, c: 0 }, { id: null, c: 0 }], t: [{ id: null, c: 0 }, { id: null, c: 0 }] },
+        f: { u: [{ id: null, c: 0 }, { id: null, c: 0 }], t: [{ id: null, c: 0 }, { id: null, c: 0 }, { id: null, c: 0 }] },
+        r: { u: [{ id: null, c: 0 }, { id: null, c: 0 }], t: [{ id: null, c: 0 }, { id: null, c: 0 }] },
+        cy: [{ id: null, c: 0 }, { id: null, c: 0 }]
+      })),
+      def: {
+        l: 100, f: 0, r: 0,
+        slots: {
+          l: ['black_bombs', 'black_bombs', 'arrow_slits', 'fire_moat', null],
+          f: ['portcullis', 'black_bombs', 'arrow_slits', 'portcullis', 'fire_moat', null],
+          r: ['arrow_slits', 'black_bombs', 'fire_moat', 'arrow_slits', null],
+          k: ['r_elder', 'r_spore', 'r_witch', 'bf_ber', null]
+        }
+      },
+      troops: {
+        sh_mace: 25000, sh_xbow: 25000, sh_fel: 15000, r_baby: 15000, r_elder: 10000, r_spore: 8000, r_witch: 8000,
+        bf_ber: 30000, bf_shd: 25000, bf_hnt: 25000, md_jarl: 20000, hr_dem: 20000, hr_dth: 20000, hr_vdm: 15000, hr_vdt: 15000
+      },
+      tools: {
+        ladder: 25000, iron_ram: 25000, moat_rocks: 25000, steel_mantlet: 25000,
+        banner: 50000, horsetail: 50000, shogun_flg: 50000,
+        black_bombs: 25000, arrow_slits: 25000, portcullis: 25000, fire_moat: 25000
+      },
+      marches: [],
+      incomingHorns: [],
+      reports: [
+        { from: 'Royal Herald', subj: 'Full 12-Resource & Comp Loot Active', body: 'Nomads drop Oil & Glass, Samurai drop Coal & Iron, and your Apiary + Brewery mix Food + Honey into Mead!' }
+      ]
+    };
+
+    const cvs = document.getElementById('game-canvas');
+    const ctx = cvs.getContext('2d');
+    let W = cvs.width = window.innerWidth, H = cvs.height = window.innerHeight;
+    let camX = 0, camY = 0, camZoom = 1, isDrag = false, dragStartX = 0, dragStartY = 0, dragDist = 0;
+
+    window.addEventListener('resize', () => { W = cvs.width = window.innerWidth; H = cvs.height = window.innerHeight; });
+    cvs.addEventListener('pointerdown', e => { isDrag = true; dragStartX = e.clientX - camX; dragStartY = e.clientY - camY; dragDist = 0; });
+    cvs.addEventListener('pointermove', e => {
+      if (!isDrag) return;
+      const nx = e.clientX - dragStartX, ny = e.clientY - dragStartY;
+      dragDist += Math.hypot(nx - camX, ny - camY);
+      camX = nx; camY = ny;
+    });
