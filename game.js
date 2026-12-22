@@ -185,3 +185,80 @@ function renderMapView() {
   toast(m) { const el = document.getElementById('toast'); el.textContent = m; el.style.display = 'block'; clearTimeout(this._t); this._t = setTimeout(() => { el.style.display = 'none'; }, 2600); }
 };
 UI.updateHUD(); UI.appendChat({ alliance: 'The Twisted Ark', sender: 'Royal Herald', text: 'v3.0 Live! Maxed Toril/Tizi/Horatio, 5x 8-Wave Sundials, 5x Presets, 12 Building Buffs, Orange +80% Mod & 500k Ruby Packs active!' }); mainLoop();
+const cvs = document.getElementById('game-canvas'), ctx = cvs.getContext('2d');
+let W = cvs.width = window.innerWidth, H = cvs.height = window.innerHeight, camX = 0, camY = 0, camZoom = 1, isDrag = false, dragStartX = 0, dragStartY = 0, dragDist = 0;
+window.addEventListener('resize', () => { W = cvs.width = window.innerWidth; H = cvs.height = window.innerHeight; });
+cvs.addEventListener('pointerdown', e => { isDrag = true; dragStartX = e.clientX - camX; dragStartY = e.clientY - camY; dragDist = 0; });
+cvs.addEventListener('pointermove', e => { if (!isDrag) return; const nx = e.clientX - dragStartX, ny = e.clientY - dragStartY; dragDist += Math.hypot(nx - camX, ny - camY); camX = nx; camY = ny; });
+cvs.addEventListener('pointerup', e => { isDrag = false; if (dragDist < 10) handleCanvasTap(e.clientX, e.clientY); });
+cvs.addEventListener('wheel', e => { camZoom = Math.max(0.65, Math.min(1.65, camZoom - e.deltaY * 0.0008)); });
+function isoPt(gx, gy, ox, oy) { return { x: ox + (gx - gy) * 34 * camZoom, y: oy + (gx + gy) * 18 * camZoom }; }
+function drawBox(gx, gy, w, d, h, wc, rc, ox, oy, lbl, st) {
+  const z = camZoom, hh = h * z, p0 = isoPt(gx, gy, ox, oy), p1 = isoPt(gx + w, gy, ox, oy), p2 = isoPt(gx + w, gy + d, ox, oy), p3 = isoPt(gx, gy + d, ox, oy);
+  ctx.fillStyle = wc; ctx.beginPath(); ctx.moveTo(p3.x, p3.y); ctx.lineTo(p2.x, p2.y); ctx.lineTo(p2.x, p2.y - hh); ctx.lineTo(p3.x, p3.y - hh); ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#3d240e'; ctx.lineWidth = 1.4; ctx.stroke();
+  ctx.fillStyle = '#8f6b32'; ctx.beginPath(); ctx.moveTo(p2.x, p2.y); ctx.lineTo(p1.x, p1.y); ctx.lineTo(p1.x, p1.y - hh); ctx.lineTo(p2.x, p2.y - hh); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#ffe58f'; ctx.fillRect((p3.x + p2.x) * 0.5 - 2.5 * z, (p3.y + p2.y) * 0.5 - hh * 0.65, 4 * z, 6 * z);
+  ctx.fillStyle = rc;
+  if (st === 'tent') { const ap = { x: (p0.x + p2.x) * 0.5, y: (p0.y + p2.y) * 0.5 - hh - 15 * z }; [[p0,p1],[p1,p2],[p2,p3]].forEach(([a,b]) => { ctx.beginPath(); ctx.moveTo(a.x, a.y - hh); ctx.lineTo(b.x, b.y - hh); ctx.lineTo(ap.x, ap.y); ctx.closePath(); ctx.fill(); ctx.stroke(); }); }
+  else { ctx.beginPath(); ctx.moveTo(p0.x, p0.y - hh); ctx.lineTo(p1.x, p1.y - hh); ctx.lineTo(p2.x, p2.y - hh); ctx.lineTo(p3.x, p3.y - hh); ctx.closePath(); ctx.fill(); ctx.stroke(); if (st === 'keep' || st === 'hall') { const rt = { x: (p0.x + p2.x) * 0.5, y: (p0.y + p2.y) * 0.5 - hh - 13 * z }; [[p1,p2],[p2,p3]].forEach(([a,b]) => { ctx.beginPath(); ctx.moveTo(a.x, a.y - hh); ctx.lineTo(b.x, b.y - hh); ctx.lineTo(rt.x, rt.y); ctx.closePath(); ctx.fill(); ctx.stroke(); }); } }
+  if (lbl) { ctx.fillStyle = 'rgba(24,14,5,0.88)'; ctx.fillRect(p2.x - 50, p2.y - hh - 21, 100, 13); ctx.fillStyle = '#ffd970'; ctx.font = 'bold 8px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(lbl, p2.x, p2.y - hh - 11); }
+}
+function drawTree(x, y, col, k) {
+  const z = camZoom; ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.beginPath(); ctx.ellipse(x, y + 4, 11 * z, 5 * z, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#5c3a21'; ctx.lineWidth = 3 * z; ctx.beginPath(); ctx.moveTo(x, y + 2); ctx.lineTo(x, y - 13 * z); ctx.stroke(); ctx.fillStyle = col;
+  if (k === 'pine') { ctx.beginPath(); ctx.moveTo(x, y - 26 * z); ctx.lineTo(x - 9 * z, y - 9 * z); ctx.lineTo(x + 9 * z, y - 9 * z); ctx.closePath(); ctx.fill(); }
+  else { ctx.beginPath(); ctx.arc(x - 4 * z, y - 14 * z, 6 * z, 0, Math.PI * 2); ctx.arc(x + 4 * z, y - 14 * z, 6 * z, 0, Math.PI * 2); ctx.arc(x, y - 19 * z, 7 * z, 0, Math.PI * 2); ctx.fill(); }
+}
+let castleHitboxes = new Array(), mapHitboxes = new Array(), radialHitboxes = new Array();
+function renderCastleView() {
+  const th = REALMS[STATE.realm]; ctx.fillStyle = th.bg; ctx.fillRect(0, 0, W, H);
+  const ox = W / 2 + camX, oy = H * 0.26 + camY;
+  for (let gx = -4; gx <= 8; gx++) for (let gy = -4; gy <= 8; gy++) {
+    const p = isoPt(gx, gy, ox, oy), isMoat = (gx === -1 || gx === 5 || gy === -1 || gy === 5) && gx >= -1 && gx <= 5 && gy >= -1 && gy <= 5, isYard = gx >= 0 && gx <= 4 && gy >= 0 && gy <= 4;
+    ctx.fillStyle = isMoat ? '#1d70b8' : (isYard ? th.tileA : th.tileB);
+    ctx.beginPath(); ctx.moveTo(p.x, p.y - 18 * camZoom); ctx.lineTo(p.x + 34 * camZoom, p.y); ctx.lineTo(p.x, p.y + 18 * camZoom); ctx.lineTo(p.x - 34 * camZoom, p.y); ctx.closePath(); ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,0.08)'; ctx.stroke();
+  }
+  drawBox(0, 0, 5, 0.35, 24, '#c9a642', '#f7dc88', ox, oy, null, 'wall'); drawBox(0, 0, 0.35, 5, 24, '#c9a642', '#f7dc88', ox, oy, null, 'wall');
+  drawBox(0, 4.65, 5, 0.35, 24, '#c9a642', '#f7dc88', ox, oy, null, 'wall'); drawBox(4.65, 0, 0.35, 5, 24, '#c9a642', '#f7dc88', ox, oy, null, 'wall');
+  drawBox(0, 0, 0.75, 0.75, 36, '#d9b650', '#1e4e79', ox, oy, null, 'keep'); drawBox(4.25, 0, 0.75, 0.75, 36, '#d9b650', '#1e4e79', ox, oy, null, 'keep');
+  drawBox(0, 4.25, 0.75, 0.75, 36, '#d9b650', '#1e4e79', ox, oy, null, 'keep'); drawBox(4.25, 4.25, 0.75, 0.75, 38, '#d9b650', '#8c2d23', ox, oy, '🏰 Gatehouse', 'keep');
+  const blds = [
+    { gx: 0.6, gy: 0.6, w: 1.3, d: 1.3, h: 50, wc: '#d9b650', rc: '#1e4e79', lbl: `👑 ${STATE.castleName}`, st: 'keep', act: () => UI.openDefense() },
+    { gx: 2.2, gy: 0.6, w: 1.1, d: 1.1, h: 30, wc: '#b89846', rc: '#8c2d23', lbl: '⚔️ Barracks (+400%)', st: 'hall', act: () => UI.openModal('troops') },
+    { gx: 3.6, gy: 0.6, w: 1.0, d: 1.0, h: 24, wc: '#a0522d', rc: '#7f1d1d', lbl: '🥩 Cattle Barn', st: 'hall', act: () => { STATE.beef += 25000; UI.updateHUD(); UI.toast('+25,000 Beef!'); } },
+    { gx: 0.6, gy: 2.2, w: 1.1, d: 1.1, h: 28, wc: '#b89846', rc: '#1e4e79', lbl: '🛠️ Workshops (+50%)', st: 'hall', act: () => UI.openModal('tools') },
+    { gx: 2.0, gy: 2.0, w: 0.9, d: 0.9, h: 22, wc: '#eab308', rc: '#b45309', lbl: '🍯 Apiary', st: 'hall', act: () => { STATE.honey += 25000; UI.updateHUD(); UI.toast('+25,000 Honey!'); } },
+    { gx: 3.6, gy: 1.9, w: 1.0, d: 1.0, h: 24, wc: '#b8860b', rc: '#d97706', lbl: '🍺 Brewery', st: 'hall', act: () => UI.brewMead() },
+    { gx: 0.6, gy: 3.5, w: 1.1, d: 1.0, h: 25, wc: '#475569', rc: '#1e293b', lbl: `${th.specIcon} ${th.specName}`, st: 'hall', act: () => { STATE[th.specKey] += 15000; UI.updateHUD(); UI.toast(`+15,000 ${th.specLabel}!`); } },
+    { gx: 2.0, gy: 3.2, w: 1.2, d: 1.2, h: 22, wc: '#7c2d12', rc: '#ea580c', lbl: '🎖️ Generals Inn', st: 'hall', act: () => UI.openModal('generals') },
+    { gx: 3.5, gy: 3.3, w: 0.9, d: 0.9, h: 20, wc: '#b45309', rc: '#f59e0b', lbl: '🏛️ Granary (+37k CY)', st: 'hall', act: () => UI.openModal('build') },
+    { gx: 0.2, gy: 6.1, w: 1.1, d: 1.1, h: 16, wc: '#4a235a', rc: '#9b59b6', lbl: '🥷 Shadow Tent', st: 'tent', act: () => UI.openModal('shadow') },
+    { gx: 1.7, gy: 6.1, w: 1.1, d: 1.1, h: 16, wc: '#b45309', rc: '#f59e0b', lbl: '⛺ Events Overview', st: 'tent', act: () => UI.openModal('events') },
+    { gx: 3.2, gy: 6.1, w: 1.1, d: 1.1, h: 16, wc: '#0284c7', rc: '#38bdf8', lbl: '⛄ Snowglobe', st: 'tent', act: () => UI.openModal('snowglobe') },
+    { gx: 4.8, gy: 6.0, w: 1.0, d: 1.0, h: 24, wc: '#d97706', rc: '#facc15', lbl: '🦅 Griffin Statue', st: 'keep', act: () => UI.toast('Griffin Monument: +50% Glory!') }
+  ];
+  castleHitboxes = new Array();
+  blds.forEach(b => { drawBox(b.gx, b.gy, b.w, b.d, b.h, b.wc, b.rc, ox, oy, b.lbl, b.st); const c = isoPt(b.gx + b.w / 2, b.gy + b.d / 2, ox, oy); castleHitboxes.push({ x: c.x, y: c.y - b.h * 0.5, act: b.act }); });
+  [{ gx: -2.2, gy: 1.2, k: 'pine' }, { gx: -2.2, gy: 3.8, k: 'oak' }, { gx: 6.4, gy: 1.0, k: 'pine' }, { gx: 6.3, gy: 3.5, k: 'oak' }].forEach(t => { const p = isoPt(t.gx, t.gy, ox, oy); drawTree(p.x, p.y, th.tree, t.k); });
+}
+function renderMapView() {
+  const comp = STATE.activeCompId ? COMPS.find(c => c.id === STATE.activeCompId) : null, th = REALMS[STATE.realm];
+  ctx.fillStyle = comp ? comp.bg : th.bg; ctx.fillRect(0, 0, W, H);
+  const cx = W / 2 + camX, cy = H / 2 + camY;
+  for (let gx = -420; gx <= 420; gx += 105) for (let gy = -420; gy <= 420; gy += 105) { const px = cx + gx + ((gy / 105) % 2) * 45, py = cy + gy; ctx.fillStyle = th.tileA; ctx.beginPath(); ctx.ellipse(px, py + 10, 28, 12, 0, 0, Math.PI * 2); ctx.fill(); drawTree(px, py + 5, th.tree, (gx + gy) % 2 === 0 ? 'pine' : 'oak'); }
+  STATE.marches.forEach((m, idx) => {
+    m.progress += m.returning ? 0.008 : 0.003;
+    const sx = cx + m.fromX, sy = cy + m.fromY, ex = cx + m.toX, ey = cy + m.toY, mx = sx + (ex - sx) * m.progress, my = sy + (ey - sy) * m.progress;
+    ctx.strokeStyle = m.incoming ? '#ef4444' : (m.returning ? '#38bdf8' : (m.support ? '#22c55e' : '#f97316'));
+    ctx.lineWidth = 3.5; ctx.setLineDash([7, 4]); ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.stroke(); ctx.setLineDash(new Array());
+    ctx.font = '15px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(m.incoming ? '👹⚔️👹' : (m.returning ? '💰🛡️🐎' : (m.support ? '🛡️🐎🛡️' : '🚩⚔️🛡️⚔️')), mx, my);
+    if (m.progress >= 1) {
+      STATE.marches.splice(idx, 1);
+      if (m.incoming) { STATE.incomingHorns.pop(); UI.updateHorns(); STATE.gold += 120000; UI.updateHUD(); UI.showReport('HEROIC DEFENSE!', 'Flour Mill (+285%) & Barracks (+400%) Flank Defense + Tizi/Wyverns crushed the raid!'); }
+      else if (m.returning) UI.toast(`💰 Returning army arrived home from ${m.targetName}!`);
+      else if (m.support) UI.showReport('Support Arrived', `Defenders reinforced ${m.targetName}!`);
+      else {
+        const modMult = STATE.modRarity === 'orange' ? 1.8 : (STATE.modRarity === 'purple' ? 1.5 : 1.2);
+        const coins = Math.round(31031 * modMult), wd = Math.round(166280 * modMult); STATE.gold += coins; STATE.wood += wd; STATE.stone += wd;
+        let extra = '';
+        if (comp) { const ptsWon = Math.round(25696 * modMult); comp.pts += ptsWon; comp.allyPts += ptsWon * 2; comp.loot.forEach(k => { STATE[k] += Math.round(143450 * modMult); }); extra = ` • +${ptsWon.toLocaleString()} ${comp.cur}!`; }
