@@ -225,3 +225,457 @@ const UI = {
   toast(m) { const el = document.getElementById('toast'); el.textContent = m; el.style.display = 'block'; clearTimeout(this._t); this._t = setTimeout(() => { el.style.display = 'none'; }, 2600); }
 };
 UI.updateHUD(); UI.appendChat({ alliance: 'The Twisted Ark', sender: 'Royal Herald', text: 'v3.3 Live! All icons, 4-Sided Walls + Moat, Outposts, Generals Inn, 5x Presets & 500k Ruby Packs active!' }); mainLoop();
+// =========================================================
+// AGE OF RENOWN — COMPLETE SYSTEMS MODULE (PART 1 OF 3)
+// Loading Screen, Circle-Free Lands, Castles, Troops, Feast & Hospital
+// =========================================================
+
+window.STATE = window.STATE || {
+  playerName: 'Sovereign',
+  rubies: 0,
+  coins: 0,
+  feathers: 50,
+  silverPieces: 0,
+  goldPieces: 0,
+  resources: { wood: 0, stone: 0, food: 0, mead: 0, coal: 0, oil: 0, glass: 0, aquamarine: 0 },
+  troops: {},
+  tools: {},
+  decorationsInventory: [],
+  buildings: { keep: 1, wall: 1, gate: 1, towers: 1, stables: 1, fireStation: 0 },
+  alliance: { joined: false, supportSpeedLevel: 5 },
+  questProgress: { expertPlusWins: 0, masterWins: 0, masterPlusWins: 0 },
+  activeEvents: {},
+  mapEntities: [],
+  caravans: [],
+  fires: [],
+  messages: [],
+  shopCooldowns: {}
+};
+
+// Shared UI Helpers
+function createOverlayModal(id) {
+  let el = document.getElementById(id);
+  if (!el) {
+    el = document.createElement('div');
+    el.id = id;
+    el.className = 'gge-overlay';
+    document.body.appendChild(el);
+  }
+  return el;
+}
+
+function showToast(msg) {
+  const t = document.createElement('div');
+  t.textContent = msg;
+  Object.assign(t.style, {
+    position: 'fixed', bottom: '18px', left: '50%', transform: 'translateX(-50%)',
+    background: 'rgba(15, 20, 26, 0.92)', color: '#fde68a', border: '1px solid #d97706',
+    padding: '8px 16px', borderRadius: '8px', fontSize: '12px', fontWeight: 'bold',
+    zIndex: '99999', pointerEvents: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.5)'
+  });
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3200);
+}
+
+function formatDurationSec(totalSec) {
+  const s = Math.max(0, Math.floor(totalSec));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const rem = s % 60;
+  return h > 0 ? `${h}h ${m}m ${rem}s` : `${m}m ${rem}s`;
+}
+
+// ==========================================
+// 1. LOADING SCREEN (0% -> 100% EDGE TO EDGE)
+// ==========================================
+function runLoadingScreen(onComplete) {
+  const screen = document.getElementById('loading-screen');
+  const fill = document.getElementById('loading-bar-fill');
+  const text = document.getElementById('loading-bar-text');
+  if (!screen || !fill || !text) return;
+
+  let progress = 0;
+  const interval = setInterval(() => {
+    progress += Math.floor(Math.random() * 12) + 6;
+    if (progress >= 100) {
+      progress = 100;
+      clearInterval(interval);
+      setTimeout(() => {
+        screen.classList.add('hidden');
+        setTimeout(() => screen.remove(), 450);
+        if (typeof onComplete === 'function') onComplete();
+      }, 250);
+    }
+    fill.style.width = `${progress}%`;
+    text.textContent = `${progress}%`;
+  }, 110);
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  if (typeof initInboxAndGifts === 'function') initInboxAndGifts();
+  runLoadingScreen();
+});
+
+// ==========================================
+// 2. CIRCLE-FREE LANDS & WOOD -> STONE CASTLES
+// ==========================================
+const REALM_STYLES = {
+  green:   { bg: '#4e8238', hill: '#447330', tuft: '#3b6629', tree: '#264a1c', wallWood: '#8c5a32', wallStone: '#8c9298', roof: '#b5382a' },
+  ice:     { bg: '#dce8ef', hill: '#cddbe4', tuft: '#b9ccd9', tree: '#3c6356', wallWood: '#7a5c43', wallStone: '#7c8b99', roof: '#2d5e8a' },
+  sands:   { bg: '#e3c178', hill: '#d6b267', tuft: '#c49f54', tree: '#4e7a34', wallWood: '#9e7346', wallStone: '#c9a66b', roof: '#9e472a' },
+  fire:    { bg: '#2b2625', hill: '#211d1c', tuft: '#3b3230', tree: '#1a1615', wallWood: '#5c3c28', wallStone: '#3d3635', roof: '#b82514' },
+  storm:   { bg: '#18587a', hill: '#144c6b', tuft: '#d9c282', tree: '#2e6b3e', wallWood: '#8c5a32', wallStone: '#78736a', roof: '#246b73' },
+  horizon: { bg: '#3e6b48', hill: '#355c3e', tuft: '#2b4d33', tree: '#1e3b25', wallWood: '#8c5a32', wallStone: '#7a828a', roof: '#6b3fa0' },
+  rift:    { bg: '#2c2238', hill: '#231b2e', tuft: '#3d2e4f', tree: '#1b1424', wallWood: '#634332', wallStone: '#544a63', roof: '#9b2c68' }
+};
+
+function seededNoise(x, y) {
+  const n = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453;
+  return n - Math.floor(n);
+}
+
+function drawCleanRealmGround(ctx, realmKey, width, height, camX, camY) {
+  const style = REALM_STYLES[realmKey] || REALM_STYLES.green;
+  ctx.fillStyle = style.bg;
+  ctx.fillRect(0, 0, width, height);
+
+  const cellSize = 64;
+  const startCol = Math.floor(camX / cellSize) - 1;
+  const endCol = startCol + Math.ceil(width / cellSize) + 2;
+  const startRow = Math.floor(camY / cellSize) - 1;
+  const endRow = startRow + Math.ceil(height / cellSize) + 2;
+
+  for (let r = startRow; r < endRow; r++) {
+    for (let c = startCol; c < endCol; c++) {
+      const hash = seededNoise(c, r);
+      const px = c * cellSize - camX + (hash * 24);
+      const py = r * cellSize - camY + (seededNoise(r, c) * 24);
+
+      if (realmKey === 'storm') {
+        if (hash > 0.86) {
+          ctx.fillStyle = style.hill;
+          ctx.beginPath();
+          ctx.ellipse(px, py, 14, 6, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        continue;
+      }
+
+      if (hash < 0.28) {
+        ctx.fillStyle = style.hill;
+        ctx.beginPath();
+        ctx.ellipse(px, py, 13, 5, 0, Math.PI, 0);
+        ctx.fill();
+      } else if (hash < 0.62) {
+        ctx.strokeStyle = style.tuft;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(px - 3, py); ctx.lineTo(px - 4, py - 5);
+        ctx.moveTo(px, py);     ctx.lineTo(px, py - 6);
+        ctx.moveTo(px + 3, py); ctx.lineTo(px + 4, py - 5);
+        ctx.stroke();
+      } else if (hash < 0.84) {
+        [[0, 0], [-5, 3], [5, 2]].forEach(([ox, oy]) => {
+          ctx.fillStyle = style.tree;
+          ctx.beginPath();
+          ctx.moveTo(px + ox, py + oy - 9);
+          ctx.lineTo(px + ox - 4, py + oy);
+          ctx.lineTo(px + ox + 4, py + oy);
+          ctx.closePath();
+          ctx.fill();
+        });
+      }
+    }
+  }
+}
+
+function drawCleanMapEntity(ctx, x, y, entity, realmKey) {
+  const style = REALM_STYLES[realmKey] || REALM_STYLES.green;
+  const lvl = entity.level || 1;
+  const wallColor = lvl  0 && typeof drawAnimatedFireAndSmoke === 'function') {
+    drawAnimatedFireAndSmoke(ctx, x, y - 8, 0.75);
+  }
+
+  ctx.save();
+  ctx.font = 'bold 10px sans-serif';
+  ctx.textAlign = 'center';
+  const tag = entity.freeHits !== undefined ? `${entity.name} (${entity.freeHits}/20)` : entity.name;
+  const padW = ctx.measureText(tag).width + 10;
+  ctx.fillStyle = 'rgba(12, 15, 18, 0.78)';
+  ctx.fillRect(x - padW / 2, y + 11, padW, 14);
+  ctx.fillStyle = entity.isPlayer ? '#ffd166' : '#f1faee';
+  ctx.fillText(tag, x, y + 21);
+  ctx.restore();
+}
+
+// ==========================================
+// 3. TROOPS, DECORATIONS, FEAST & HOSPITAL
+// ==========================================
+const TROOP_CATALOG = {
+  shield_maiden:        { name: 'Shield-maiden', type: 'atk', class: 'melee', power: 215, food: 4, mead: 2 },
+  christmas_warrior:    { name: 'Christmas Warrior', type: 'atk', class: 'melee', power: 230, food: 4, mead: 2 },
+  candy_cane_protector: { name: 'Candy Cane Protector', type: 'atk', class: 'melee', power: 225, food: 4, mead: 2 },
+  valkyrie_ranger:      { name: 'Valkyrie Ranger', type: 'atk', class: 'ranged', power: 210, food: 4, mead: 2 },
+  gingerbread_sniper:   { name: 'Jolly Gingerbread Sniper', type: 'atk', class: 'ranged', power: 225, food: 4, mead: 2 },
+  christmas_archer:     { name: 'Christmas Archer', type: 'atk', class: 'ranged', power: 220, food: 4, mead: 2 },
+// =========================================================
+// AGE OF RENOWN — COMPLETE SYSTEMS MODULE (PART 3 OF 3)
+// Horses & Timers, Resource Caravans, Fires & Tool Wear, PMs, Gifts & Webshops
+// =========================================================
+
+// ==========================================
+// 4. HORSES & EXACT TRAVEL TIMERS (3-BOX SELECTOR)
+// ==========================================
+const HORSE_OPTIONS = {
+  coin:    { id: 'coin',    name: 'Walk / Coin Horse', speedMult: 1.0, costType: 'coins',    cost: 500 },
+  ruby:    { id: 'ruby',    name: 'Ruby Courser',      speedMult: 2.2, costType: 'rubies',   cost: 150 },
+  feather: { id: 'feather', name: 'Feather Warhorse',  speedMult: 4.0, costType: 'feathers', cost: 1 }
+};
+
+function calculateMarchTimers(targetType, horseKey = 'coin', isSupport = false) {
+  const horse = HORSE_OPTIONS[horseKey] || HORSE_OPTIONS.coin;
+  const allianceSupportBonus = isSupport ? (1 + (STATE.alliance?.supportSpeedLevel || 5) * 0.25) : 1.0;
+  const stablesBonus = 1 + ((STATE.buildings?.stables || 1) - 1) * 0.6;
+
+  if (targetType === 'samurai' || targetType === 'nomad' || targetType === 'berimond_tower') {
+    return {
+      outboundSec: Math.max(15, Math.round(120 / horse.speedMult)), // 2m reach
+      returnSec:   Math.max(10, Math.round(60 / horse.speedMult)),  // 1m return
+      tauntSec:    360                                             // 6m taunt
+    };
+  }
+  if (targetType === 'glory') {
+    return {
+      outboundSec: Math.max(30, Math.round(840 / horse.speedMult)), // 14m reach
+      returnSec:   Math.max(15, Math.round(180 / horse.speedMult))  // 3m return
+    };
+  }
+  if (isSupport) {
+    const t = Math.max(15, Math.round(1200 / (horse.speedMult * allianceSupportBonus * stablesBonus)));
+    return { outboundSec: t, returnSec: Math.round(t * 0.5) };
+  }
+  const pvpOut = Math.max(30, Math.round(1800 / (horse.speedMult * stablesBonus))); // 30m PvP base
+  return { outboundSec: pvpOut, returnSec: Math.round(pvpOut * 0.5) };
+}
+
+function renderHorseSelectorBox(selectedHorse = 'coin', onSelectFnName = 'selectMarchHorse') {
+  return `
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0;">
+      ${Object.values(HORSE_OPTIONS).map(h => `
+        <button onclick="${onSelectFnName}('${h.id}')"
+          style="padding:8px 4px;border-radius:6px;border:2px solid ${selectedHorse === h.id ? '#f59e0b' : '#6b5335'};
+          background:${selectedHorse === h.id ? '#fef3c7' : '#f3e5ab'};font-size:11px;font-weight:bold;cursor:pointer;">
+          🐎 ${h.name}<br>
+          <span style="color:#78350f;">${h.speedMult}x (${h.cost} ${h.costType})</span>
+        </button>
+      `).join('')}
+    </div>
+  `;
+}
+
+// ==========================================
+// 5. CASTLE RESOURCE TRANSPORT SLIDERS + TINY HORSE & CART
+// ==========================================
+const ALL_TRANSPORT_RESOURCES = [
+  { key: 'wood', label: '🪵 Wood' }, { key: 'stone', label: '🪨 Stone' },
+  { key: 'food', label: '🌾 Food' }, { key: 'mead', label: '🍺 Mead' },
+  { key: 'coal', label: '⚫ Coal' }, { key: 'oil', label: '🫒 Olive Oil' },
+  { key: 'glass', label: '🔮 Glass' }, { key: 'aquamarine', label: '💎 Aquamarine' }
+];
+
+function openResourceTransportModal(targetId, targetName, targetCoords = { x: 420, y: 260 }) {
+  const modal = createOverlayModal('transport-modal');
+  const rowsHtml = ALL_TRANSPORT_RESOURCES.map(res => {
+    const available = Math.floor(STATE.resources[res.key] || 0);
+    return `
+      <div style="margin-bottom:8px;background:#fff8eb;padding:7px 10px;border-radius:6px;border:1px solid #c9a66b;">
+        <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:bold;margin-bottom:4px;">
+          <span>${res.label} (Stock: ${available.toLocaleString()})</span>
+          <span id="val_${res.key}" style="color:#b45309;">0</span>
+        </div>
+        <input type="range" id="slider_${res.key}" min="0" max="${available}" value="0" step="100"
+          oninput="document.getElementById('val_${res.key}').textContent = Number(this.value).toLocaleString()"
+          style="width:100%;accent-color:#d97706;cursor:pointer;">
+      </div>
+    `;
+  }).join('');
+
+  modal.innerHTML = `
+    <div style="background:#f5ebd6;border:2px solid #8c6239;border-radius:12px;padding:14px;max-width:380px;width:92vw;color:#2b1d0e;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <h3 style="margin:0;font-size:15px;">🛒 Transport Resources ➔ ${targetName}</h3>
+        <button onclick="document.getElementById('transport-modal').remove()" style="background:#991b1b;color:#fff;border:none;border-radius:5px;padding:4px 8px;">✕</button>
+      </div>
+      <div style="max-height:52vh;overflow-y:auto;padding-right:4px;">${rowsHtml}</div>
+      <div style="display:flex;gap:8px;margin-top:10px;">
+        <button onclick="ALL_TRANSPORT_RESOURCES.forEach(r=>{const s=document.getElementById('slider_'+r.key),l=document.getElementById('val_'+r.key);if(s&&l){s.value=s.max;l.textContent=Number(s.max).toLocaleString();}})"
+          style="flex:1;background:#475569;color:#fff;border:none;padding:9px;border-radius:6px;font-weight:bold;">Max All</button>
+        <button onclick="dispatchResourceCaravan('${targetId}', '${targetName}', ${targetCoords.x}, ${targetCoords.y})"
+          style="flex:2;background:#16a34a;color:#fff;border:none;padding:9px;border-radius:6px;font-weight:bold;">🐴 Send Horse & Cart</button>
+      </div>
+    </div>
+  `;
+}
+
+function dispatchResourceCaravan(targetId, targetName, toX = 420, toY = 260, fromX = 200, fromY = 200) {
+  let totalSent = 0;
+  const payload = {};
+  ALL_TRANSPORT_RESOURCES.forEach(res => {
+    const slider = document.getElementById(`slider_${res.key}`);
+    const amt = slider ? Number(slider.value) : 0;
+    if (amt > 0 && (STATE.resources[res.key] || 0) >= amt) {
+      STATE.resources[res.key] -= amt;
+      payload[res.key] = amt;
+      totalSent += amt;
+    }
+  });
+  if (totalSent <= 0) return showToast('Slide at least one resource bar up first!');
+
+  STATE.caravans.push({
+    id: 'caravan_' + Date.now(), targetId, targetName, payload, totalSent,
+    fromX, fromY, toX, toY, startTime: Date.now(), arriveTime: Date.now() + 90000, returning: false
+  });
+  document.getElementById('transport-modal')?.remove();
+  showToast(`🐴 Tiny Horse & Cart dispatched (${totalSent.toLocaleString()} resources) to ${targetName}!`);
+}
+
+function updateAndDrawCaravans(ctx, camX, camY) {
+  if (!STATE.caravans || !STATE.caravans.length) return;
+  const now = Date.now();
+  for (let i = STATE.caravans.length - 1; i >= 0; i--) {
+    const c = STATE.caravans[i];
+    const progress = Math.min(1, (now - c.startTime) / (c.arriveTime - c.startTime));
+    const curX = (c.fromX + (c.toX - c.fromX) * progress) - camX;
+    const curY = (c.fromY + (c.toY - c.fromY) * progress) - camY;
+
+    ctx.save();
+    ctx.strokeStyle = c.returning ? 'rgba(148,163,184,0.7)' : 'rgba(245,158,11,0.85)';
+    ctx.lineWidth = 1.6;
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.moveTo(c.fromX - camX, c.fromY - camY);
+    ctx.lineTo(c.toX - camX, c.toY - camY);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.save();
+    ctx.translate(curX, curY + Math.sin(now / 90) * 1.2);
+    if (c.toX < c.fromX) ctx.scale(-1, 1);
+    ctx.fillStyle = '#8c5327'; ctx.fillRect(-11, -4, 10, 6);
+    if (!c.returning) { ctx.fillStyle = '#eab308'; ctx.fillRect(-9, -7, 6, 3); }
+    ctx.fillStyle = '#3d2410'; ctx.beginPath(); ctx.arc(-6, 3, 2.8, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#5c3a21'; ctx.fillRect(3, -4, 7, 4); ctx.fillRect(8, -8, 3, 5);
+    ctx.restore();
+
+    if (progress >= 1) {
+      if (!c.returning) {
+        showToast(`📦 Caravan delivered ${c.totalSent.toLocaleString()} resources to ${c.targetName}!`);
+        [c.fromX, c.toX] = [c.toX, c.fromX];
+        [c.fromY, c.toY] = [c.toY, c.fromY];
+        c.returning = true; c.startTime = now; c.arriveTime = now + 45000;
+      } else {
+        STATE.caravans.splice(i, 1);
+      }
+    }
+  }
+}
+
+// ==========================================
+// 6. DEFEAT FIRE DAMAGE, ANIMATED FLAMES/SMOKE, SKIPS & 5,000 RUBY FAST-TRACK
+// ==========================================
+function processIncomingDefenseBattle(victory) {
+  const toolWearRate = 0.08 + Math.random() * 0.07; // 8% - 15% wear on incoming
+  ['black_bombs', 'arrow_slits', 'flaming_moat', 'def_gates'].forEach(k => {
+    if ((STATE.tools[k] || 0) > 0) STATE.tools[k] = Math.max(0, STATE.tools[k] - Math.max(1, Math.floor(STATE.tools[k] * toolWearRate)));
+  });
+  if (victory) return showToast(`🛡️ Victory! Defense tools took ${Math.round(toolWearRate * 100)}% wear.`);
+
+  // Only foods + resources lost (30%)
+  ['wood', 'stone', 'food', 'mead', 'coal', 'oil', 'glass'].forEach(r => {
+    STATE.resources[r] = Math.max(0, Math.floor((STATE.resources[r] || 0) * 0.70));
+  });
+
+  const fireStationReduction = Math.min(0.40, (STATE.buildings?.fireStation || 0) * 0.10);
+  const targets = [
+    { id: 'keep', name: 'Castle Keep' }, { id: 'wall_left', name: 'Left Wall Tower' },
+    { id: 'wall_right', name: 'Right Wall Tower' }, { id: 'gate', name: 'Castle Gate' },
+    { id: 'barracks', name: 'Barracks' }
+  ];
+  const now = Date.now();
+  targets.forEach(t => {
+    const pct = Math.max(10, Math.round((20 + Math.random() * 35) * (1 - fireStationReduction)));
+    STATE.fires = STATE.fires.filter(f => f.id !== t.id);
+    STATE.fires.push({ id: t.id, name: t.name, damagePct: pct, endsAt: now + pct * 60000 });
+  });
+  showToast('🔥 Defeat! Buildings & wall towers caught fire! Resources & food plundered.');
+}
+
+function extinguishAllFiresFastTrack() {
+  if (!STATE.fires || !STATE.fires.length) return showToast('No active fires!');
+  if ((STATE.rubies || 0) < 5000) return showToast('Need 5,000 Rubies!');
+  STATE.rubies -= 5000;
+  STATE.fires = [];
+// =========================================================
+// HUD & EXTERIOR BUILDING MODAL CONNECTORS
+// =========================================================
+function openMessagesInboxModal() {
+  initInboxAndGifts();
+  const modal = createOverlayModal('messages-modal');
+  const listHtml = STATE.messages.map(m => `
+    <div style="background:#fff8eb;border:1px solid #c29b61;border-radius:7px;padding:9px;margin-bottom:7px;">
+      <div style="display:flex;justify-content:space-between;font-size:11px;color:#78350f;">
+        <strong>${m.from}</strong><span>${m.timestamp || 'Royal Mail'}</span>
+      </div>
+      <div style="font-weight:bold;font-size:13px;margin:3px 0;">${m.subject}</div>
+      <div style="font-size:12px;margin-bottom:6px;">${m.body}</div>
+      ${m.rewards ? `
+        <button ${m.claimed ? 'disabled' : ''} onclick="claimInboxGift('${m.id}');openMessagesInboxModal()"
+          style="background:${m.claimed ? '#6b7280' : '#16a34a'};color:#fff;border:none;padding:6px 12px;border-radius:5px;font-weight:bold;cursor:pointer;">
+          ${m.claimed ? '✅ Collected' : '🎁 Collect Gift'}
+        </button>` : ''}
+    </div>
+  `).join('');
+
+  modal.innerHTML = `
+    <div style="background:#f5ebd6;border:2px solid #8c6239;border-radius:12px;padding:14px;max-width:420px;width:92vw;max-height:85vh;overflow-y:auto;color:#2b1d0e;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <h3 style="margin:0;">✉️ Kingdom Messages & Gifts</h3>
+        <button onclick="document.getElementById('messages-modal').remove()" style="background:#991b1b;color:#fff;border:none;border-radius:5px;padding:4px 8px;">✕</button>
+      </div>
+      <div style="display:flex;gap:6px;margin-bottom:10px;">
+        <input id="pm-to" placeholder="Lord Name" style="flex:1;padding:6px;border-radius:5px;border:1px solid #b59461;">
+        <input id="pm-msg" placeholder="Message..." style="flex:2;padding:6px;border-radius:5px;border:1px solid #b59461;">
+        <button onclick="sendPrivateMessage(document.getElementById('pm-to').value||'Neighbor','Kingdom PM',document.getElementById('pm-msg').value||'Greetings!');openMessagesInboxModal()"
+          style="background:#2563eb;color:#fff;border:none;padding:6px 10px;border-radius:5px;font-weight:bold;">Send</button>
+      </div>
+      ${listHtml}
+    </div>
+  `;
+}
+
+function openWebshopModal(shopKey = 'green') {
+  const offers = WEBSHOP_OFFERS.filter(o => o.shop.includes(shopKey));
+  const modal = createOverlayModal('webshop-modal');
+  modal.innerHTML = `
+    <div style="background:#f5ebd6;border:2px solid #8c6239;border-radius:12px;padding:14px;max-width:430px;width:92vw;max-height:85vh;overflow-y:auto;color:#2b1d0e;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <h3 style="margin:0;">🛒 Royal Webshop (${shopKey.toUpperCase()})</h3>
+        <button onclick="document.getElementById('webshop-modal').remove()" style="background:#991b1b;color:#fff;border:none;border-radius:5px;padding:4px 8px;">✕</button>
+      </div>
+      <div style="display:flex;gap:5px;margin-bottom:10px;">
+        ${['green', 'blitz', 'horizon', 'main50k'].map(k => `
+          <button onclick="openWebshopModal('${k}')" style="flex:1;padding:6px;border-radius:5px;border:none;background:${shopKey===k?'#d97706':'#78350f'};color:#fff;font-size:11px;font-weight:bold;">${k.toUpperCase()}</button>
+        `).join('')}
+      </div>
+      ${offers.map(o => `
+        <div style="display:flex;justify-content:space-between;align-items:center;background:#fff8eb;border:1px solid #c29b61;border-radius:6px;padding:8px;margin-bottom:6px;">
+          <div style="padding-right:8px;">
+            <strong style="font-size:12px;">${o.title}</strong>
+            <div style="font-size:10px;color:#92400e;">${o.durationHrs ? `⏱️ ${o.durationHrs}h Offer • ${o.cooldownDays}d Cooldown • ` : ''}Unlimited</div>
+          </div>
+          <button onclick="showToast('✅ Purchased: ${o.title}')" style="background:#16a34a;color:#fff;border:none;padding:6px 10px;border-radius:5px;font-size:11px;font-weight:bold;white-space:nowrap;">${o.price}</button>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
