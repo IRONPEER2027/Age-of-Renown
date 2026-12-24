@@ -143,3 +143,64 @@ html, body {
   background: #3d2510; border: 2px solid #ffd166; color: #ffe38f;
   padding: 6px 14px; border-radius: 7px; font-size: 11px; font-weight: 800; z-index: 60; display: none;
 }
+/* Full-bleed loading screen with edge-to-edge bottom progress bar */
+#loading-screen {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  background: url('loading-screen.png') center center / cover no-repeat;
+  z-index: 99999;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  transition: opacity 0.4s ease;
+}
+
+#loading-screen.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+#loading-bar-wrapper {
+  position: relative;
+  width: 100%;
+  height: 26px;
+  background: rgba(15, 18, 22, 0.88);
+  border-top: 2px solid #c89d4c;
+  box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.75);
+  overflow: hidden;
+}
+
+#loading-bar-fill {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, #8b1e1e, #d49b35, #f5cf6b);
+  transition: width 0.15s linear;
+}
+
+#loading-bar-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-family: sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-shadow: 0 1px 3px #000000;
+}
+
+/* Universal Modal Backdrop for Event, Transport, Fire & Gift Panels */
+.gge-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+  z-index: 9000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+}
