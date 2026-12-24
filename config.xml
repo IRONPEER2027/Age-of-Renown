@@ -5,3 +5,4 @@ xmlns="http://w3.org" xmlns:cdv="http://apache.org">
 <content src="index.html" />
 <preference name="AndroidAppBundle" value="true" />
 </widget>
+<icon src="app-icon.png" />
