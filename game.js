@@ -10,11 +10,10 @@ const STATE = {
   feathers: 50,
   silverPieces: 1500,
   goldPieces: 500,
-  wheelTickets: 5000, // 5,000 tickets for Sir G of Maltby; 0 for standard players
+  wheelTickets: 5000,
   resources: { wood: 0, stone: 0, food: 0, mead: 0, beef: 0, coal: 0, oil: 0, glass: 0, aquamarine: 0 },
   troops: {},
   tools: {},
-  timeSkips: { m5: 0, m10: 0, m30: 0, h1: 0, h5: 0, h24: 0 },
   decorationsInventory: [],
   buildings: {
     keep: 1, wall: 1, gate: 1, towers: 1, stables: 1, fireStation: 0,
@@ -23,12 +22,9 @@ const STATE = {
     watchtower: 1, drillGround: 1, hallOfLegends: 1, forge: 1, armory: 1
   },
   buildItemsEquipped: {
-    keep: { appearance: 'Standard Timber', primary: 'None', secondary: 'None' },
-    barracks: { appearance: 'Standard', primary: 'None', secondary: 'None' },
-    granary: { appearance: 'Standard', primary: 'None', secondary: 'None' }
+    keep: { appearance: 'Standard Timber', primary: 'None', secondary: 'None' }
   },
-  alliance: { joined: false, supportSpeedLevel: 5 },
-  questProgress: { expertPlusWins: 0, masterWins: 0, masterPlusWins: 0, buildQuestsDone: 5 },
+  questProgress: { expertPlusWins: 0, masterWins: 0, masterPlusWins: 0 },
   activeEvents: {},
   mapEntities: [],
   caravans: [],
@@ -127,37 +123,12 @@ function updateHudDisplay() {
   set('wheel-badge', fmtNum(STATE.wheelTickets) + ' Tix');
 }
 
-function runLoadingScreen() {
-  const screen = document.getElementById('loading-screen');
-  const fill = document.getElementById('loading-bar-fill');
-  const text = document.getElementById('loading-bar-text');
-  if (!screen || !fill || !text) return;
-
-  let progress = 0;
-  const interval = setInterval(function() {
-    progress += Math.floor(Math.random() * 14) + 8;
-    if (progress >= 100) {
-      progress = 100;
-      clearInterval(interval);
-      setTimeout(function() {
-        screen.classList.add('hidden');
-        setTimeout(function() { screen.remove(); }, 400);
-      }, 200);
-    }
-    fill.style.width = progress + '%';
-    text.textContent = progress + '%';
-  }, 90);
-}
-
-// ============================================================================
-// 2.5D SHADED ISOMETRIC ARTWORK ENGINE (NO BLOCKS, TRUE TRANSPARENCY)
-// ============================================================================
 const REALM_STYLES = {
-  green: { base: '#4b7d34', light: '#5c9441', shade: '#3a6326', hillTop: '#649e47', hillSide: '#365e23', treeDark: '#1b3b14', treeMid: '#2a5720', treeHi: '#3d782f', trunk: '#4a2e16', roofBlue: '#28527a', roofRed: '#9e3326' },
-  ice:   { base: '#d4e2eb', light: '#e8f1f7', shade: '#b5c8d6', hillTop: '#f2f7fa', hillSide: '#9db5c7', treeDark: '#23423b', treeMid: '#345e54', treeHi: '#cde0e8', trunk: '#3d2c22', roofBlue: '#1f4e78', roofRed: '#7a2b2b' },
-  sands: { base: '#deb96e', light: '#edd08c', shade: '#c49b4d', hillTop: '#f5dc9d', hillSide: '#b0863a', treeDark: '#2c541d', treeMid: '#3f732b', treeHi: '#58943e', trunk: '#5c3c1e', roofBlue: '#2c6975', roofRed: '#a84325' },
-  fire:  { base: '#2b2422', light: '#3b312e', shade: '#1c1716', hillTop: '#4a3d39', hillSide: '#14100f', treeDark: '#1a1514', treeMid: '#2e2523', treeHi: '#d94e1f', trunk: '#171211', roofBlue: '#3b4252', roofRed: '#b82914' },
-  storm: { base: '#165575', light: '#1d6b91', shade: '#0f3f59', hillTop: '#247da8', hillSide: '#0b2f42', treeDark: '#1e4d2b', treeMid: '#2f6e40', treeHi: '#459159', trunk: '#4f3219', roofBlue: '#1e607a', roofRed: '#993426' }
+  green: { base: '#4b7d34', shade: '#3a6326', hillTop: '#649e47', hillSide: '#365e23', treeDark: '#1b3b14', treeMid: '#2a5720', treeHi: '#3d782f', trunk: '#4a2e16', roofBlue: '#28527a' },
+  ice:   { base: '#d4e2eb', shade: '#b5c8d6', hillTop: '#f2f7fa', hillSide: '#9db5c7', treeDark: '#23423b', treeMid: '#345e54', treeHi: '#cde0e8', trunk: '#3d2c22', roofBlue: '#1f4e78' },
+  sands: { base: '#deb96e', shade: '#c49b4d', hillTop: '#f5dc9d', hillSide: '#b0863a', treeDark: '#2c541d', treeMid: '#3f732b', treeHi: '#58943e', trunk: '#5c3c1e', roofBlue: '#2c6975' },
+  fire:  { base: '#2b2422', shade: '#1c1716', hillTop: '#4a3d39', hillSide: '#14100f', treeDark: '#1a1514', treeMid: '#2e2523', treeHi: '#d94e1f', trunk: '#171211', roofBlue: '#3b4252' },
+  storm: { base: '#165575', shade: '#0f3f59', hillTop: '#247da8', hillSide: '#0b2f42', treeDark: '#1e4d2b', treeMid: '#2f6e40', treeHi: '#459159', trunk: '#4f3219', roofBlue: '#1e607a' }
 };
 
 function seededNoise(x, y) {
@@ -171,34 +142,35 @@ function drawShadedTree(ctx, x, y, style, scale) {
   ctx.translate(x, y);
   ctx.scale(sc, sc);
 
-  // Soft ground shadow
   ctx.fillStyle = 'rgba(0,0,0,0.28)';
   ctx.beginPath();
   ctx.ellipse(3, 2, 7, 3.2, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // Trunk
   ctx.fillStyle = style.trunk;
   ctx.fillRect(-1.5, -5, 3, 6);
 
-  // 3-tier layered evergreen canopy with left highlight & right shadow
-  [[-4, 7], [-9, 5.5], [-14, 4]].forEach(function(tier) {
-    const ty = tier[0], tw = tier[1];
+  const tiers = new Array(
+    { y: -4, w: 7 },
+    { y: -9, w: 5.5 },
+    { y: -14, w: 4 }
+  );
+  tiers.forEach(function(tier) {
     ctx.fillStyle = style.treeDark;
     ctx.beginPath();
-    ctx.moveTo(0, ty - 7); ctx.lineTo(tw, ty + 2); ctx.lineTo(0, ty + 2);
+    ctx.moveTo(0, tier.y - 7); ctx.lineTo(tier.w, tier.y + 2); ctx.lineTo(0, tier.y + 2);
     ctx.closePath();
     ctx.fill();
 
     ctx.fillStyle = style.treeMid;
     ctx.beginPath();
-    ctx.moveTo(0, ty - 7); ctx.lineTo(-tw, ty + 2); ctx.lineTo(0, ty + 2);
+    ctx.moveTo(0, tier.y - 7); ctx.lineTo(-tier.w, tier.y + 2); ctx.lineTo(0, tier.y + 2);
     ctx.closePath();
     ctx.fill();
 
     ctx.fillStyle = style.treeHi;
     ctx.beginPath();
-    ctx.moveTo(0, ty - 7); ctx.lineTo(-tw * 0.55, ty + 1); ctx.lineTo(-1, ty + 1);
+    ctx.moveTo(0, tier.y - 7); ctx.lineTo(-tier.w * 0.55, tier.y + 1); ctx.lineTo(-1, tier.y + 1);
     ctx.closePath();
     ctx.fill();
   });
@@ -225,7 +197,6 @@ function drawPaintedRealmTerrain(ctx, realmKey, width, height, camX, camY) {
       const py = r * cellSize - camY + (h2 * 32);
 
       if (realmKey === 'storm') {
-        // Shaded ocean swells & occasional coral shoal
         ctx.strokeStyle = style.hillTop;
         ctx.lineWidth = 1.2;
         ctx.beginPath();
@@ -234,7 +205,6 @@ function drawPaintedRealmTerrain(ctx, realmKey, width, height, camX, camY) {
         continue;
       }
 
-      // 1. Shaded rolling grassy/snowy/sandy knoll
       if (0.34 >= h1) {
         const grad = ctx.createLinearGradient(px - 18, py - 8, px + 18, py + 6);
         grad.addColorStop(0, style.hillTop);
@@ -245,7 +215,6 @@ function drawPaintedRealmTerrain(ctx, realmKey, width, height, camX, camY) {
         ctx.fill();
       }
 
-      // 2. Dappled meadow grass tufts
       if (h2 >= 0.45) {
         ctx.strokeStyle = style.shade;
         ctx.lineWidth = 1.1;
@@ -256,34 +225,61 @@ function drawPaintedRealmTerrain(ctx, realmKey, width, height, camX, camY) {
         ctx.stroke();
       }
 
+      if (h1 >= 0.58) {
+        drawShadedTree(ctx, px, py, style, 0.85);
+        drawShadedTree(ctx, px - 8, py + 5, style, 0.72);
+        if (h2 >= 0.5) drawShadedTree(ctx, px + 8, py + 4, style, 0.78);
+      }
+    }
+  }
+}
+
+function drawDetailedCastleOrCamp(ctx, x, y, entity, realmKey) {
+  const style = REALM_STYLES[realmKey] || REALM_STYLES.green;
+  const lvl = entity.level || 1;
+  const isWood = (2 >= lvl);
+
+  ctx.save();
+  ctx.translate(x, y);
+
+  if (realmKey === 'storm') {
+    const sandGrad = ctx.createRadialGradient(0, 6, 4, 0, 8, 36);
+    sandGrad.addColorStop(0, '#f3dfa2');
+    sandGrad.addColorStop(0.75, '#d4b46a');
+    sandGrad.addColorStop(1, '#1c6d8f');
+    ctx.fillStyle = sandGrad;
+    ctx.beginPath();
+    ctx.ellipse(0, 8, 35, 16, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.34)';
+  ctx.beginPath();
+  ctx.ellipse(2, 9, 27, 12, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  if (entity.type === 'castle' || entity.type === 'outpost' || entity.type === 'glory' || entity.type === 'storm_fort') {
+    const sc = entity.type === 'outpost' ? 0.82 : 1.0;
+    ctx.scale(sc, sc);
+
+    const wallLeft = isWood ? '#9e6b3b' : '#9aa1a8';
+    const wallRight = isWood ? '#6e4723' : '#686e75';
+    const roofCol = entity.type === 'glory' ? '#9e261d' : (entity.type === 'outpost' ? '#2c7a47' : style.roofBlue);
+
+    ctx.fillStyle = isWood ? '#785534' : '#73787d';
+    ctx.beginPath();
+    ctx.moveTo(0, -14); ctx.lineTo(28, 0); ctx.lineTo(0, 14); ctx.lineTo(-28, 0);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = wallLeft;
+    ctx.beginPath();
 // ============================================================================
 // AGE OF RENOWN — MASTER GAME ENGINE (PART 2 OF 2)
 // ============================================================================
 
-function drawCastleCornerTurrets(ctx, wallLeft, wallRight, roofCol) {
-  const coords = [
-    { x: -26, y: -4 },
-    { x: 26, y: -4 },
-    { x: 0, y: -16 },
-    { x: 0, y: 12 }
-  ];
-  coords.forEach(function(pt) {
-    ctx.fillStyle = wallLeft;
-    ctx.fillRect(pt.x - 4, pt.y - 10, 4, 10);
-    ctx.fillStyle = wallRight;
-    ctx.fillRect(pt.x, pt.y - 10, 4, 10);
-    ctx.fillStyle = roofCol;
-    ctx.beginPath();
-    ctx.moveTo(pt.x - 5, pt.y - 10);
-    ctx.lineTo(pt.x, pt.y - 16);
-    ctx.lineTo(pt.x + 5, pt.y - 10);
-    ctx.closePath();
-    ctx.fill();
-  });
-}
-
 function populateInitialMap() {
-  STATE.mapEntities = [
+  STATE.mapEntities = new Array(
     { id: 'player_main', type: 'castle', name: 'Sir G of Maltby', isPlayer: true, level: STATE.buildings.keep, x: 185, y: 225, bannerColor: '#f59e0b' },
     { id: 'op_1', type: 'outpost', name: 'Shiny Food OP (8 Food)', isPlayer: true, level: 1, x: 105, y: 300, bannerColor: '#10b981' },
     { id: 'op_2', type: 'outpost', name: 'Mead & Beef OP (6 Food)', isPlayer: true, level: 1, x: 270, y: 295, bannerColor: '#10b981' },
@@ -293,7 +289,7 @@ function populateInitialMap() {
     { id: 'rb_2', type: 'teepee', name: 'Robber Baron Lv.40', level: 40, x: 325, y: 250 },
     { id: 'rv_food', type: 'resource_village', name: '+50% Food & Beef Village', owned: true, bonus: '+50% Food & Beef', x: 135, y: 140 },
     { id: 'rv_mead', type: 'resource_village', name: '+50% Mead & Res Village', owned: true, bonus: '+50% Mead & Resources', x: 245, y: 140 }
-  ];
+  );
 
   for (let i = 1; 6 >= i; i++) {
     STATE.mapEntities.push({ id: 'samurai_' + i, type: 'samurai', name: 'Samurai #' + i, freeHits: 20, x: 55 + i * 52, y: 385 + (i % 2) * 40 });
@@ -358,11 +354,12 @@ function drawCastleInteriorView(ctx, width, height) {
   ctx.lineWidth = isWood ? 8 : 13;
   ctx.strokeRect(cx - 120, cy - 50, 240, 160);
 
-  [[-120, -50], [120, -50], [-120, 110], [120, 110]].forEach(function(pt) {
+  const cornerPts = new Array({ x: -120, y: -50 }, { x: 120, y: -50 }, { x: -120, y: 110 }, { x: 120, y: 110 });
+  cornerPts.forEach(function(pt) {
     ctx.fillStyle = wallLeft;
-    ctx.fillRect(cx + pt[0] - 12, cy + pt[1] - 12, 12, 24);
+    ctx.fillRect(cx + pt.x - 12, cy + pt.y - 12, 12, 24);
     ctx.fillStyle = wallRight;
-    ctx.fillRect(cx + pt[0], cy + pt[1] - 12, 12, 24);
+    ctx.fillRect(cx + pt.x, cy + pt.y - 12, 12, 24);
   });
 
   ctx.fillStyle = wallLeft;
@@ -379,14 +376,14 @@ function drawCastleInteriorView(ctx, width, height) {
   ctx.font = 'bold 11px sans-serif';
   ctx.fillText('Keep Lv.' + STATE.buildings.keep + ' (' + (isWood ? 'Wood' : 'Stone') + ')', cx, cy + 38);
 
-  const fireCoords = [[cx, cy - 20], [cx - 120, cy - 50], [cx + 120, cy - 50], [cx, cy + 110], [cx - 55, cy + 45]];
+  const fireCoords = new Array({ x: cx, y: cy - 20 }, { x: cx - 120, y: cy - 50 }, { x: cx + 120, y: cy - 50 }, { x: cx, y: cy + 110 }, { x: cx - 55, y: cy + 45 });
   STATE.fires.forEach(function(f, idx) {
     const pt = fireCoords[idx % fireCoords.length];
-    drawAnimatedFireAndSmoke(ctx, pt[0], pt[1], 1.0);
+    drawAnimatedFireAndSmoke(ctx, pt.x, pt.y, 1.0);
   });
 }
 
-const BUILDING_SPECS = [
+const BUILDING_SPECS = new Array(
   { key: 'keep', name: 'Castle Keep', maxLvl: 10, effect: '+10% Build Speed per level (Wood Lv.1-2 -> Stone Lv.3+)', req: 'Always Unlocked' },
   { key: 'barracks', name: 'Barracks', maxLvl: 15, effect: '+15% Recruitment Speed & Unlocks Mead/Horror Tiers', req: 'Always Unlocked' },
   { key: 'farmhouse', name: 'Farmhouse', maxLvl: 15, effect: '+250 Food/hr per level (Early Food)', req: 'Lv.1 - Lv.39' },
@@ -399,13 +396,13 @@ const BUILDING_SPECS = [
   { key: 'watchtower', name: 'Watchtower', maxLvl: 10, effect: '+20% Earlier Incoming Attack Detection per level', req: 'Always Unlocked' },
   { key: 'drillGround', name: 'Drill Ground', maxLvl: 10, effect: '+25% Troop Training Queue & Speed', req: 'Always Unlocked' },
   { key: 'hallOfLegends', name: 'Hall of Legends', maxLvl: 550, effect: 'Unlocks +2 Attack Waves & Commander/Castellan Skills', req: 'Player Lv.70' }
-];
+);
 
-const BUILD_ITEMS_POOL = [
+const BUILD_ITEMS_POOL = new Array(
   { slot: 'appearance', name: 'Wintertide Citadel Look (+20% Courtyard)' },
   { slot: 'primary', name: 'Relic Food & Mead Production Item (+1,500/hr)' },
   { slot: 'secondary', name: 'Master Garrison Capacity Item (+250 Troops)' }
-];
+);
 
 function openBuildAndYardModal() {
   const ui = makeModalBox('build-modal', 'Castle Buildings & Construction Yard', 430);
@@ -449,3 +446,13 @@ function openBuildAndYardModal() {
     Object.assign(upBtn.style, { background: curLvl >= b.maxLvl ? '#6b7280' : '#16a34a', color: '#fff', border: 'none', padding: '6px 10px', borderRadius: '5px', fontSize: '11px', fontWeight: 'bold' });
     upBtn.onclick = function() {
       const cost = (curLvl + 1) * 5000;
+      if (cost > STATE.resources.wood || cost > STATE.resources.stone) return showToast('Need ' + cost.toLocaleString() + ' Wood & Stone!');
+      STATE.resources.wood -= cost;
+      STATE.resources.stone -= cost;
+      STATE.buildings[b.key] = curLvl + 1;
+      if (b.key === 'keep' && STATE.mapEntities[0]) STATE.mapEntities[0].level = STATE.buildings.keep;
+      showToast(b.name + ' upgraded to Level ' + STATE.buildings[b.key] + '!');
+      openBuildAndYardModal();
+    };
+    row.appendChild(info);
+    row.appendChild(upBtn);
