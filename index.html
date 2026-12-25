@@ -6,42 +6,44 @@
   <title>Age of Renown</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="app-icon.png" />
-  <link rel="stylesheet" href="style.css" />
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
     html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #1a2418; font-family: sans-serif; }
 
-    /* Full-bleed loading screen with edge-to-edge bottom bar */
     #loading-screen {
       position: fixed; inset: 0; width: 100vw; height: 100vh;
-      background: #141c12 url('loading-screen.png') center center / cover no-repeat;
+      background: radial-gradient(circle at center, #2d3b24 0%, #11170e 100%);
       z-index: 99999; display: flex; flex-direction: column; justify-content: flex-end;
       transition: opacity 0.4s ease;
     }
     #loading-screen.hidden { opacity: 0; pointer-events: none; }
+    #loading-title {
+      position: absolute; top: 38%; left: 0; right: 0; text-align: center;
+      color: #fde68a; font-size: 28px; font-weight: 900; letter-spacing: 2px;
+      text-shadow: 0 3px 10px rgba(0,0,0,0.9);
+    }
     #loading-bar-wrapper {
       position: relative; width: 100%; height: 26px;
-      background: rgba(15, 18, 22, 0.9); border-top: 2px solid #c89d4c;
+      background: rgba(15, 18, 22, 0.92); border-top: 2px solid #c89d4c;
     }
     #loading-bar-fill {
       width: 0%; height: 100%;
       background: linear-gradient(90deg, #8b1e1e, #d49b35, #f5cf6b);
-      transition: width 0.12s linear;
+      transition: width 0.1s linear;
     }
     #loading-bar-text {
       position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
       color: #fff; font-size: 13px; font-weight: 700; text-shadow: 0 1px 3px #000;
     }
 
-    /* Top HUD */
     #top-hud {
       position: fixed; top: 0; left: 0; right: 0; z-index: 500;
       background: linear-gradient(180deg, #2b2116, #1d150e);
       border-bottom: 2px solid #9c763e; color: #f8efd9; padding: 4px 6px;
     }
     .hud-row { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-bottom: 3px; font-size: 11px; }
-    .res-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; font-size: 10px; text-align: center; }
-    .res-pill { background: rgba(0,0,0,0.45); border: 1px solid #6b502a; border-radius: 4px; padding: 2px 3px; font-weight: bold; }
+    .res-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; font-size: 9.5px; text-align: center; }
+    .res-pill { background: rgba(0,0,0,0.48); border: 1px solid #6b502a; border-radius: 4px; padding: 2px 2px; font-weight: bold; }
     .realm-tabs { display: flex; gap: 3px; margin-top: 3px; }
     .realm-btn {
       flex: 1; padding: 4px 2px; border: 1px solid #8c6632; border-radius: 5px;
@@ -49,29 +51,26 @@
     }
     .realm-btn.active { background: #d97706; color: #fff; border-color: #fde68a; }
 
-    /* Side Event & Action Icons */
-    #left-events { position: fixed; top: 96px; left: 6px; z-index: 400; display: flex; flex-direction: column; gap: 6px; }
-    #right-actions { position: fixed; top: 96px; right: 6px; z-index: 400; display: flex; flex-direction: column; gap: 6px; }
+    #left-events { position: fixed; top: 96px; left: 6px; z-index: 400; display: flex; flex-direction: column; gap: 5px; }
+    #right-actions { position: fixed; top: 96px; right: 6px; z-index: 400; display: flex; flex-direction: column; gap: 5px; }
     .side-btn {
-      background: rgba(28, 21, 14, 0.9); border: 1.5px solid #c89d4c; color: #fde68a;
-      border-radius: 8px; padding: 6px 8px; font-size: 10px; font-weight: bold; text-align: center; cursor: pointer;
+      background: rgba(28, 21, 14, 0.92); border: 1.5px solid #c89d4c; color: #fde68a;
+      border-radius: 8px; padding: 5px 7px; font-size: 10px; font-weight: bold; text-align: center; cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.45);
     }
 
-    /* Main World / Castle Canvas */
     #game-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; z-index: 1; }
 
-    /* Bottom Navigation Bar */
     #bottom-bar {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 500;
-      display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px;
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px;
       background: #1d150e; border-top: 2px solid #9c763e; padding: 4px;
     }
     .nav-btn {
       background: linear-gradient(180deg, #5c4328, #3b2a18); border: 1px solid #b5894c;
-      color: #fff3d6; border-radius: 6px; padding: 7px 2px; font-size: 10px; font-weight: bold; cursor: pointer;
+      color: #fff3d6; border-radius: 6px; padding: 7px 2px; font-size: 9.5px; font-weight: bold; cursor: pointer;
     }
 
-    /* Universal Modal Backdrop */
     .gge-overlay {
       position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72);
       z-index: 9000; display: flex; align-items: center; justify-content: center; padding: 12px;
@@ -79,15 +78,14 @@
   </style>
 </head>
 <body>
-  <!-- Loading Screen -->
   <div id="loading-screen">
+    <div id="loading-title">AGE OF RENOWN</div>
     <div id="loading-bar-wrapper">
       <div id="loading-bar-fill"></div>
       <span id="loading-bar-text">0%</span>
     </div>
   </div>
 
-  <!-- Top HUD -->
   <div id="top-hud">
     <div class="hud-row">
       <span><strong>70 | 950</strong> Sir G of Maltby <span style="color:#fbbf24;">[The Twisted Ark]</span></span>
@@ -98,6 +96,7 @@
       <div class="res-pill">🪨 <span id="hud-stone">0</span></div>
       <div class="res-pill">🌾 <span id="hud-food">0</span></div>
       <div class="res-pill">🍺 <span id="hud-mead">0</span></div>
+      <div class="res-pill">🥩 <span id="hud-beef">0</span></div>
       <div class="res-pill">⚫ <span id="hud-coal">0</span></div>
       <div class="res-pill">🫒 <span id="hud-oil">0</span></div>
     </div>
@@ -110,7 +109,6 @@
     </div>
   </div>
 
-  <!-- Left Event Flags -->
   <div id="left-events">
     <button class="side-btn" onclick="openEventFlow('samurai')">⛩️ Samurai<br><small>3d • 6x20</small></button>
     <button class="side-btn" onclick="openEventFlow('nomads')">🐎 Nomads<br><small>3d • 6x20</small></button>
@@ -122,30 +120,49 @@
     <button class="side-btn" onclick="openEventFlow('collector_clash')">💀 0-Loss<br><small>7d PvP</small></button>
   </div>
 
-  <!-- Right Action & Exterior Building Icons -->
   <div id="right-actions">
     <button class="side-btn" onclick="openMessagesInboxModal()">✉️ Mail & Gifts<br><small id="mail-badge">New!</small></button>
     <button class="side-btn" onclick="openFeastPanelModal()">🍖 Feast<br><small>+800%</small></button>
     <button class="side-btn" onclick="openFireRepairModal()">🔥 Fires<br><small id="fire-badge">0</small></button>
-    <button class="side-btn" onclick="openExteriorBuildingsModal()">🎡 Wheel &<br><small>Blacksmith</small></button>
-    <button class="side-btn" onclick="openWebshopModal('green')">🛒 Webshop<br><small>4 Shops</small></button>
+    <button class="side-btn" onclick="openExteriorBuildingsModal()">🎡 Wheel<br><small id="wheel-badge">5,000 Tix</small></button>
+    <button class="side-btn" onclick="openWebshopModal('green')">🛒 Webshop<br><small>Flash Sales</small></button>
     <button class="side-btn" onclick="sendAllianceJoinGift()">👑 Join Ally<br><small>300k Gift</small></button>
     <button class="side-btn" onclick="processIncomingDefenseBattle(false)">⚠️ Test Hit<br><small>Defeat/Fire</small></button>
   </div>
 
-  <!-- Interactive World / Castle Canvas -->
   <canvas id="game-canvas"></canvas>
 
-  <!-- Bottom Navigation -->
   <div id="bottom-bar">
     <button class="nav-btn" onclick="setViewMode('castle')">🏰 Castle</button>
     <button class="nav-btn" onclick="setViewMode('map')">🗺️ Map</button>
+    <button class="nav-btn" onclick="openBuildAndYardModal()">🔨 Build</button>
     <button class="nav-btn" onclick="openHospitalModal()">🏥 Hospital</button>
     <button class="nav-btn" onclick="openTroopsOverviewModal()">⚔️ Army</button>
+    <button class="nav-btn" onclick="openAdminPanelModal()">⚙️ Admin</button>
     <button class="nav-btn" onclick="openWebshopModal('main50k')">💎 50k Shop</button>
-    <button class="nav-btn" onclick="openEventFlow('horizon')">🌌 Horizon</button>
   </div>
 
+  <script>
+    // Guaranteed failsafe: loading bar always completes & reveals the map
+    (function() {
+      var p = 0;
+      var t = setInterval(function() {
+        p += 12;
+        if (p >= 100) {
+          p = 100;
+          clearInterval(t);
+          setTimeout(function() {
+            var s = document.getElementById('loading-screen');
+            if (s) s.remove();
+          }, 200);
+        }
+        var f = document.getElementById('loading-bar-fill');
+        var tx = document.getElementById('loading-bar-text');
+        if (f) f.style.width = p + '%';
+        if (tx) tx.textContent = p + '%';
+      }, 80);
+    })();
+  </script>
   <script src="game.js"></script>
 </body>
 </html>
