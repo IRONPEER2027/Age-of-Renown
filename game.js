@@ -68,3 +68,333 @@
       { id: 'sg_ladder',    icon: '🪜', name: 'Scaling Ladder',       owned: 116,   powerText: '-10% Enemy Wall Protection', costText: '28 Wood / 12 Stone', secEach: 7, isRuby: false, desc: 'Reduces enemy wall defense bonus per ladder placed in the attack wave.' },
       { id: 'sg_ram',       icon: '🪵', name: 'Battering Ram',        owned: 94,    powerText: '-10% Enemy Gate Protection', costText: '34 Wood / 16 Stone', secEach: 8, isRuby: false, desc: 'Smashes through reinforced gates to reduce front-gate defense.' },
       { id: 'sg_mantlet',   icon: '🛡️', name: 'Wooden Mantlet',       owned: 140,   powerText: '-5% Enemy Ranged Defender Power', costText: '30 Wood / 10 Stone', secEach: 7, isRuby: false, desc: 'Shields attacking archers and melee troops from wall arrow fire.' },
+  function formatHms(sec) {
+    var s = Math.max(0, Math.floor(sec));
+    var h = Math.floor(s / 3600);
+    var m = Math.floor((s % 3600) / 60);
+    var r = s % 60;
+    return (10 > h ? '0' : '') + h + ':' + (10 > m ? '0' : '') + m + ':' + (10 > r ? '0' : '') + r;
+  }
+
+  window.openRecruitItemInfoPopup = function(it) {
+    var ui = makeModalBox('unit-info-modal', it.icon + ' ' + it.name + ' — Stats', 410);
+    var card = document.createElement('div');
+    Object.assign(card.style, { background: '#fff8eb', border: '1.5px solid #c29b61', borderRadius: '8px', padding: '10px', fontSize: '12px', lineHeight: '1.55', fontWeight: 'bold' });
+    if (it.atk !== undefined) {
+      card.textContent = it.desc + ' | ⚔️ Attack: ' + it.atk + ' | 🛡️ Melee Def: ' + it.defM + ' | 🏹 Ranged Def: ' + it.defR + ' | 🌾 Upkeep: ' + it.upkeep + ' | Owned: ' + it.owned.toLocaleString();
+    } else {
+      card.textContent = it.desc + ' | ⚡ Effect: ' + it.powerText + ' | Cost per 1: ' + it.costText + ' | Owned: ' + it.owned.toLocaleString();
+    }
+    ui.box.appendChild(card);
+  };
+
+  window.openArmyAndHospitalModal = function(tab) {
+    if (!guardHumanAction(false)) return;
+    var activeTab = tab || 'troops';
+    var isTroop = (activeTab === 'troops');
+    var slots = isTroop ? STATE.recruitSlots : STATE.toolSlots;
+    var now = Date.now();
+
+    slots.forEach(function(sl) {
+      if (sl.item && now >= sl.endAt) {
+        sl.item.owned += sl.qty;
+        sl.item = null;
+        sl.qty = 0;
+        sl.endAt = 0;
+      }
+    });
+
+    var titleMap = { troops: 'Recruit — Soldiers (6 Slots)', siege: 'Produce — Siege Tools (6 Slots)', defense: 'Produce — Defense Tools (6 Slots)' };
+    var ui = makeModalBox('recruit-modal', titleMap[activeTab] || 'Recruit', 435);
+
+    var tabBar = document.createElement('div');
+    Object.assign(tabBar.style, { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '4px', marginBottom: '8px' });
+    [{ id: 'troops', label: '🪖 Soldiers' }, { id: 'siege', label: '🪜 Siege Tools' }, { id: 'defense', label: '🛡️ Defense Tools' }].forEach(function(t) {
+      var b = document.createElement('button');
+      b.textContent = t.label;
+      Object.assign(b.style, { padding: '7px 4px', borderRadius: '6px', border: 'none', fontWeight: 'bold', fontSize: '11px', background: activeTab === t.id ? '#d97706' : '#5c4328', color: '#fff' });
+      b.onclick = function() { window.openArmyAndHospitalModal(t.id); };
+      tabBar.appendChild(b);
+    });
+    ui.box.appendChild(tabBar);
+
+    var slotRow = document.createElement('div');
+    Object.assign(slotRow.style, { display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: '4px', background: '#e7d5b5', border: '1.5px solid #9c763e', borderRadius: '8px', padding: '6px', marginBottom: '9px' });
+    slots.forEach(function(sl, idx) {
+      var unlocked = (sl.rentedUntil > now);
+      var box = document.createElement('div');
+      Object.assign(box.style, { height: '58px', borderRadius: '6px', border: idx === 0 ? '2px solid #0284c7' : '1.5px solid #8c6239', background: unlocked ? '#d6be96' : '#b89f78', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', fontSize: '9px', fontWeight: 'bold', textAlign: 'center', padding: '2px', cursor: 'pointer' });
+      if (!unlocked) {
+        box.textContent = '⏳ 200💎 7d';
+        box.onclick = function() {
+          sl.rentedUntil = Date.now() + (7 * 86400 * 1000);
+          showToast('Unlocked Slot ' + (idx + 1) + ' for 7 Days (200 Rubies)!');
+          window.openArmyAndHospitalModal(activeTab);
+        };
+      } else if (sl.item) {
+        var rem = Math.max(0, Math.ceil((sl.endAt - now) / 1000));
+        box.style.background = '#fef3c7';
+        box.textContent = sl.item.icon + ' x' + sl.qty + ' (' + rem + 's)';
+        box.onclick = function() {
+          sl.item.owned += sl.qty;
+          sl.item = null;
+          sl.qty = 0;
+          sl.endAt = 0;
+          showToast('Instant-finished batch!');
+          window.openArmyAndHospitalModal(activeTab);
+        };
+      } else {
+        box.textContent = (2 > idx) ? 'FREE' : '7.0d';
+      }
+      slotRow.appendChild(box);
+    });
+    ui.box.appendChild(slotRow);
+
+    var list = RECRUIT_CATALOG[activeTab] || [];
+    list.forEach(function(it) {
+      if (!STATE.selectedQtys[it.id]) STATE.selectedQtys[it.id] = 1;
+      var card = document.createElement('div');
+      Object.assign(card.style, { background: '#fff8eb', border: '1.5px solid #c29b61', borderRadius: '8px', padding: '7px 8px', marginBottom: '7px' });
+
+      var title = document.createElement('div');
+      Object.assign(title.style, { textAlign: 'center', fontWeight: 'bold', fontSize: '12px', marginBottom: '5px' });
+      title.textContent = it.name;
+      card.appendChild(title);
+
+      var midRow = document.createElement('div');
+      Object.assign(midRow.style, { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px' });
+
+      var pic = document.createElement('div');
+      Object.assign(pic.style, { position: 'relative', width: '54px', height: '54px', background: '#ead7b7', border: '1.5px solid #9c763e', borderRadius: '7px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '26px', flexShrink: '0', cursor: 'pointer' });
+      pic.textContent = it.icon;
+      var ownTag = document.createElement('span');
+      ownTag.textContent = it.owned;
+      Object.assign(ownTag.style, { position: 'absolute', bottom: '1px', right: '3px', fontSize: '9.5px', fontWeight: 'bold', color: '#2b1d0e' });
+      var iTag = document.createElement('span');
+      iTag.textContent = 'ⓘ';
+      Object.assign(iTag.style, { position: 'absolute', top: '-4px', right: '-4px', background: '#1e3a8a', color: '#fff', borderRadius: '50%', width: '16px', height: '16px', fontSize: '11px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold' });
+      pic.appendChild(ownTag);
+      pic.appendChild(iTag);
+      pic.onclick = function() { window.openRecruitItemInfoPopup(it); };
+
+      var ctrlWrap = document.createElement('div');
+      Object.assign(ctrlWrap.style, { display: 'flex', alignItems: 'center', gap: '4px' });
+
+      var qtyDisplay = document.createElement('div');
+      Object.assign(qtyDisplay.style, { minWidth: '42px', textAlign: 'center', background: '#fff', border: '1.5px solid #9c763e', borderRadius: '5px', padding: '6px 4px', fontWeight: 'bold', fontSize: '13px' });
+      qtyDisplay.textContent = STATE.selectedQtys[it.id];
+
+      var subLine = document.createElement('div');
+      Object.assign(subLine.style, { display: 'flex', justifyContent: 'space-between', marginTop: '5px', paddingTop: '4px', borderTop: '1px dashed #d6c3a3', fontSize: '10.5px', fontWeight: 'bold' });
+
+      function updateItemSummary() {
+        var q = STATE.selectedQtys[it.id];
+        qtyDisplay.textContent = q;
+        subLine.textContent = 'Cost: ' + it.costText + ' (x' + q + ')  |  ⏳ ' + formatHms(q * it.secEach);
+      }
+
+      function bindHoldStepper(btnEl, delta) {
+        var holdInt = null;
+        var holdTo = null;
+        function step() {
+          var next = Math.max(1, Math.min(80, STATE.selectedQtys[it.id] + delta));
+          STATE.selectedQtys[it.id] = next;
+          updateItemSummary();
+        }
+        btnEl.onpointerdown = function(ev) {
+          ev.preventDefault();
+          step();
+          holdTo = setTimeout(function() { holdInt = setInterval(step, 55); }, 320);
+        };
+        function stopHold() {
+          if (holdTo) { clearTimeout(holdTo); holdTo = null; }
+          if (holdInt) { clearInterval(holdInt); holdInt = null; }
+        }
+        btnEl.onpointerup = stopHold;
+        btnEl.onpointerleave = stopHold;
+        btnEl.onpointercancel = stopHold;
+      }
+
+      var minusBtn = document.createElement('button');
+      minusBtn.textContent = '−';
+      Object.assign(minusBtn.style, { width: '34px', height: '34px', background: '#d6c3a3', border: '1.5px solid #8c6239', borderRadius: '6px', fontSize: '18px', fontWeight: 'bold' });
+      bindHoldStepper(minusBtn, -1);
+
+      var plusBtn = document.createElement('button');
+      plusBtn.textContent = '+';
+      Object.assign(plusBtn.style, { width: '34px', height: '34px', background: '#d6c3a3', border: '1.5px solid #8c6239', borderRadius: '6px', fontSize: '18px', fontWeight: 'bold' });
+      bindHoldStepper(plusBtn, 1);
+
+      ctrlWrap.appendChild(minusBtn);
+      ctrlWrap.appendChild(qtyDisplay);
+      ctrlWrap.appendChild(plusBtn);
+
+      var goBtn = document.createElement('button');
+      goBtn.textContent = it.isRuby ? '🛒' : '🔨';
+      Object.assign(goBtn.style, { width: '56px', height: '42px', background: '#16a34a', color: '#fff', border: '2px solid #14532d', borderRadius: '7px', fontSize: '18px', fontWeight: 'bold', cursor: 'pointer' });
+      goBtn.onclick = function() {
+        var q = STATE.selectedQtys[it.id];
+        if (it.isRuby) {
+          it.owned += q;
+          showToast('Purchased ' + q + 'x ' + it.name + '!');
+          window.openArmyAndHospitalModal(activeTab);
+          return;
+        }
+        var openSlot = slots.find(function(s) { return s.rentedUntil > Date.now() && !s.item; });
+        if (!openSlot) return showToast('All unlocked slots are busy! Rent another box (200 💎) or tap a busy slot to finish.');
+        openSlot.item = it;
+        openSlot.qty = q;
+        openSlot.endAt = Date.now() + (q * it.secEach * 1000);
+        showToast('Queued ' + q + 'x ' + it.name + '!');
+        window.openArmyAndHospitalModal(activeTab);
+      };
+
+      midRow.appendChild(pic);
+      midRow.appendChild(ctrlWrap);
+      midRow.appendChild(goBtn);
+      card.appendChild(midRow);
+      updateItemSummary();
+      card.appendChild(subLine);
+      ui.box.appendChild(card);
+    });
+  };
+  window.openEconomyOverviewModal = function(tab) {
+    if (!guardHumanAction(false)) return;
+    var activeTab = tab || 'resources';
+    var eco = computeCastleEconomy();
+    var ui = makeModalBox('economy-modal', 'Did you know...?', 435);
+
+    var tabs = document.createElement('div');
+    Object.assign(tabs.style, { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4px', marginBottom: '10px' });
+    var bRes = document.createElement('button');
+    bRes.textContent = 'Resources';
+    Object.assign(bRes.style, { padding: '8px', borderRadius: '6px', border: '1.5px solid #8c6239', fontWeight: 'bold', background: activeTab === 'resources' ? '#fffbeb' : '#d6c3a3', color: '#2b1d0e' });
+    bRes.onclick = function() { window.openEconomyOverviewModal('resources'); };
+
+    var bPo = document.createElement('button');
+    bPo.textContent = 'Public order';
+    Object.assign(bPo.style, { padding: '8px', borderRadius: '6px', border: '1.5px solid #8c6239', fontWeight: 'bold', background: activeTab === 'po' ? '#fffbeb' : '#d6c3a3', color: '#2b1d0e' });
+    bPo.onclick = function() { window.openEconomyOverviewModal('po'); };
+    tabs.appendChild(bRes);
+    tabs.appendChild(bPo);
+    ui.box.appendChild(tabs);
+
+    if (activeTab === 'po') {
+      var poCard = document.createElement('div');
+      Object.assign(poCard.style, { background: '#fff8eb', border: '1px solid #c29b61', borderRadius: '8px', padding: '10px', marginBottom: '8px', fontSize: '12px', lineHeight: '1.6' });
+      poCard.textContent = 'Decorative items: +' + eco.decPo.toLocaleString() + ' | Protection: +' + eco.protectionPo.toLocaleString() + ' | Population: -' + eco.popPenalty + ' | Result: ' + eco.totalPo.toLocaleString() + ' PO  ➔  ⚙️ Productivity: ' + eco.productivityPct + '%';
+      ui.box.appendChild(poCard);
+
+      var explain = document.createElement('div');
+      Object.assign(explain.style, { background: '#fef3c7', border: '1px solid #d97706', borderRadius: '8px', padding: '9px', fontSize: '11.5px', lineHeight: '1.5', fontWeight: 'bold' });
+      explain.textContent = 'Public order in the castle determines how quickly soldiers can be recruited and resources produced. Every Dwelling lowers Public Order (-PO); build Decorative Items (+⛲) in the Build Menu or Royal Webshop to push Productivity past 1,000%!';
+      ui.box.appendChild(explain);
+    } else {
+      var warn = document.createElement('div');
+      var starving = (0 > eco.foodNetHr);
+      Object.assign(warn.style, { background: starving ? '#fee2e2' : '#dcfce7', border: '1.5px solid ' + (starving ? '#dc2626' : '#16a34a'), color: starving ? '#991b1b' : '#166534', borderRadius: '7px', padding: '8px', marginBottom: '8px', fontSize: '11.5px', fontWeight: 'bold' });
+      warn.textContent = starving ? ('⚠️ WARNING: Food running out in ' + eco.hoursUntilStarve + ' hours (' + eco.foodNetHr + '/hr)! Upgrade Farmhouses or add Decorations!') : ('✅ You are producing enough food for your soldiers (+' + eco.foodNetHr + ' Food/hr net).');
+      ui.box.appendChild(warn);
+
+      [
+        { icon: '🪵', name: 'Wood (100% workload for 3 buildings)', cap: eco.baseCap.toLocaleString(), prod: '+' + eco.woodHr.toLocaleString() + ' / hr', bonus: 'Productivity ' + eco.productivityPct + '% + 25% Overseer' },
+        { icon: '🪨', name: 'Stone (100% workload for 3 buildings)', cap: eco.baseCap.toLocaleString(), prod: '+' + eco.stoneHr.toLocaleString() + ' / hr', bonus: 'Productivity ' + eco.productivityPct + '% + 25% Overseer' },
+        { icon: '🌾', name: 'Food (100% workload for 3 buildings)', cap: eco.baseCap.toLocaleString(), prod: '+' + eco.foodProdHr.toLocaleString() + ' / hr', bonus: 'Consumption -' + STATE.troopFoodDrainPerHr + '/hr | Net ' + eco.foodNetHr + '/hr' },
+        { icon: '🍺', name: 'Mead (Brewery)', cap: eco.baseCap.toLocaleString(), prod: '+3,559,764 / hr', bonus: 'Net +74,689.2 / hr' },
+        { icon: '🍯', name: 'Honey (Apiary)', cap: eco.baseCap.toLocaleString(), prod: '+20,626.2 / hr', bonus: '+25% Overseer Bonus' },
+        { icon: '🥩', name: 'Beef (Pasture)', cap: eco.baseCap.toLocaleString(), prod: '+12,456.9 / hr', bonus: '0 Beef Consumption' }
+      ].forEach(function(r) {
+        var card = document.createElement('div');
+        Object.assign(card.style, { background: '#fff8eb', border: '1px solid #c29b61', borderRadius: '7px', padding: '7px 9px', marginBottom: '5px', fontSize: '11px', lineHeight: '1.45' });
+        card.textContent = r.icon + ' ' + r.name + ' | Storage: ' + r.cap + ' | Production: ' + r.prod + ' | ' + r.bonus;
+        ui.box.appendChild(card);
+      });
+    }
+  };
+
+  window.openBuildingInfoPopup = function(key) {
+    var fp = BUILDING_FOOTPRINTS[key];
+    if (!fp) return;
+    var cur = STATE.buildings[key] || 0;
+    var ui = makeModalBox('bldg-info-modal', fp.icon + ' ' + fp.label + ' — Building Info', 420);
+    var headerBox = document.createElement('div');
+    Object.assign(headerBox.style, { display: 'flex', gap: '10px', alignItems: 'center', background: '#fff8eb', border: '1.5px solid #c29b61', borderRadius: '8px', padding: '9px', marginBottom: '8px' });
+    var art = document.createElement('div');
+    art.textContent = fp.icon;
+    Object.assign(art.style, { fontSize: '34px', background: fp.roof, borderRadius: '8px', padding: '8px 11px', border: '2px solid #fde68a' });
+    var infoTxt = document.createElement('div');
+    infoTxt.style.fontSize = '11.5px';
+    infoTxt.style.fontWeight = 'bold';
+    infoTxt.textContent = fp.desc + ' (Size: ' + fp.w + 'x' + fp.h + ' | Current: Lv.' + cur + ' / Max Lv.' + fp.maxLv + ')';
+    headerBox.appendChild(art);
+    headerBox.appendChild(infoTxt);
+    ui.box.appendChild(headerBox);
+
+    for (var lv = 1; fp.maxLv >= lv; lv++) {
+      var val = fp.baseStat + ((lv - 1) * fp.perLv);
+      var row = document.createElement('div');
+      Object.assign(row.style, { display: 'flex', justifyContent: 'space-between', padding: '5px 8px', borderRadius: '5px', marginBottom: '3px', fontSize: '11px', fontWeight: 'bold', background: lv === cur ? '#dcfce7' : '#fff8eb', border: '1px solid #d6c3a3' });
+      row.textContent = 'Level ' + lv + (lv === cur ? ' (Current)' : '') + '  ➔  +' + val.toLocaleString() + fp.unit;
+      ui.box.appendChild(row);
+    }
+  };
+
+  var GRID_CONFIG = { cols: 40, rows: 40, tilePx: 6, holdTimer: null, holdStartAt: 0, holdingItem: null, draggingItem: null, origGx: 0, origGy: 0, origW: 0, origH: 0 };
+
+  function checkGridCollision(ignoreId, gx, gy, w, h) {
+    if (0 > gx || 0 > gy || (gx + w) > GRID_CONFIG.cols || (gy + h) > GRID_CONFIG.rows) return true;
+    return STATE.castleGridItems.some(function(other) {
+      if (other.id === ignoreId) return false;
+      return gx < (other.gx + other.w) && (gx + w) > other.gx && gy < (other.gy + other.h) && (gy + h) > other.gy;
+    });
+  }
+
+  function addOrUpdateBuildingOnGrid(key, label) {
+    var existing = STATE.castleGridItems.find(function(it) { return it.key === key && !it.isDec; });
+    if (existing) { existing.label = (key === 'keep' ? 'Keep Lv.' : label + ' Lv.') + STATE.buildings[key]; return; }
+    var fp = BUILDING_FOOTPRINTS[key] || { w: 5, h: 5, label: label, roof: '#28527a' };
+    for (var gy = 9; (GRID_CONFIG.rows - fp.h) >= gy; gy += 2) {
+      for (var gx = 2; (GRID_CONFIG.cols - fp.w) >= gx; gx += 2) {
+        if (!checkGridCollision(null, gx, gy, fp.w, fp.h)) {
+          STATE.castleGridItems.push({ id: 'item_' + key + '_' + Date.now(), key: key, label: fp.label + ' Lv.' + STATE.buildings[key], gx: gx, gy: gy, w: fp.w, h: fp.h, roof: fp.roof, isDec: false });
+          return;
+        }
+      }
+    }
+  }
+
+  function placeDecorationOnGrid(dec) {
+    var parts = dec.size.split('x');
+    var w = Number(parts.shift()) || 5;
+    var h = Number(parts.pop()) || 10;
+    for (var gy = 9; (GRID_CONFIG.rows - h) >= gy; gy += 2) {
+      for (var gx = 2; (GRID_CONFIG.cols - w) >= gx; gx += 2) {
+        if (!checkGridCollision(null, gx, gy, w, h)) {
+          STATE.castleGridItems.push({ id: 'dec_' + Date.now(), key: dec.id, label: dec.id === 'tribute_def_spring' ? 'Spring ' + STATE.tributeMonument.level + '%' : dec.size + ' +' + dec.po + 'PO', gx: gx, gy: gy, w: w, h: h, roof: '#7c3aed', isDec: true, poBonus: dec.po });
+          return;
+        }
+      }
+    }
+  }
+
+  function showRelocateActionBar(item) {
+    var bar = document.getElementById('relocate-action-bar');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'relocate-action-bar';
+      Object.assign(bar.style, { position: 'fixed', bottom: '56px', left: '50%', transform: 'translateX(-50%)', zIndex: '8800', display: 'flex', gap: '8px', background: 'rgba(20, 15, 10, 0.92)', border: '2px solid #fbbf24', borderRadius: '10px', padding: '7px 12px' });
+      document.body.appendChild(bar);
+    }
+    bar.innerHTML = '';
+    var cancelBtn = document.createElement('button');
+    cancelBtn.textContent = '✖ Cancel';
+    Object.assign(cancelBtn.style, { background: '#991b1b', color: '#fff', border: 'none', padding: '7px 11px', borderRadius: '6px', fontWeight: 'bold', fontSize: '11.5px' });
+    cancelBtn.onclick = function() { item.gx = GRID_CONFIG.origGx; item.gy = GRID_CONFIG.origGy; item.w = GRID_CONFIG.origW; item.h = GRID_CONFIG.origH; GRID_CONFIG.draggingItem = null; bar.remove(); };
+
+    var rotBtn = document.createElement('button');
+    rotBtn.textContent = '↻ Rotate (' + item.w + 'x' + item.h + ')';
+    Object.assign(rotBtn.style, { background: '#2563eb', color: '#fff', border: 'none', padding: '7px 11px', borderRadius: '6px', fontWeight: 'bold', fontSize: '11.5px' });
+    rotBtn.onclick = function() { var tmp = item.w; item.w = item.h; item.h = tmp; rotBtn.textContent = '↻ Rotate (' + item.w + 'x' + item.h + ')'; };
+
+    var placeBtn = document.createElement('button');
+    placeBtn.textContent = '✔ Place';
