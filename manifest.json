@@ -1,26 +1,13 @@
 {
-  "id": "/Age-of-Renown/",
   "name": "Age of Renown",
   "short_name": "AgeOfRenown",
-  "description": "Four Realms Kingdom Strategy, Castle Defense & Conquest",
-  "start_url": "/Age-of-Renown/",
-  "scope": "/Age-of-Renown/",
-  "display": "fullscreen",
-  "orientation": "any",
-  "background_color": "#0b0908",
-  "theme_color": "#4a2e16",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#1a2418",
+  "theme_color": "#2b2116",
+  "orientation": "portrait",
   "icons": [
-    {
-      "src": "/Age-of-Renown/image_bb2288b7.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "/Age-of-Renown/image_bb2288b7.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    }
+    { "src": "app-icon.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "app-icon.png", "sizes": "512x512", "type": "image/png" }
   ]
 }
