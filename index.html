@@ -9,119 +9,62 @@
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
     html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #2d4c22; font-family: sans-serif; }
-
-    #loading-screen {
-      position: fixed; inset: 0; width: 100vw; height: 100vh;
-      background: radial-gradient(circle at center, #2d3b24 0%, #11170e 100%);
-      z-index: 99999; display: flex; flex-direction: column; justify-content: flex-end;
-    }
-    #loading-title {
-      position: absolute; top: 38%; left: 0; right: 0; text-align: center;
-      color: #fde68a; font-size: 28px; font-weight: 900; letter-spacing: 2px;
-      text-shadow: 0 3px 10px rgba(0,0,0,0.9);
-    }
-    #loading-bar-wrapper {
-      position: relative; width: 100%; height: 26px;
-      background: rgba(15, 18, 22, 0.92); border-top: 2px solid #c89d4c;
-    }
-    #loading-bar-fill { width: 0%; height: 100%; background: linear-gradient(90deg, #8b1e1e, #d49b35, #f5cf6b); }
-    #loading-bar-text {
-      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-      color: #fff; font-size: 13px; font-weight: 700; text-shadow: 0 1px 3px #000;
-    }
-
-    #top-hud {
-      position: fixed; top: 0; left: 0; right: 0; z-index: 500;
-      background: linear-gradient(180deg, #2b2116, #1d150e);
-      border-bottom: 2px solid #9c763e; color: #f8efd9; padding: 4px 6px;
-    }
-    .hud-row { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-bottom: 3px; font-size: 11px; }
-    .coa-badge {
-      display: inline-flex; align-items: center; gap: 4px;
-      background: #111827; border: 1.5px solid #fbbf24; border-radius: 5px;
-      padding: 2px 6px; color: #fbbf24; font-weight: bold; cursor: pointer;
-    }
-    .res-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; font-size: 9.5px; text-align: center; }
-    .res-pill { background: rgba(0,0,0,0.48); border: 1px solid #6b502a; border-radius: 4px; padding: 2px 2px; font-weight: bold; }
+    #loading-screen { position: fixed; inset: 0; background: #1a2418; z-index: 99999; display: flex; flex-direction: column; justify-content: flex-end; }
+    #loading-title { position: absolute; top: 38%; left: 0; right: 0; text-align: center; color: #fde68a; font-size: 26px; font-weight: 900; }
+    #loading-bar-wrapper { position: relative; width: 100%; height: 24px; background: #0f1216; border-top: 2px solid #c89d4c; }
+    #loading-bar-fill { width: 0%; height: 100%; background: linear-gradient(90deg, #8b1e1e, #d49b35); }
+    #loading-bar-text { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 12px; font-weight: 700; }
+    #top-hud { position: fixed; top: 0; left: 0; right: 0; z-index: 500; background: #241b12; border-bottom: 2px solid #9c763e; color: #f8efd9; padding: 4px 6px; }
+    .hud-row { display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 3px; }
+    .coa-badge { background: #111827; border: 1px solid #fbbf24; border-radius: 4px; padding: 1px 5px; color: #fbbf24; font-weight: bold; }
+    .res-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; font-size: 9px; text-align: center; }
+    .res-pill { background: rgba(0,0,0,0.45); border: 1px solid #6b502a; border-radius: 4px; padding: 2px; font-weight: bold; }
     .realm-tabs { display: flex; gap: 3px; margin-top: 3px; }
-    .realm-btn {
-      flex: 1; padding: 5px 2px; border: 1px solid #8c6632; border-radius: 5px;
-      background: #3d2e1e; color: #f5e6c8; font-size: 10.5px; font-weight: bold; cursor: pointer;
-    }
+    .realm-btn { flex: 1; padding: 4px 2px; border: 1px solid #8c6632; border-radius: 5px; background: #3d2e1e; color: #f5e6c8; font-size: 10px; font-weight: bold; }
     .realm-btn.active { background: #d97706; color: #fff; border-color: #fde68a; }
-
-    #right-mini { position: fixed; top: 96px; right: 6px; z-index: 400; display: flex; flex-direction: column; gap: 5px; }
-    .mini-btn {
-      background: rgba(28, 21, 14, 0.92); border: 1.5px solid #c89d4c; color: #fde68a;
-      border-radius: 8px; padding: 6px 8px; font-size: 10px; font-weight: bold; text-align: center; cursor: pointer;
-    }
-
-    #race-bread-btn {
-      position: fixed; right: 12px; top: 50%; transform: translateY(-50%);
-      z-index: 8500; display: none; flex-direction: column; align-items: center; justify-content: center;
-      width: 72px; height: 72px; border-radius: 50%;
-      background: radial-gradient(circle, #b45309, #451a03);
-      border: 3px solid #fde68a; color: #fff; font-weight: bold;
-      box-shadow: 0 4px 16px rgba(0,0,0,0.75); cursor: pointer;
-    }
-    #race-bread-btn span { font-size: 9px; margin-top: 2px; }
-
+    #right-mini { position: fixed; top: 92px; right: 6px; z-index: 400; display: flex; flex-direction: column; gap: 5px; }
+    .mini-btn { background: rgba(28, 21, 14, 0.92); border: 1.5px solid #c89d4c; color: #fde68a; border-radius: 8px; padding: 5px 7px; font-size: 10px; font-weight: bold; }
     #game-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; z-index: 1; }
-
-    #bottom-bar {
-      position: fixed; bottom: 0; left: 0; right: 0; z-index: 500;
-      display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px;
-      background: #1d150e; border-top: 2px solid #9c763e; padding: 4px;
-    }
-    .nav-btn {
-      background: linear-gradient(180deg, #5c4328, #3b2a18); border: 1px solid #b5894c;
-      color: #fff3d6; border-radius: 6px; padding: 7px 2px; font-size: 9.5px; font-weight: bold; cursor: pointer;
-    }
-
-    .vertical-dock {
-      position: fixed; bottom: 48px; z-index: 800;
-      background: #f5ebd6; border: 2px solid #8c6239; border-radius: 10px;
-      padding: 6px; display: none; flex-direction: column; gap: 5px;
-      box-shadow: 0 6px 18px rgba(0,0,0,0.65); max-height: 68vh; overflow-y: auto; width: 172px;
-    }
+    #bottom-bar { position: fixed; bottom: 0; left: 0; right: 0; z-index: 500; display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; background: #1d150e; border-top: 2px solid #9c763e; padding: 4px; }
+    .nav-btn { background: #4a3520; border: 1px solid #b5894c; color: #fff3d6; border-radius: 6px; padding: 7px 2px; font-size: 9.5px; font-weight: bold; }
+    .vertical-dock { position: fixed; bottom: 48px; z-index: 800; background: #f5ebd6; border: 2px solid #8c6239; border-radius: 10px; padding: 6px; display: none; flex-direction: column; gap: 5px; max-height: 68vh; overflow-y: auto; width: 170px; }
     .vertical-dock.open { display: flex; }
-    .dock-item {
-      background: #fff8eb; border: 1px solid #b5894c; border-radius: 7px;
-      padding: 7px 6px; text-align: center; color: #2b1d0e; font-size: 11px; font-weight: bold; cursor: pointer;
-    }
-    .dock-item small { display: block; font-size: 9.5px; color: #78350f; margin-top: 2px; }
-
-    .gge-overlay {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72);
-      z-index: 9000; display: flex; align-items: center; justify-content: center; padding: 12px;
-    }
+    .dock-item { background: #fff8eb; border: 1px solid #b5894c; border-radius: 7px; padding: 6px; text-align: center; color: #2b1d0e; font-size: 11px; font-weight: bold; }
+    .dock-item small { display: block; font-size: 9px; color: #78350f; }
+    .gge-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); z-index: 9000; display: flex; align-items: center; justify-content: center; padding: 12px; }
   </style>
 </head>
 <body>
   <div id="loading-screen">
     <div id="loading-title">AGE OF RENOWN</div>
-    <div id="loading-bar-wrapper">
-      <div id="loading-bar-fill"></div>
-      <span id="loading-bar-text">0%</span>
-    </div>
+    <div id="loading-bar-wrapper"><div id="loading-bar-fill"></div><span id="loading-bar-text">0%</span></div>
   </div>
+  <script>
+    (function() {
+      var p = 0;
+      var t = setInterval(function() {
+        p += 25;
+        if (p >= 100) { p = 100; clearInterval(t); setTimeout(function() { var s = document.getElementById('loading-screen'); if (s) s.remove(); }, 150); }
+        var f = document.getElementById('loading-bar-fill'), tx = document.getElementById('loading-bar-text');
+        if (f) f.style.width = p + '%'; if (tx) tx.textContent = p + '%';
+      }, 60);
+    })();
+    function toggleDock(id) {
+      ['equip-dock', 'comps-dock'].forEach(function(d) {
+        var el = document.getElementById(d);
+        if (el) { if (d === id) el.classList.toggle('open'); else el.classList.remove('open'); }
+      });
+    }
+  </script>
 
   <div id="top-hud">
     <div class="hud-row">
-      <span>
-        <span class="coa-badge" onclick="openCoatOfArmsModal()" id="hud-coa-btn">🛡️ Crest</span>
-        <strong id="hud-lvl-badge">1 | 0</strong> Sir G of Maltby <span style="color:#fbbf24;">[The Twisted Ark]</span>
-      </span>
-      <span>🪙 <strong id="hud-coins">MAX</strong> | 💎 <strong id="hud-rubies">MAX</strong></span>
+      <span><span class="coa-badge" onclick="openCoatOfArmsModal()">🛡️ Crest</span> <strong id="hud-lvl-badge">1 | 0</strong> Sir G of Maltby [The Twisted Ark]</span>
+      <span>🪙 <strong>MAX</strong> | 💎 <strong>MAX</strong></span>
     </div>
     <div class="res-grid">
-      <div class="res-pill">🪵 <span id="hud-wood">∞</span></div>
-      <div class="res-pill">🪨 <span id="hud-stone">∞</span></div>
-      <div class="res-pill">🌾 <span id="hud-food">∞</span></div>
-      <div class="res-pill">🍺 <span id="hud-mead">∞</span></div>
-      <div class="res-pill">🥩 <span id="hud-beef">∞</span></div>
-      <div class="res-pill">⚫ <span id="hud-coal">∞</span></div>
-      <div class="res-pill">🫒 <span id="hud-oil">∞</span></div>
+      <div class="res-pill">🪵 ∞</div><div class="res-pill">🪨 ∞</div><div class="res-pill">🌾 ∞</div>
+      <div class="res-pill">🍺 ∞</div><div class="res-pill">🥩 ∞</div><div class="res-pill">⚫ ∞</div><div class="res-pill">🫒 ∞</div>
     </div>
     <div class="realm-tabs">
       <button class="realm-btn active" onclick="goToRealmMap('green', this)">🌲 Verdant</button>
@@ -133,23 +76,10 @@
   </div>
 
   <div id="right-mini">
-    <button class="mini-btn" onclick="openMessagesInboxModal()">✉️ Mail<br><small id="mail-badge">New!</small></button>
-    <button class="mini-btn" onclick="openFireRepairModal()">🔥 Fires<br><small id="fire-badge">0</small></button>
-    <button class="mini-btn" onclick="processIncomingDefenseBattle(false)">⚠️ Test Hit</button>
+    <button class="mini-btn" onclick="openMessagesInboxModal()">✉️ Mail</button>
+    <button class="mini-btn" onclick="openFireRepairModal()">🔥 Fires</button>
+    <button class="mini-btn" onclick="processIncomingDefenseBattle()">⚠️ Hit</button>
   </div>
-
-  <button id="race-bread-btn" onclick="tapBreadSprint()">
-    <svg width="32" height="32" viewBox="0 0 32 32">
-      <path d="M10 6 C5 12, 6 26, 16 26 C26 26, 27 12, 22 6 L19 8 C23 13, 22 22, 16 22 C10 22, 9 13, 13 8 Z" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.2"/>
-      <circle cx="9.5" cy="12" r="1.1" fill="#1e293b"/>
-      <circle cx="9.5" cy="17" r="1.1" fill="#1e293b"/>
-      <circle cx="12.5" cy="22" r="1.1" fill="#1e293b"/>
-      <circle cx="19.5" cy="22" r="1.1" fill="#1e293b"/>
-      <circle cx="22.5" cy="17" r="1.1" fill="#1e293b"/>
-      <circle cx="22.5" cy="12" r="1.1" fill="#1e293b"/>
-    </svg>
-    <span>TAP FAST!</span>
-  </button>
 
   <canvas id="game-canvas"></canvas>
 
@@ -164,10 +94,29 @@
 
   <div id="comps-dock" class="vertical-dock" style="right: 14%;">
     <div class="dock-item" onclick="toggleDock('comps-dock'); openCollectorFestivalModal()">🎪 15d Festival<small>5-Cycle Credit Shop</small></div>
-    <div class="dock-item" onclick="toggleDock('comps-dock'); openAdChampionshipModal('personal')">📺 Ad Championship<small>7d (After Tourney)</small></div>
-    <div class="dock-item" onclick="toggleDock('comps-dock'); openNewRenownCompModal('personal')">👑 Renown Clash<small>500 Rubies + 500 Ducats</small></div>
-    <div class="dock-item" id="derby-dock-item" onclick="toggleDock('comps-dock'); openKingdomDerbyModal('league')">🏇 Kingdom Derby<small>12d Alliance League</small></div>
+    <div class="dock-item" onclick="toggleDock('comps-dock'); openAdChampionshipModal()">📺 Ad Championship<small>7d (After Tourney)</small></div>
+    <div class="dock-item" onclick="toggleDock('comps-dock'); openNewRenownCompModal()">👑 Renown Clash<small>500 Rubies + 500 Ducats</small></div>
+    <div class="dock-item" onclick="toggleDock('comps-dock'); openKingdomDerbyModal()">🏇 Kingdom Derby<small>12d Alliance League</small></div>
     <div class="dock-item" onclick="toggleDock('comps-dock'); openAllianceMineDigModal()">⛏️ Royal Mine Dig<small>3 Free + 3 Buy/Day</small></div>
     <div class="dock-item" onclick="toggleDock('comps-dock'); openHorseRaceHubModal()">🐎 1v1 Horse Stables<small>Permanent Mud Wager</small></div>
     <div class="dock-item" onclick="toggleDock('comps-dock'); openGrandTournamentModal()">🏆 Grand Tourney<small>25 Shared Quests</small></div>
     <div class="dock-item" onclick="toggleDock('comps-dock'); openStormIslandsModal()">⚓ Tempest Isles<small>14d • Aqua Shop</small></div>
+    <div class="dock-item" onclick="toggleDock('comps-dock'); openCompDetail('shogun')">⛩️ Shogunate Siege<small>2m Atk / 30s Ret</small></div>
+    <div class="dock-item" onclick="toggleDock('comps-dock'); openCompDetail('steppe')">🏹 Steppe Horde<small>2m Atk / 30s Ret</small></div>
+    <div class="dock-item" onclick="toggleDock('comps-dock'); openCompDetail('blitz')">⚡ Blitz Realm<small>35m Atk / 10m Ret</small></div>
+    <div class="dock-item" onclick="toggleDock('comps-dock'); openCompDetail('reaper')">💀 Zero-Loss PvP<small>7d Arena</small></div>
+  </div>
+
+  <div id="bottom-bar">
+    <button class="nav-btn" onclick="setViewMode('castle')">🏰 Castle</button>
+    <button class="nav-btn" onclick="setViewMode('map')">🗺️ Map</button>
+    <button class="nav-btn" onclick="openBuildAndYardModal()">🔨 Build</button>
+    <button class="nav-btn" onclick="toggleDock('equip-dock')">🛡️ Equip</button>
+    <button class="nav-btn" onclick="openArmyAndHospitalModal()">⚔️ Army</button>
+    <button class="nav-btn" onclick="toggleDock('comps-dock')">🏆 Comps</button>
+    <button class="nav-btn" onclick="openAllianceAndFeastModal()">👑 Ally</button>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
