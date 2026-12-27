@@ -1,458 +1,297 @@
-const STATE = {
-  playerName: 'Sir G of Maltby',
-  allianceName: 'The Twisted Ark',
-  playerLevel: 70,
-  legendaryLevel: 950,
-  currentRealm: 'green',
-  viewMode: 'map',
-  rubies: 0,
-  coins: 0,
-  feathers: 50,
-  silverPieces: 1500,
-  goldPieces: 500,
-  wheelTickets: 5000,
-  resources: { wood: 0, stone: 0, food: 0, mead: 0, beef: 0, coal: 0, oil: 0, glass: 0, aquamarine: 0 },
-  troops: {},
-  tools: {},
-  decorationsInventory: [],
-  buildings: {
-    keep: 1, wall: 1, gate: 1, towers: 1, stables: 1, fireStation: 0,
-    barracks: 1, farmhouse: 1, granary: 0, brewery: 0, apiary: 0,
-    constructionYard: 1, tavern: 1, researchTower: 1, stronghold: 1,
-    watchtower: 1, drillGround: 1, hallOfLegends: 1, forge: 1, armory: 1
-  },
-  buildItemsEquipped: {
-    keep: { appearance: 'Standard Timber', primary: 'None', secondary: 'None' }
-  },
-  questProgress: { expertPlusWins: 0, masterWins: 0, masterPlusWins: 0 },
-  activeEvents: {},
-  mapEntities: [],
-  caravans: [],
-  marches: [],
-  fires: [],
-  messages: [],
-  hospital: { capacity: 50000, wounded: {} },
-  feast: null,
-  selectedHorse: 'coin',
-  starterGiftSent: false,
-  allianceGiftSent: false,
-  flashWaveSent: false
-};
+      {
+        id: 'gen_valeria', name: 'Crimson Veil Valeria', look: 'Crimson hooded spear-maiden before shadow dragon',
+        level: 90, xp: 24000, maxXp: 25000, stars: 5, shards: 240, courtyardCapPct: 60,
+        perk: '+65% Ranged & Melee Assault + Dragon Fury', recruited: true
+      },
+      {
+        id: 'gen_aric', name: 'Vanguard Aric', look: 'Heavy steel plate paladin',
+        level: 46, xp: 12000, maxXp: 20000, stars: 4, shards: 180, courtyardCapPct: 45,
+        perk: '+45% Melee Attack & +20% Courtyard Damage', recruited: true
+      },
+      {
+        id: 'gen_vesper', name: 'Archon Vesper', look: 'Obsidian citadel warden',
+        level: 80, xp: 19000, maxXp: 25000, stars: 5, shards: 220, courtyardCapPct: 75,
+        perk: '+55% Defender Strength & +30% Moat Protection', recruited: true
+      }
+    ],
+    commanders: [
+      { id: 'cmd_gold_gacha', name: 'Gold Gacha Sovereign Commander (MAX 360%)', stats: '360% Full Cap Power | +2 Waves | +120% Courtyard | +95% Flanks | 28k PvP Army Cap', equipped: true },
+      { id: 'cmd_blue_relic', name: 'Full Blue Relic Commander (+1 Hero)', stats: '300% Full Power | +1 Wave Hero | +100% Courtyard | +85% Flanks', equipped: false }
+    ],
+    castellans: [
+      { id: 'cas_gold_gacha', name: 'Gold Gacha Lord-Only Castellan (Main Keep Only)', stats: '360% Max Defense Power | +140% Courtyard | +80% Early Detection (Main Castle Only)', equipped: true },
+      { id: 'cas_blue_relic', name: 'Full Blue Relic Castellan (All Castles & OPs)', stats: '300% Base of All Powers | +400% Troop Limit on Walls (Building Mods Push Higher)', equipped: false }
+    ],
+    troops: {
+      beef_vanguard: 100000, beef_berserker: 100000, beef_sharpshooter: 100000, beef_longbowman: 100000,
+      mead_valkyrie_ranger: 100000, honey_guard_paladin: 100000, crimson_demon_horror: 100000, venom_deathly_horror: 100000,
+      dread_raider: 100000, shogunate_ronin: 100000, steppe_khan_lancer: 100000, tempest_sea_raider: 100000,
+      beef_ironclad_def: 250000, beef_skywatch_def: 250000, iron_bulwark: 250000, frost_sentinel: 250000,
+      royal_halberdier: 250000, veteran_flameguard: 250000, valkyrie_marksman: 250000, glacial_crossbow: 250000,
+      solar_praetorian: 250000, obsidian_juggernaut: 250000, aegis_halberd_guard: 250000, dragonfire_arbalest: 250000
+    },
+    tools: {
+      wall_spikes: 150000, bastion_barricades: 200000, valkyrie_bastion_bulwark: 250000,
+      obsidian_wall_shield: 180000, aegis_titan_battlement: 120000,
+      reinforced_gate: 150000, iron_portcullis: 180000, adamantine_portcullis: 220000, dragon_lock_gatehouse: 120000,
+      swamp_moat: 150000, flaming_moat: 250000, inferno_moat: 470000, abyssal_hellfire_moat: 350000, astral_void_trench: 150000,
+      flaming_arrows: 250000, barbed_arrow_slits: 440000, sunfire_murder_holes: 320000,
+      boiling_oil: 200000, dragonfire_cauldron: 250000, quicklime_vats: 180000,
+      weighted_siege_net: 220000, obsidian_shatter_bombs: 150000, thunder_keg_detonators: 100000,
+      obsidian_siege_ladder: 250000, titan_ironclad_tower: 180000, sovereign_dread_ram: 340000,
+      astral_bulwark_mantlet: 240000, dragon_bridge_pontoon: 320000, brimstone_bombard_crate: 240000,
+      imperial_war_standard: 760000, astral_sovereign_pennant: 610000, crimson_horsetail_banner: 250000,
+      steppe_khan_tablet_chest: 240000, shogunate_ronin_chest: 115000, throne_gallantry_chest: 135000,
+      renown_astral_banner: 50000, tempest_leviathan_crate: 75000
+    },
+    coatOfArms: {
+      bg1: '#111827', bg2: '#d97706', symColor: '#fbbf24', layout: 'single_large',
+      slot1: 'eff_valkyrie_helm', slot2: 'eff_valkyrie_helm', appliedActive: true,
+      unlockedSymbols: ['free_crown', 'free_eagle', 'free_wolf', 'free_swords', 'free_dragon', 'free_stag', 'eff_valkyrie_helm']
+    },
+    heirloomVault: [
+      { id: 'crest_tempest', name: 'Tempest Sovereign Crest', perk: '+10% Permanent Sailing & March Speed', unlocked: true, mounted: true },
+      { id: 'crest_renown', name: 'Grand Renown Laurel', perk: '+5% Permanent Mead & Beef Production', unlocked: true, mounted: true },
+      { id: 'crest_aegis', name: 'Aegis Citadel Star', perk: '+5% Permanent Hospital Recovery', unlocked: false, mounted: false }
+    ],
+    collectorFestival: {
+      cycleIndex: 0, credits: 4500,
+      cycles: [
+        { name: '1/5: Astral Solstice Festival (15-Day Run)', currencyName: 'Solstice Credits', shopItems: [
+          { name: 'Astral Observatory Keep Look (+2 Attack Waves)', cost: 1500 },
+          { name: 'Celestial Siege Hut Mod (+50% Flanks & Courtyard • 7d)', cost: 1200 },
+          { name: '1,000x Beef Vanguard & Sharpshooters', cost: 600 },
+          { name: '1,000x Renown Sovereign Banners & Chests', cost: 500 }
+        ]},
+        { name: '2/5: Crimson Forge Carnival (Starts Day After Cycle 1)', currencyName: 'Forge Credits', shopItems: [
+          { name: 'Dragon-Forged Citadel Look (+60% Wall & Gate Def)', cost: 1500 },
+          { name: 'Inferno War Academy Mod (+300% Recruit Speed • 7d)', cost: 1200 },
+          { name: '1,000x Beef Ironclad Defenders', cost: 600 },
+          { name: '1,000x Inferno Moat & Obsidian Bombs', cost: 500 }
+        ]},
+        { name: '3/5: Wintertide Frost Gala (Starts Day After Cycle 2)', currencyName: 'Frost Credits', shopItems: [
+          { name: 'Glacial Spire Keep Look (+50% Moat & Ice Def)', cost: 1500 },
+          { name: 'Frostbound Flour Mill Mod (+25% Food & Mead • 7d)', cost: 1200 },
+          { name: '1,000x Valkyrie Ranger & Frost Sentinels', cost: 600 },
+          { name: '1,000x Exalted Raid Ladders & Mantlets', cost: 500 }
+        ]},
+        { name: '4/5: Golden Harvest Jubilee (Starts Day After Cycle 3)', currencyName: 'Harvest Credits', shopItems: [
+          { name: 'Sovereign Sun-Crest Keep Look (+40% Glory & Loot)', cost: 1500 },
+          { name: 'Royal Granary Mod (+30% Courtyard Capacity • 7d)', cost: 1200 },
+          { name: '1,000x Royal Halberdiers & Flameguard', cost: 600 },
+          { name: '1,000x Royal Glory Standards (+4% Glory)', cost: 500 }
+        ]},
+        { name: '5/5: Tempest Corsair Regatta (Starts Day After Cycle 4)', currencyName: 'Corsair Credits', shopItems: [
+          { name: 'Storm-Breaker Keep Look (+100% March Speed)', cost: 1500 },
+          { name: 'Harbour Stables Mod (+60% Horse Speed • 7d)', cost: 1200 },
+          { name: '1,000x Tempest Sea Raiders & Skywatch', cost: 600 },
+          { name: '1,000x Heavy Siege Wagons & Bridges', cost: 500 }
+        ]}
+      ]
+    },
+    kingdomDerby: {
+      active: true, daysLeft: 12, cooldownDays: 4, has99pPass: false, allianceScore: 485000,
+      leagueTable: [
+        { rank: 1, alliance: 'The Twisted Ark (You)', score: 485000, pass99p: false },
+        { rank: 2, alliance: 'Iron Vanguard', score: 462000, pass99p: true },
+        { rank: 3, alliance: 'Crimson Wolves', score: 419000, pass99p: false },
+        { rank: 4, alliance: 'Stormborn Keep', score: 388000, pass99p: false }
+      ]
+    },
+    horseRace: { horseLevel: 1, maxLevel: 20, racing: false, countdown: 0, myProgress: 0, oppProgress: 0, oppName: 'Lord Blackwood', wagerType: 'coins', wagerAmount: 50000 },
+    mapEntities: [],
+    messages: []
+  };
 
-function fmtNum(n) {
-  const v = Math.floor(n || 0);
-  if (v >= 1e9) return (v / 1e9).toFixed(2) + 'B';
-  if (v >= 1e6) return (v / 1e6).toFixed(2) + 'M';
-  if (v >= 1e3) return (v / 1e3).toFixed(1) + 'K';
-  return v.toLocaleString();
-}
-
-function formatDurationSec(totalSec) {
-  const s = Math.max(0, Math.floor(totalSec));
-  const h = Math.floor(s / 3600);
-  const m = Math.floor((s % 3600) / 60);
-  const rem = s % 60;
-  return h >= 1 ? h + 'h ' + m + 'm ' + rem + 's' : m + 'm ' + rem + 's';
-}
-
-function createOverlayModal(id) {
-  let el = document.getElementById(id);
-  if (!el) {
-    el = document.createElement('div');
-    el.id = id;
-    el.className = 'gge-overlay';
-    document.body.appendChild(el);
+  function createOverlayModal(id) {
+    let el = document.getElementById(id);
+    if (!el) {
+      el = document.createElement('div');
+      el.id = id;
+      el.className = 'gge-overlay';
+      document.body.appendChild(el);
+    }
+    return el;
   }
-  return el;
-}
 
-function makeModalBox(modalId, titleText, maxW) {
-  const modal = createOverlayModal(modalId);
-  modal.innerHTML = '';
-  const box = document.createElement('div');
-  Object.assign(box.style, {
-    background: '#f5ebd6', border: '2px solid #8c6239', borderRadius: '12px',
-    padding: '14px', maxWidth: (maxW || 420) + 'px', width: '92vw',
-    maxHeight: '84vh', overflowY: 'auto', color: '#2b1d0e'
-  });
-  const head = document.createElement('div');
-  Object.assign(head.style, { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px', borderBottom: '1px solid #c5a876', paddingBottom: '6px' });
-  const h = document.createElement('h3');
-  h.style.margin = '0';
-  h.textContent = titleText;
-  const closeBtn = document.createElement('button');
-  closeBtn.textContent = 'X';
-  Object.assign(closeBtn.style, { background: '#991b1b', color: '#fff', border: 'none', borderRadius: '5px', padding: '4px 9px', fontWeight: 'bold' });
-  closeBtn.onclick = function() { modal.remove(); };
-  head.appendChild(h);
-  head.appendChild(closeBtn);
-  box.appendChild(head);
-  modal.appendChild(box);
-  return { modal: modal, box: box };
-}
+  function makeModalBox(modalId, titleText, maxW) {
+    const modal = createOverlayModal(modalId);
+    modal.innerHTML = '';
+    const box = document.createElement('div');
+    Object.assign(box.style, {
+      background: '#f5ebd6', border: '2px solid #8c6239', borderRadius: '12px',
+      padding: '14px', maxWidth: (maxW || 435) + 'px', width: '92vw',
+      maxHeight: '84vh', overflowY: 'auto', color: '#2b1d0e'
+    });
+    const head = document.createElement('div');
+    Object.assign(head.style, { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px', borderBottom: '1px solid #c5a876', paddingBottom: '6px' });
+    const h = document.createElement('h3');
+    h.style.margin = '0';
+    h.textContent = titleText;
+    const closeBtn = document.createElement('button');
+    closeBtn.textContent = 'X';
+    Object.assign(closeBtn.style, { background: '#991b1b', color: '#fff', border: 'none', borderRadius: '5px', padding: '4px 9px', fontWeight: 'bold' });
+    closeBtn.onclick = function() { modal.remove(); };
+    head.appendChild(h);
+    head.appendChild(closeBtn);
+    box.appendChild(head);
+    modal.appendChild(box);
+    return { modal: modal, box: box };
+  }
 
-function showToast(msg) {
-  const t = document.createElement('div');
-  t.textContent = msg;
-  Object.assign(t.style, {
-    position: 'fixed', bottom: '58px', left: '50%', transform: 'translateX(-50%)',
-    background: 'rgba(15, 20, 26, 0.94)', color: '#fde68a', border: '1px solid #d97706',
-    padding: '8px 16px', borderRadius: '8px', fontSize: '12px', fontWeight: 'bold',
-    zIndex: '99999', pointerEvents: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.6)',
-    textAlign: 'center', maxWidth: '88vw'
-  });
-  document.body.appendChild(t);
-  setTimeout(function() { t.remove(); }, 3200);
-}
+  function showToast(msg) {
+    const t = document.createElement('div');
+    t.textContent = msg;
+    Object.assign(t.style, {
+      position: 'fixed', bottom: '58px', left: '50%', transform: 'translateX(-50%)',
+      background: 'rgba(15, 20, 26, 0.94)', color: '#fde68a', border: '1px solid #d97706',
+      padding: '8px 16px', borderRadius: '8px', fontSize: '12px', fontWeight: 'bold',
+      zIndex: '99999', pointerEvents: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.6)',
+      textAlign: 'center', maxWidth: '88vw'
+    });
+    document.body.appendChild(t);
+    setTimeout(function() { t.remove(); }, 3200);
+  }
+  const GRID_CONFIG = { cols: 40, rows: 40, tilePx: 6, holdTimer: null, holdStartAt: 0, holdingItem: null, draggingItem: null, origGx: 0, origGy: 0, origW: 0, origH: 0 };
 
-function updateHudDisplay() {
-  const set = function(id, val) { const el = document.getElementById(id); if (el) el.textContent = val; };
-  set('hud-coins', fmtNum(STATE.coins));
-  set('hud-rubies', fmtNum(STATE.rubies));
-  set('hud-wood', fmtNum(STATE.resources.wood));
-  set('hud-stone', fmtNum(STATE.resources.stone));
-  set('hud-food', fmtNum(STATE.resources.food));
-  set('hud-mead', fmtNum(STATE.resources.mead));
-  set('hud-beef', fmtNum(STATE.resources.beef));
-  set('hud-coal', fmtNum(STATE.resources.coal));
-  set('hud-oil', fmtNum(STATE.resources.oil));
+  function checkGridCollision(ignoreId, gx, gy, w, h) {
+    if (0 > gx || 0 > gy || (gx + w) > GRID_CONFIG.cols || (gy + h) > GRID_CONFIG.rows) return true;
+    return STATE.castleGridItems.some(function(other) {
+      if (other.id === ignoreId) return false;
+      return gx < (other.gx + other.w) && (gx + w) > other.gx && gy < (other.gy + other.h) && (gy + h) > other.gy;
+    });
+  }
 
-  const unclaimed = STATE.messages.filter(function(m) { return m.rewards && !m.claimed; }).length;
-  set('mail-badge', unclaimed >= 1 ? unclaimed + ' Gift!' : String(STATE.messages.length));
-  set('fire-badge', String(STATE.fires.length));
-  set('wheel-badge', fmtNum(STATE.wheelTickets) + ' Tix');
-}
-
-const REALM_STYLES = {
-  green: { base: '#4b7d34', shade: '#3a6326', hillTop: '#649e47', hillSide: '#365e23', treeDark: '#1b3b14', treeMid: '#2a5720', treeHi: '#3d782f', trunk: '#4a2e16', roofBlue: '#28527a' },
-  ice:   { base: '#d4e2eb', shade: '#b5c8d6', hillTop: '#f2f7fa', hillSide: '#9db5c7', treeDark: '#23423b', treeMid: '#345e54', treeHi: '#cde0e8', trunk: '#3d2c22', roofBlue: '#1f4e78' },
-  sands: { base: '#deb96e', shade: '#c49b4d', hillTop: '#f5dc9d', hillSide: '#b0863a', treeDark: '#2c541d', treeMid: '#3f732b', treeHi: '#58943e', trunk: '#5c3c1e', roofBlue: '#2c6975' },
-  fire:  { base: '#2b2422', shade: '#1c1716', hillTop: '#4a3d39', hillSide: '#14100f', treeDark: '#1a1514', treeMid: '#2e2523', treeHi: '#d94e1f', trunk: '#171211', roofBlue: '#3b4252' },
-  storm: { base: '#165575', shade: '#0f3f59', hillTop: '#247da8', hillSide: '#0b2f42', treeDark: '#1e4d2b', treeMid: '#2f6e40', treeHi: '#459159', trunk: '#4f3219', roofBlue: '#1e607a' }
-};
-
-function seededNoise(x, y) {
-  const n = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453;
-  return n - Math.floor(n);
-}
-
-function drawShadedTree(ctx, x, y, style, scale) {
-  const sc = scale || 1.0;
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.scale(sc, sc);
-
-  ctx.fillStyle = 'rgba(0,0,0,0.28)';
-  ctx.beginPath();
-  ctx.ellipse(3, 2, 7, 3.2, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.fillStyle = style.trunk;
-  ctx.fillRect(-1.5, -5, 3, 6);
-
-  const tiers = new Array(
-    { y: -4, w: 7 },
-    { y: -9, w: 5.5 },
-    { y: -14, w: 4 }
-  );
-  tiers.forEach(function(tier) {
-    ctx.fillStyle = style.treeDark;
-    ctx.beginPath();
-    ctx.moveTo(0, tier.y - 7); ctx.lineTo(tier.w, tier.y + 2); ctx.lineTo(0, tier.y + 2);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.fillStyle = style.treeMid;
-    ctx.beginPath();
-    ctx.moveTo(0, tier.y - 7); ctx.lineTo(-tier.w, tier.y + 2); ctx.lineTo(0, tier.y + 2);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.fillStyle = style.treeHi;
-    ctx.beginPath();
-    ctx.moveTo(0, tier.y - 7); ctx.lineTo(-tier.w * 0.55, tier.y + 1); ctx.lineTo(-1, tier.y + 1);
-    ctx.closePath();
-    ctx.fill();
-  });
-
-  ctx.restore();
-}
-
-function drawPaintedRealmTerrain(ctx, realmKey, width, height, camX, camY) {
-  const style = REALM_STYLES[realmKey] || REALM_STYLES.green;
-  ctx.fillStyle = style.base;
-  ctx.fillRect(0, 0, width, height);
-
-  const cellSize = 76;
-  const startCol = Math.floor(camX / cellSize) - 1;
-  const endCol = startCol + Math.ceil(width / cellSize) + 2;
-  const startRow = Math.floor(camY / cellSize) - 1;
-  const endRow = startRow + Math.ceil(height / cellSize) + 2;
-
-  for (let r = startRow; endRow >= r; r++) {
-    for (let c = startCol; endCol >= c; c++) {
-      const h1 = seededNoise(c, r);
-      const h2 = seededNoise(r * 1.7, c * 2.3);
-      const px = c * cellSize - camX + (h1 * 32);
-      const py = r * cellSize - camY + (h2 * 32);
-
-      if (realmKey === 'storm') {
-        ctx.strokeStyle = style.hillTop;
-        ctx.lineWidth = 1.2;
-        ctx.beginPath();
-        ctx.arc(px, py, 10, 0.2, 1.3);
-        ctx.stroke();
-        continue;
-      }
-
-      if (0.34 >= h1) {
-        const grad = ctx.createLinearGradient(px - 18, py - 8, px + 18, py + 6);
-        grad.addColorStop(0, style.hillTop);
-        grad.addColorStop(1, style.hillSide);
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.ellipse(px, py, 19, 8, 0, Math.PI, 0);
-        ctx.fill();
-      }
-
-      if (h2 >= 0.45) {
-        ctx.strokeStyle = style.shade;
-        ctx.lineWidth = 1.1;
-        ctx.beginPath();
-        ctx.moveTo(px - 4, py + 3); ctx.lineTo(px - 5, py - 3);
-        ctx.moveTo(px, py + 4);     ctx.lineTo(px, py - 4);
-        ctx.moveTo(px + 4, py + 3); ctx.lineTo(px + 5, py - 3);
-        ctx.stroke();
-      }
-
-      if (h1 >= 0.58) {
-        drawShadedTree(ctx, px, py, style, 0.85);
-        drawShadedTree(ctx, px - 8, py + 5, style, 0.72);
-        if (h2 >= 0.5) drawShadedTree(ctx, px + 8, py + 4, style, 0.78);
+  function addOrUpdateBuildingOnGrid(key, label) {
+    const existing = STATE.castleGridItems.find(function(it) { return it.key === key && !it.isDec; });
+    if (existing) { existing.label = label + ' Lv.' + STATE.buildings[key]; return; }
+    const fp = BUILDING_FOOTPRINTS[key] || { w: 5, h: 5, label: label };
+    for (let gy = 9; (GRID_CONFIG.rows - fp.h) >= gy; gy += 2) {
+      for (let gx = 2; (GRID_CONFIG.cols - fp.w) >= gx; gx += 2) {
+        if (!checkGridCollision(null, gx, gy, fp.w, fp.h)) {
+          STATE.castleGridItems.push({ id: 'item_' + key + '_' + Date.now(), key: key, label: fp.label + ' Lv.' + STATE.buildings[key], gx: gx, gy: gy, w: fp.w, h: fp.h, color: '#b45309', isDec: false });
+          return;
+        }
       }
     }
   }
-}
 
-function drawDetailedCastleOrCamp(ctx, x, y, entity, realmKey) {
-  const style = REALM_STYLES[realmKey] || REALM_STYLES.green;
-  const lvl = entity.level || 1;
-  const isWood = (2 >= lvl);
-
-  ctx.save();
-  ctx.translate(x, y);
-
-  if (realmKey === 'storm') {
-    const sandGrad = ctx.createRadialGradient(0, 6, 4, 0, 8, 36);
-    sandGrad.addColorStop(0, '#f3dfa2');
-    sandGrad.addColorStop(0.75, '#d4b46a');
-    sandGrad.addColorStop(1, '#1c6d8f');
-    ctx.fillStyle = sandGrad;
-    ctx.beginPath();
-    ctx.ellipse(0, 8, 35, 16, 0, 0, Math.PI * 2);
-    ctx.fill();
+  function placeDecorationOnGrid(dec) {
+    const parts = dec.size.split('x');
+    const w = Number(parts[0]) || 5, h = Number(parts[1]) || 10;
+    for (let gy = 9; (GRID_CONFIG.rows - h) >= gy; gy += 2) {
+      for (let gx = 2; (GRID_CONFIG.cols - w) >= gx; gx += 2) {
+        if (!checkGridCollision(null, gx, gy, w, h)) {
+          STATE.castleGridItems.push({ id: 'dec_' + Date.now(), key: dec.id, label: dec.id === 'tribute_def_spring' ? 'Spring ' + STATE.tributeMonument.level + '%' : dec.size + ' +' + dec.po + 'PO', gx: gx, gy: gy, w: w, h: h, color: '#7c3aed', isDec: true });
+          return;
+        }
+      }
+    }
   }
 
-  ctx.fillStyle = 'rgba(0, 0, 0, 0.34)';
-  ctx.beginPath();
-  ctx.ellipse(2, 9, 27, 12, 0, 0, Math.PI * 2);
-  ctx.fill();
+  function showRelocateActionBar(item) {
+    let bar = document.getElementById('relocate-action-bar');
+    if (!bar) {
+      bar = document.createElement('div'); bar.id = 'relocate-action-bar';
+      Object.assign(bar.style, { position: 'fixed', bottom: '56px', left: '50%', transform: 'translateX(-50%)', zIndex: '8800', display: 'flex', gap: '8px', background: 'rgba(20, 15, 10, 0.92)', border: '2px solid #fbbf24', borderRadius: '10px', padding: '7px 12px' });
+      document.body.appendChild(bar);
+    }
+    bar.innerHTML = '';
+    const cancelBtn = document.createElement('button'); cancelBtn.textContent = '✖ Cancel';
+    Object.assign(cancelBtn.style, { background: '#991b1b', color: '#fff', border: 'none', padding: '7px 11px', borderRadius: '6px', fontWeight: 'bold', fontSize: '11.5px' });
+    cancelBtn.onclick = function() { item.gx = GRID_CONFIG.origGx; item.gy = GRID_CONFIG.origGy; item.w = GRID_CONFIG.origW; item.h = GRID_CONFIG.origH; GRID_CONFIG.draggingItem = null; bar.remove(); };
 
-  if (entity.type === 'castle' || entity.type === 'outpost' || entity.type === 'glory' || entity.type === 'storm_fort') {
-    const sc = entity.type === 'outpost' ? 0.82 : 1.0;
-    ctx.scale(sc, sc);
+    const rotBtn = document.createElement('button'); rotBtn.textContent = '↻ Rotate (' + item.w + 'x' + item.h + ')';
+    Object.assign(rotBtn.style, { background: '#2563eb', color: '#fff', border: 'none', padding: '7px 11px', borderRadius: '6px', fontWeight: 'bold', fontSize: '11.5px' });
+    rotBtn.onclick = function() { const tmp = item.w; item.w = item.h; item.h = tmp; rotBtn.textContent = '↻ Rotate (' + item.w + 'x' + item.h + ')'; };
 
-    const wallLeft = isWood ? '#9e6b3b' : '#9aa1a8';
-    const wallRight = isWood ? '#6e4723' : '#686e75';
-    const roofCol = entity.type === 'glory' ? '#9e261d' : (entity.type === 'outpost' ? '#2c7a47' : style.roofBlue);
-
-    ctx.fillStyle = isWood ? '#785534' : '#73787d';
-    ctx.beginPath();
-    ctx.moveTo(0, -14); ctx.lineTo(28, 0); ctx.lineTo(0, 14); ctx.lineTo(-28, 0);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.fillStyle = wallLeft;
-    ctx.beginPath();
-// ============================================================================
-// AGE OF RENOWN — MASTER GAME ENGINE (PART 2 OF 2)
-// ============================================================================
-
-function populateInitialMap() {
-  STATE.mapEntities = new Array(
-    { id: 'player_main', type: 'castle', name: 'Sir G of Maltby', isPlayer: true, level: STATE.buildings.keep, x: 185, y: 225, bannerColor: '#f59e0b' },
-    { id: 'op_1', type: 'outpost', name: 'Shiny Food OP (8 Food)', isPlayer: true, level: 1, x: 105, y: 300, bannerColor: '#10b981' },
-    { id: 'op_2', type: 'outpost', name: 'Mead & Beef OP (6 Food)', isPlayer: true, level: 1, x: 270, y: 295, bannerColor: '#10b981' },
-    { id: 'pvp_1', type: 'castle', name: 'Lord Blackwood', level: 4, x: 305, y: 175, bannerColor: '#ef4444' },
-    { id: 'pvp_2', type: 'castle', name: 'Baroness Vance', level: 3, x: 90, y: 165, bannerColor: '#3b82f6' },
-    { id: 'rb_1', type: 'teepee', name: 'Robber Baron Lv.25', level: 25, x: 55, y: 245 },
-    { id: 'rb_2', type: 'teepee', name: 'Robber Baron Lv.40', level: 40, x: 325, y: 250 },
-    { id: 'rv_food', type: 'resource_village', name: '+50% Food & Beef Village', owned: true, bonus: '+50% Food & Beef', x: 135, y: 140 },
-    { id: 'rv_mead', type: 'resource_village', name: '+50% Mead & Res Village', owned: true, bonus: '+50% Mead & Resources', x: 245, y: 140 }
-  );
-
-  for (let i = 1; 6 >= i; i++) {
-    STATE.mapEntities.push({ id: 'samurai_' + i, type: 'samurai', name: 'Samurai #' + i, freeHits: 20, x: 55 + i * 52, y: 385 + (i % 2) * 40 });
-    STATE.mapEntities.push({ id: 'nomad_' + i, type: 'nomad', name: 'Nomad Teepee #' + i, freeHits: 20, x: 55 + i * 52, y: 470 + (i % 2) * 40 });
-    STATE.mapEntities.push({ id: 'beri_' + i, type: 'berimond_tower', name: 'Beri Tower #' + i, freeHits: 20, x: 55 + i * 52, y: 555 + (i % 2) * 40 });
+    const placeBtn = document.createElement('button'); placeBtn.textContent = '✔ Place';
+    Object.assign(placeBtn.style, { background: '#16a34a', color: '#fff', border: 'none', padding: '7px 12px', borderRadius: '6px', fontWeight: 'bold', fontSize: '11.5px' });
+    placeBtn.onclick = function() {
+      if (checkGridCollision(item.id, item.gx, item.gy, item.w, item.h)) return showToast('Move to an open green spot first!');
+      GRID_CONFIG.draggingItem = null; bar.remove(); showToast('Placed ' + item.label + '!');
+    };
+    bar.appendChild(cancelBtn); bar.appendChild(rotBtn); bar.appendChild(placeBtn);
   }
 
-  for (let i = 1; 8 >= i; i++) {
-    STATE.mapEntities.push({ id: 'glory_' + i, type: 'glory', name: 'Glory Castle #' + i, level: 5, x: 65 + ((i - 1) % 4) * 85, y: 645 + Math.floor((i - 1) / 4) * 68 });
-  }
+  window.openTributeMonumentModal = function() {
+    if (!guardHumanAction(false)) return;
+    const tm = STATE.tributeMonument;
+    const isMax = tm.level >= tm.maxLevel;
+    const curPo = tm.basePo + (tm.level * 500);
+    const ui = makeModalBox('tribute-dec-modal', '⛲ ' + tm.name + ' (' + tm.level + '% / 10% Def)', 435);
 
-  const fortLevels = new Array(40, 50, 60, 70, 80, 90, 100);
-  fortLevels.forEach(function(flv, idx) {
-    STATE.mapEntities.push({
-      id: 'storm_fort_' + flv, type: 'storm_fort',
-      name: 'Storm Fort Lv.' + flv + ' (8 Wins)',
-      level: flv, maxTroops: 500, victoriesLeft: 8,
-      x: 65 + (idx % 4) * 88, y: 800 + Math.floor(idx / 4) * 75
+    const status = document.createElement('div');
+    Object.assign(status.style, { background: '#fef3c7', border: '1.5px solid #d97706', borderRadius: '8px', padding: '9px', marginBottom: '8px', fontSize: '11.5px', fontWeight: 'bold' });
+    status.textContent = 'Size: 5x10 | PO: +' + curPo.toLocaleString() + ' | Defense: +' + tm.level + '% Melee & +' + tm.level + '% Ranged (50% Cap/Castle) | XP: ' + (isMax ? 'MAX' : tm.xp + ' / ' + tm.xpPerLevel);
+    ui.box.appendChild(status);
+
+    [
+      { label: '🪵 Gift 50,000 Wood', xp: 150 }, { label: '🪨 Gift 50,000 Stone', xp: 150 },
+      { label: '🎟️ Gift 250 Samurai Tokens', xp: 250 }, { label: '📜 Gift 250 Khan Tablets', xp: 250 },
+      { label: '💿 Gift 50 Khan Disks', xp: 350 }, { label: '📀 Gift 50 Samurai Disks', xp: 350 },
+      { label: '🪙 Gift 100 Sceat', xp: 400 }
+    ].forEach(function(tr) {
+      const row = document.createElement('div');
+      Object.assign(row.style, { display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#fff8eb', border: '1px solid #c29b61', borderRadius: '6px', padding: '7px 9px', marginBottom: '5px', fontSize: '11.5px', fontWeight: 'bold' });
+      row.textContent = tr.label + ' (+' + tr.xp + ' XP)';
+      const btn = document.createElement('button'); btn.textContent = 'Gift';
+      Object.assign(btn.style, { background: '#16a34a', color: '#fff', border: 'none', padding: '5px 11px', borderRadius: '5px', fontSize: '11px', fontWeight: 'bold' });
+      btn.onclick = function() {
+        tm.xp += tr.xp;
+        while (tm.xp >= tm.xpPerLevel && tm.maxLevel > tm.level) { tm.xp -= tm.xpPerLevel; tm.level++; STATE.publicOrder += 500; }
+        STATE.castleGridItems.forEach(function(it) { if (it.key === 'tribute_def_spring') it.label = 'Spring ' + tm.level + '%'; });
+        window.openTributeMonumentModal();
+      };
+      row.appendChild(btn); ui.box.appendChild(row);
     });
-  });
-}
-
-function switchRealm(realmKey, btnEl) {
-  STATE.currentRealm = realmKey;
-  document.querySelectorAll('.realm-btn').forEach(function(b) { b.classList.remove('active'); });
-  if (btnEl) btnEl.classList.add('active');
-  showToast('Entered ' + realmKey.toUpperCase() + ' Realm');
-}
-
-function setViewMode(mode) {
-  STATE.viewMode = mode;
-  showToast(mode === 'castle' ? 'Castle Interior View (Keep Lv.' + STATE.buildings.keep + ')' : 'World Map View');
-}
-
-function drawCastleInteriorView(ctx, width, height) {
-  const style = REALM_STYLES[STATE.currentRealm] || REALM_STYLES.green;
-  ctx.fillStyle = style.base;
-  ctx.fillRect(0, 0, width, height);
-
-  const cx = width / 2;
-  const cy = height / 2 + 25;
-  const isWood = (2 >= STATE.buildings.keep);
-  const wallLeft = isWood ? '#9e6b3b' : '#9aa1a8';
-  const wallRight = isWood ? '#6e4723' : '#686e75';
-
-  ctx.fillStyle = '#3b2818';
-  ctx.fillRect(cx - 150, cy - 115, 62, 34);
-  ctx.fillStyle = '#fde68a';
-  ctx.font = 'bold 10px sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('Wheel (' + fmtNum(STATE.wheelTickets) + ')', cx - 119, cy - 94);
-
-  ctx.fillStyle = '#3b2818';
-  ctx.fillRect(cx + 88, cy - 115, 62, 34);
-  ctx.fillStyle = '#fde68a';
-  ctx.fillText('Blacksmith', cx + 119, cy - 94);
-
-  ctx.fillStyle = isWood ? '#6b4c2e' : '#63696e';
-  ctx.fillRect(cx - 125, cy - 55, 250, 170);
-
-  ctx.strokeStyle = wallLeft;
-  ctx.lineWidth = isWood ? 8 : 13;
-  ctx.strokeRect(cx - 120, cy - 50, 240, 160);
-
-  const cornerPts = new Array({ x: -120, y: -50 }, { x: 120, y: -50 }, { x: -120, y: 110 }, { x: 120, y: 110 });
-  cornerPts.forEach(function(pt) {
-    ctx.fillStyle = wallLeft;
-    ctx.fillRect(cx + pt.x - 12, cy + pt.y - 12, 12, 24);
-    ctx.fillStyle = wallRight;
-    ctx.fillRect(cx + pt.x, cy + pt.y - 12, 12, 24);
-  });
-
-  ctx.fillStyle = wallLeft;
-  ctx.fillRect(cx - 32, cy - 28, 32, 52);
-  ctx.fillStyle = wallRight;
-  ctx.fillRect(cx, cy - 28, 32, 52);
-  ctx.fillStyle = style.roofBlue;
-  ctx.beginPath();
-  ctx.moveTo(cx - 36, cy - 28); ctx.lineTo(cx, cy - 54); ctx.lineTo(cx + 36, cy - 28);
-  ctx.closePath();
-  ctx.fill();
-
-  ctx.fillStyle = '#fff';
-  ctx.font = 'bold 11px sans-serif';
-  ctx.fillText('Keep Lv.' + STATE.buildings.keep + ' (' + (isWood ? 'Wood' : 'Stone') + ')', cx, cy + 38);
-
-  const fireCoords = new Array({ x: cx, y: cy - 20 }, { x: cx - 120, y: cy - 50 }, { x: cx + 120, y: cy - 50 }, { x: cx, y: cy + 110 }, { x: cx - 55, y: cy + 45 });
-  STATE.fires.forEach(function(f, idx) {
-    const pt = fireCoords[idx % fireCoords.length];
-    drawAnimatedFireAndSmoke(ctx, pt.x, pt.y, 1.0);
-  });
-}
-
-const BUILDING_SPECS = new Array(
-  { key: 'keep', name: 'Castle Keep', maxLvl: 10, effect: '+10% Build Speed per level (Wood Lv.1-2 -> Stone Lv.3+)', req: 'Always Unlocked' },
-  { key: 'barracks', name: 'Barracks', maxLvl: 15, effect: '+15% Recruitment Speed & Unlocks Mead/Horror Tiers', req: 'Always Unlocked' },
-  { key: 'farmhouse', name: 'Farmhouse', maxLvl: 15, effect: '+250 Food/hr per level (Early Food)', req: 'Lv.1 - Lv.39' },
-  { key: 'granary', name: 'Granary', maxLvl: 30, effect: '+950 Food/hr per level (Starts Lv.1 at Player Lv.40)', req: 'Player Lv.40+' },
-  { key: 'brewery', name: 'Mead Brewery', maxLvl: 20, effect: '+1,400 Mead/hr per level', req: 'Player Lv.70 Leg. 1' },
-  { key: 'apiary', name: 'Apiary (Honey)', maxLvl: 20, effect: '+1,200 Honey/hr per level', req: 'Player Lv.70 Leg. 1' },
-  { key: 'constructionYard', name: 'Construction Yard', maxLvl: 10, effect: 'Unlocks 3 Build-Item Slots on every building', req: 'Always Unlocked' },
-  { key: 'fireStation', name: 'Fire Station', maxLvl: 10, effect: '-10% Fire Damage per level when defeated', req: 'Always Unlocked' },
-  { key: 'stables', name: 'Stables', maxLvl: 5, effect: '+60% Horse Travel Speed per level', req: 'Always Unlocked' },
-  { key: 'watchtower', name: 'Watchtower', maxLvl: 10, effect: '+20% Earlier Incoming Attack Detection per level', req: 'Always Unlocked' },
-  { key: 'drillGround', name: 'Drill Ground', maxLvl: 10, effect: '+25% Troop Training Queue & Speed', req: 'Always Unlocked' },
-  { key: 'hallOfLegends', name: 'Hall of Legends', maxLvl: 550, effect: 'Unlocks +2 Attack Waves & Commander/Castellan Skills', req: 'Player Lv.70' }
-);
-
-const BUILD_ITEMS_POOL = new Array(
-  { slot: 'appearance', name: 'Wintertide Citadel Look (+20% Courtyard)' },
-  { slot: 'primary', name: 'Relic Food & Mead Production Item (+1,500/hr)' },
-  { slot: 'secondary', name: 'Master Garrison Capacity Item (+250 Troops)' }
-);
-
-function openBuildAndYardModal() {
-  const ui = makeModalBox('build-modal', 'Castle Buildings & Construction Yard', 430);
-
-  const yardBox = document.createElement('div');
-  Object.assign(yardBox.style, { background: '#ead7b7', border: '1.5px solid #9c763e', borderRadius: '8px', padding: '9px', marginBottom: '10px' });
-  const yardTitle = document.createElement('strong');
-  yardTitle.textContent = 'Construction Yard - 3 Build-Item Slots (Keep)';
-  const yardDesc = document.createElement('div');
-  yardDesc.style.fontSize = '11px';
-  yardDesc.style.margin = '4px 0';
-  yardDesc.textContent = '1. ' + STATE.buildItemsEquipped.keep.appearance + ' | 2. ' + STATE.buildItemsEquipped.keep.primary + ' | 3. ' + STATE.buildItemsEquipped.keep.secondary;
-
-  const applyItemsBtn = document.createElement('button');
-  applyItemsBtn.textContent = 'Equip All 3 Relic Build Items';
-  Object.assign(applyItemsBtn.style, { background: '#7c3aed', color: '#fff', border: 'none', padding: '6px 10px', borderRadius: '5px', fontSize: '11px', fontWeight: 'bold' });
-  applyItemsBtn.onclick = function() {
-    STATE.buildItemsEquipped.keep = {
-      appearance: BUILD_ITEMS_POOL[0].name,
-      primary: BUILD_ITEMS_POOL[1].name,
-      secondary: BUILD_ITEMS_POOL[2].name
-    };
-    showToast('Equipped all 3 Build Items via Construction Yard!');
-    openBuildAndYardModal();
   };
-  yardBox.appendChild(yardTitle);
-  yardBox.appendChild(yardDesc);
-  yardBox.appendChild(applyItemsBtn);
-  ui.box.appendChild(yardBox);
 
-  BUILDING_SPECS.forEach(function(b) {
-    const curLvl = STATE.buildings[b.key] || 0;
-    const row = document.createElement('div');
-    Object.assign(row.style, { display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#fff8eb', border: '1px solid #c29b61', borderRadius: '6px', padding: '7px 9px', marginBottom: '5px' });
-    const info = document.createElement('div');
-    info.style.fontSize = '11.5px';
-    info.textContent = b.name + ' (Lv.' + curLvl + '/' + b.maxLvl + ') - ' + b.effect + ' [' + b.req + ']';
-    const upBtn = document.createElement('button');
-    upBtn.textContent = curLvl >= b.maxLvl ? 'MAX' : 'Upgrade';
-    upBtn.disabled = curLvl >= b.maxLvl;
-    Object.assign(upBtn.style, { background: curLvl >= b.maxLvl ? '#6b7280' : '#16a34a', color: '#fff', border: 'none', padding: '6px 10px', borderRadius: '5px', fontSize: '11px', fontWeight: 'bold' });
-    upBtn.onclick = function() {
-      const cost = (curLvl + 1) * 5000;
-      if (cost > STATE.resources.wood || cost > STATE.resources.stone) return showToast('Need ' + cost.toLocaleString() + ' Wood & Stone!');
-      STATE.resources.wood -= cost;
-      STATE.resources.stone -= cost;
-      STATE.buildings[b.key] = curLvl + 1;
-      if (b.key === 'keep' && STATE.mapEntities[0]) STATE.mapEntities[0].level = STATE.buildings.keep;
-      showToast(b.name + ' upgraded to Level ' + STATE.buildings[b.key] + '!');
-      openBuildAndYardModal();
-    };
-    row.appendChild(info);
-    row.appendChild(upBtn);
+  window.openItemRadialMenu = function(item) {
+    const ui = makeModalBox('item-radial-modal', item.label + ' (' + item.w + 'x' + item.h + ')', 360);
+    const moveBtn = document.createElement('button'); moveBtn.textContent = '🛠️ Move / Rotate on Grounds';
+    Object.assign(moveBtn.style, { width: '100%', background: '#2563eb', color: '#fff', border: 'none', padding: '9px', borderRadius: '6px', fontWeight: 'bold', marginBottom: '6px' });
+    moveBtn.onclick = function() { ui.modal.remove(); GRID_CONFIG.draggingItem = item; GRID_CONFIG.origGx = item.gx; GRID_CONFIG.origGy = item.gy; GRID_CONFIG.origW = item.w; GRID_CONFIG.origH = item.h; showRelocateActionBar(item); };
+
+    const infoBtn = document.createElement('button'); infoBtn.textContent = item.key === 'tribute_def_spring' ? 'ℹ️ Building Info & Gift Tribute (' + STATE.tributeMonument.level + '% / 10%)' : 'ℹ️ Building Info & Stats';
+    Object.assign(infoBtn.style, { width: '100%', background: '#d97706', color: '#fff', border: 'none', padding: '9px', borderRadius: '6px', fontWeight: 'bold', marginBottom: '6px' });
+    infoBtn.onclick = function() { ui.modal.remove(); if (item.key === 'tribute_def_spring') window.openTributeMonumentModal(); else showToast(item.label + ' (' + item.w + 'x' + item.h + ')'); };
+    ui.box.appendChild(moveBtn); ui.box.appendChild(infoBtn);
+
+    if (item.isDec) {
+      const storeBtn = document.createElement('button'); storeBtn.textContent = '📦 Store in Castle Inventory';
+      Object.assign(storeBtn.style, { width: '100%', background: '#57534e', color: '#fff', border: 'none', padding: '9px', borderRadius: '6px', fontWeight: 'bold' });
+      storeBtn.onclick = function() { STATE.storedDecorations.push(item); STATE.castleGridItems = STATE.castleGridItems.filter(function(x) { return x.id !== item.id; }); ui.modal.remove(); showToast('Stored ' + item.label + '!'); };
+      ui.box.appendChild(storeBtn);
+    }
+  };
+
+  function calcBuildDurationSec(targetLv) { return Math.round(120 * Math.pow(2.1, Math.max(0, targetLv - 1))); }
+  function calcRubySkipCost(remSec) { return 240 >= remSec ? 0 : Math.max(1, Math.ceil(remSec / 12)); }
+
+  function finishActiveConstruction() {
+    const ac = STATE.activeConstruction;
+    if (!ac) return;
+    STATE.buildings[ac.key] = ac.targetLv;
+    STATE.playerLevel = Math.min(70, STATE.playerLevel + 4);
+    const lbl = document.getElementById('hud-lvl-badge');
+    if (lbl) lbl.textContent = STATE.playerLevel + ' | ' + (STATE.playerLevel >= 70 ? 1 : 0);
+    if (ac.key === 'keep' && STATE.mapEntities[0]) STATE.mapEntities[0].level = ac.targetLv;
+    addOrUpdateBuildingOnGrid(ac.key, ac.shortLabel);
+    STATE.activeConstruction = null;
+    showToast('🎉 ' + ac.name + ' reached Lv.' + ac.targetLv + '! Account Lv.' + STATE.playerLevel);
+  }
+
+  window.openActiveConstructionModal = function() {
+    const ac = STATE.activeConstruction;
+    if (!ac) return window.openBuildAndYardModal();
+    const remSec = Math.max(0, Math.ceil((ac.endAt - Date.now()) / 1000));
+    if (0 >= remSec) return finishActiveConstruction();
+
+    const ui = makeModalBox('construct-skip-modal', '🏗️ Building: ' + ac.name + ' -> Lv.' + ac.targetLv, 430);
+    const statusBox = document.createElement('div');
+    Object.assign(statusBox.style, { background: '#fef3c7', border: '1.5px solid #d97706', borderRadius: '8px', padding: '9px', marginBottom: '9px', fontSize: '12px', fontWeight: 'bold' });
+    statusBox.textContent = 'Time Remaining: ' + remSec + 's | Alliance Help: ' + ac.allyHelps + ' / 5 (-10% per ally)';
+    ui.box.appendChild(statusBox);
+
+    const helpBtn = document.createElement('button');
