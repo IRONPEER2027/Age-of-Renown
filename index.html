@@ -46,24 +46,6 @@
       <span id="loading-bar-text">Loading game elements 1 / 100</span>
     </div>
   </div>
-  <script>
-    (function() {
-      var p = 1;
-      var t = setInterval(function() {
-        p += 5;
-        if (p >= 100) { p = 100; clearInterval(t); setTimeout(function() { var s = document.getElementById('loading-screen'); if (s) s.remove(); }, 250); }
-        var f = document.getElementById('loading-bar-fill'), tx = document.getElementById('loading-bar-text');
-        if (f) f.style.width = p + '%';
-        if (tx) tx.textContent = 'Loading game elements ' + p + ' / 100';
-      }, 70);
-    })();
-    function toggleDock(id) {
-      ['equip-dock', 'comps-dock'].forEach(function(d) {
-        var el = document.getElementById(d);
-        if (el) { if (d === id) el.classList.toggle('open'); else el.classList.remove('open'); }
-      });
-    }
-  </script>
 
   <div id="top-hud">
     <div class="hud-row">
@@ -119,6 +101,27 @@
     <button class="nav-btn" onclick="openMessagesInboxModal()">✉️ Mail</button>
   </div>
 
-  <script src="game.js"></script>
-</body>
-</html>
+  <script>
+    (function() {
+      var p = 1;
+      var t = setInterval(function() {
+        p += 5;
+        if (p >= 100) { p = 100; clearInterval(t); setTimeout(function() { var s = document.getElementById('loading-screen'); if (s) s.remove(); }, 220); }
+        var f = document.getElementById('loading-bar-fill'), tx = document.getElementById('loading-bar-text');
+        if (f) f.style.width = p + '%';
+        if (tx) tx.textContent = 'Loading game elements ' + p + ' / 100';
+      }, 65);
+    })();
+
+    function toggleDock(id) {
+      ['equip-dock', 'comps-dock'].forEach(function(d) {
+        var el = document.getElementById(d);
+        if (el) { if (d === id) el.classList.toggle('open'); else el.classList.remove('open'); }
+      });
+    }
+
+    var BUILDINGS = {
+      keep:            { cat: 'civil', icon: '🏰', w: 6, h: 6, label: 'Keep (Courtyard)', reqLv: 1, maxLv: 10, roof: '#28527a', baseStat: 100, unit: '% Courtyard & Cap', perLv: 25, desc: 'Main castle stronghold with built-in inner courtyard.' },
+      woodcutter:      { cat: 'civil', icon: '🪓', w: 5, h: 5, label: 'Woodcutter', reqLv: 1, maxLv: 15, roof: '#78350f', baseStat: 120, unit: ' Wood/hr', perLv: 85, desc: 'Chops timber for upgrades. First 3 run at 100% workload.' },
+      stoneQuarry:     { cat: 'civil', icon: '⛏️', w: 5, h: 5, label: 'Stone Quarry', reqLv: 1, maxLv: 15, roof: '#475569', baseStat: 110, unit: ' Stone/hr', perLv: 80, desc: 'Quarries dressed stone. First 3 run at 100% workload.' },
+      farmhouse:       { cat: 'civil', icon: '🌾', w: 5, h: 5, label: 'Farmhouse', reqLv: 1, maxLv: 15, roof: '#ca8a04', baseStat: 150, unit: ' Food/hr', perLv: 110, desc: 'Produces food to feed troops. First 3 run at 100% workload.' },
