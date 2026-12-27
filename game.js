@@ -57,24 +57,15 @@
     storedDecorations: [],
     tributeMonument: { name: 'Exalted Crimson Spring (Defense Monument)', size: '5x10', level: 0, maxLevel: 10, xp: 0, xpPerLevel: 1000, basePo: 4100 },
     generals: [
-      {
-        id: 'gen_kaelen', name: 'Kaelen the Storm-Breaker (Male • Tizi + Toril)',
-        look: 'Twin-axe crimson & obsidian warlord in horned dragon-scale plate',
-        level: 1, xp: 0, maxXp: 5000, stars: 1,
-        perk: '+50% Melee Atk, +45% Ranged Atk, Up to +90% Troop Courtyard Capacity | FINAL ASSAULT: +2,900'
-      },
-      {
-        id: 'gen_aurelia', name: 'Lady Aurelia the Sun-Shield (Female • Leo + Horatio)',
-        look: 'Gilded sun-crest valkyrie in sapphire & white-gold armor with tower shield',
-        level: 1, xp: 0, maxXp: 5000, stars: 1,
-        perk: '+55% Ranged & Melee Def, +40% Wall/Gate, Up to +90% Troop Courtyard Capacity | SOLAR BASTION: +2,900'
-      },
-      {
-        id: 'gen_valeria', name: 'Crimson Veil Valeria',
-        look: 'Crimson hooded spear-maiden before shadow dragon',
-        level: 90, xp: 24000, maxXp: 25000, stars: 5,
-        perk: '+65% Ranged & Melee Assault + Dragon Fury'
-      }
+      { id: 'gen_valeria', name: 'Crimson Veil Valeria', look: 'Crimson hooded spear-maiden', level: 90, xp: 24000, maxXp: 25000, stars: 5, perk: '+65% Ranged & Melee Assault + Dragon Fury' },
+      { id: 'gen_toril',   name: 'Storm-Lord Toril',    look: 'Thunder-forged viking warlord', level: 85, xp: 18000, maxXp: 25000, stars: 5, perk: '+60% Flank Assault & +2,500 Final Assault' },
+      { id: 'gen_tizi',    name: 'Shadow-Blade Tizi',   look: 'Obsidian assassin twin-daggers', level: 80, xp: 15000, maxXp: 25000, stars: 5, perk: '+55% Melee Assault & +45% Courtyard Damage' },
+      { id: 'gen_horatio', name: 'Sun-Warden Horatio',  look: 'Golden legion shield-commander', level: 85, xp: 21000, maxXp: 25000, stars: 5, perk: '+60% Wall & Gate Defense + Courtyard Hold' },
+      { id: 'gen_leo',     name: 'Iron-Marshal Leo',    look: 'Lion-crest heavy plate general', level: 80, xp: 16000, maxXp: 25000, stars: 5, perk: '+55% Ranged & Melee Defender Strength' },
+      { id: 'gen_aric',    name: 'Vanguard Aric',       look: 'Steel plate paladin', level: 46, xp: 12000, maxXp: 20000, stars: 4, perk: '+45% Melee Attack & +20% Courtyard Damage' },
+      { id: 'gen_lyra',    name: 'Lady Lyra of Vale',   look: 'Emerald ranger cloak & longbow', level: 60, xp: 8500, maxXp: 20000, stars: 4, perk: '+48% Ranged Attack & -25% Enemy Wall Bonus' },
+      { id: 'gen_vesper',  name: 'Archon Vesper',       look: 'Obsidian citadel warden', level: 80, xp: 19000, maxXp: 25000, stars: 5, perk: '+55% Defender Strength & +30% Moat Protection' },
+      { id: 'gen_freya',   name: 'Frost-Queen Freya',   look: 'Glacial crown ice-valkyrie', level: 70, xp: 10000, maxXp: 20000, stars: 4, perk: '+50% Moat & Ice Realm Defense + Courtyard Cap' }
     ],
     commanders: [
       { name: 'Gold Gacha Sovereign Commander (MAX 360%)', stats: '360% Full Cap Power | +2 Waves | +120% Courtyard | +95% Flanks | 28k PvP Army Cap' },
