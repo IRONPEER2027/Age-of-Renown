@@ -48,6 +48,25 @@
   <div id="equip-dock" class="vertical-dock" style="left: 28%;"><div class="dock-item" onclick="toggleDock('equip-dock'); openEquipmentHubModal('relicus')">⚙️ Relicus</div><div class="dock-item" onclick="toggleDock('equip-dock'); openEquipmentHubModal('inn')">🥁 Generals' Inn</div><div class="dock-item" onclick="toggleDock('equip-dock'); openEquipmentHubModal('generals')">🪖 Generals</div><div class="dock-item" onclick="toggleDock('equip-dock'); openEquipmentHubModal('commanders')">👑 Equipment</div><div class="dock-item" onclick="toggleDock('equip-dock'); openCoatOfArmsModal()">🛡️ Coat of Arms</div><div class="dock-item" onclick="toggleDock('equip-dock'); openHeirloomVaultModal()">🏛️ Heirloom Vault</div></div>
   <div id="comps-dock" class="vertical-dock" style="right: 26%;"><div class="dock-item" onclick="toggleDock('comps-dock'); openCollectorFestivalModal()">🎪 15d Festival</div><div class="dock-item" onclick="toggleDock('comps-dock'); openAdChampionshipModal()">📺 Ad Championship</div><div class="dock-item" onclick="toggleDock('comps-dock'); openNewRenownCompModal()">👑 Renown Clash</div><div class="dock-item" onclick="toggleDock('comps-dock'); openKingdomDerbyModal()">🏇 Kingdom Derby</div><div class="dock-item" onclick="toggleDock('comps-dock'); openAllianceMineDigModal()">⛏️ Royal Mine Dig</div><div class="dock-item" onclick="toggleDock('comps-dock'); openHorseRaceHubModal()">🐎 1v1 Horse Stables</div><div class="dock-item" onclick="toggleDock('comps-dock'); openGrandTournamentModal()">🏆 Grand Tourney</div><div class="dock-item" onclick="toggleDock('comps-dock'); openStormIslandsModal()">⚓ Tempest Isles</div><div class="dock-item" onclick="toggleDock('comps-dock'); openCompDetail('shogun')">⛩️ Shogunate Siege</div><div class="dock-item" onclick="toggleDock('comps-dock'); openCompDetail('steppe')">🏹 Steppe Horde</div><div class="dock-item" onclick="toggleDock('comps-dock'); openCompDetail('blitz')">⚡ Blitz Realm</div><div class="dock-item" onclick="toggleDock('comps-dock'); openCompDetail('reaper')">💀 Zero-Loss PvP</div></div>
   <div id="bottom-bar"><button class="nav-btn" onclick="setViewMode('castle')">🏰 Castle</button><button class="nav-btn" onclick="openBuildAndYardModal('civil')">🔨 Build</button><button class="nav-btn" onclick="toggleDock('equip-dock')">🛡️ Equip</button><button class="nav-btn" onclick="openArmyAndHospitalModal('troops')">⚔️ Army</button><button class="nav-btn" onclick="toggleDock('comps-dock')">🏆 Comps</button><button class="nav-btn" onclick="openAllianceAndFeastModal()">👑 Ally</button><button class="nav-btn" onclick="openMessagesInboxModal()">✉️ Mail</button></div>
+    <script>
+    (function() {
+      var p = 1;
+      var t = setInterval(function() {
+        p += 5;
+        if (p >= 100) { p = 100; clearInterval(t); setTimeout(function() { var s = document.getElementById('loading-screen'); if (s) s.remove(); }, 200); }
+        var f = document.getElementById('loading-bar-fill'), tx = document.getElementById('loading-bar-text');
+        if (f) f.style.width = p + '%';
+        if (tx) tx.textContent = 'Loading game elements ' + p + ' / 100';
+      }, 65);
+    })();
+    function toggleDock(id) {
+      ['equip-dock', 'comps-dock'].forEach(function(d) {
+        var el = document.getElementById(d);
+        if (el) { if (d === id) el.classList.toggle('open'); else el.classList.remove('open'); }
+      });
+    }
+  </script>
   <script src="game.js"></script>
 </body>
 </html>
+
