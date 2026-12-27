@@ -291,3 +291,92 @@
       return;
     }
     Object.keys(BUILDING_FOOTPRINTS).forEach(function(key) {
+      var fp = BUILDING_FOOTPRINTS[key]; if (fp.cat !== activeCat) return;
+      var cur = STATE.buildings[key] || 0, locked = (fp.reqLv > STATE.playerLevel);
+      var card = document.createElement('div'); Object.assign(card.style, { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', background: locked ? '#e5e7eb' : '#fff8eb', border: '1.5px solid #c29b61', borderRadius: '8px', padding: '7px 8px', marginBottom: '6px' });
+      var pic = document.createElement('div'); Object.assign(pic.style, { width: '48px', height: '48px', background: fp.roof, borderRadius: '7px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '24px', flexShrink: '0' }); pic.textContent = fp.icon; pic.onclick = function() { window.openBuildingInfoPopup(key); };
+      var mid = document.createElement('div'); Object.assign(mid.style, { flex: '1', fontSize: '11px', fontWeight: 'bold' }); mid.textContent = fp.label + ' [Lv.' + cur + '/' + fp.maxLv + '] (' + fp.w + 'x' + fp.h + ')' + (locked ? ' Lv.' + fp.reqLv : '');
+      var btn = document.createElement('button'); btn.textContent = locked ? 'Lock' : 'Build'; btn.disabled = locked || cur >= fp.maxLv; Object.assign(btn.style, { background: locked ? '#6b7280' : '#16a34a', color: '#fff', border: 'none', padding: '10px 13px', borderRadius: '6px', fontSize: '12px', fontWeight: 'bold' });
+      btn.onclick = function() { STATE.activeConstruction = { isDec: false, key: key, name: fp.label, shortLabel: fp.label, targetLv: cur + 1, endAt: Date.now() + 120000 }; ui.modal.remove(); STATE.viewMode = 'castle'; };
+      card.appendChild(pic); card.appendChild(mid); card.appendChild(btn); ui.box.appendChild(card);
+    });
+  };
+  window.openWebshopDecorationsModal = function() {
+    var ui = makeModalBox('webshop-decs-modal', 'Royal Webshop (14d Sale)', 435);
+    [{ id: 'tribute_def_spring', size: '5x10', name: 'Exalted Crimson Spring (0%->10% Def)', po: 4100 }, { id: 'dec_20x20_food', size: '20x20', name: 'Sovereign Harvest Citadel (+25% Food)', po: 12500 }, { id: 'dec_5x10_warlord', size: '5x10', name: 'Crimson Warlord Obelisk (+5% Atk)', po: 5000 }].forEach(function(d) {
+      var row = document.createElement('div'); Object.assign(row.style, { display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#fff8eb', border: '1px solid #c29b61', borderRadius: '6px', padding: '7px 9px', marginBottom: '5px', fontSize: '11px', fontWeight: 'bold' });
+      row.textContent = '[' + d.size + '] ' + d.name + ' (+' + d.po.toLocaleString() + ' PO)';
+      var btn = document.createElement('button'); btn.textContent = '10,000 Rubies'; Object.assign(btn.style, { background: '#7c3aed', color: '#fff', border: 'none', padding: '6px 10px', borderRadius: '5px', fontWeight: 'bold' });
+      btn.onclick = function() { placeDecorationOnGrid(d); ui.modal.remove(); STATE.viewMode = 'castle'; };
+      row.appendChild(btn); ui.box.appendChild(row);
+    });
+  };
+  window.openEquipmentHubModal = function(tab) {
+    var ui = makeModalBox('equip-modal', "Relicus, Generals' Inn, Generals & Equipment", 435);
+    if (tab === 'generals') { STATE.generals.forEach(function(g) { var c = document.createElement('div'); Object.assign(c.style, { background: '#fff8eb', border: '1.5px solid #c29b61', borderRadius: '7px', padding: '8px', marginBottom: '6px', fontSize: '11px', fontWeight: 'bold' }); c.textContent = g.name + ' [Lv.' + g.level + ' | ' + g.stars + ' Stars] - ' + g.perk; ui.box.appendChild(c); }); }
+    else { STATE.commanders.concat(STATE.castellans).forEach(function(eq) { var r = document.createElement('div'); Object.assign(r.style, { background: '#fff8eb', border: '1px solid #c29b61', borderRadius: '6px', padding: '7px 9px', marginBottom: '5px', fontSize: '11px', fontWeight: 'bold' }); r.textContent = eq.name + ' - ' + eq.stats; ui.box.appendChild(r); }); }
+  };
+  window.openCollectorFestivalModal = function() { showToast('15-Day Collector Festival (5 Rotating Themes)'); };
+  window.openAdChampionshipModal = function() { showToast('7-Day Ad Championship (Starts Day After Grand Tournament)'); };
+  window.openNewRenownCompModal = function() { showToast('Renown Clash (500 Rubies + 500 Ducats)'); };
+  window.openKingdomDerbyModal = function() { showToast('Kingdom Derby League (12d Run / 4d Cooldown)'); };
+  window.openAllianceMineDigModal = function() { showToast('Royal Mine-Shaft Dig (3 Free + 3 Buy/Day)'); };
+  window.openHorseRaceHubModal = function() { showToast('1v1 Dirt-Road Horse & Cart Wager Race'); };
+  window.openGrandTournamentModal = function() { showToast('Grand Tournament (7d)'); };
+  window.openStormIslandsModal = function() { showToast('Tempest Isles (14d) & Aquamarine Shop'); };
+  window.openCompDetail = function(k) { showToast('Launched ' + k.toUpperCase() + ' march!'); };
+  window.openAllianceAndFeastModal = function() { window.openAllianceMineDigModal(); };
+  window.openCoatOfArmsModal = function() { showToast('Coat of Arms Designer'); };
+  window.openHeirloomVaultModal = function() { showToast('Heirloom Vault'); };
+  window.openMessagesInboxModal = function() { showToast('Kingdom Inbox'); };
+  window.goToRealmMap = function(realmKey, btnEl) { STATE.currentRealm = realmKey; STATE.viewMode = 'map'; document.querySelectorAll('.realm-btn').forEach(function(b) { b.classList.remove('active'); }); if (btnEl) btnEl.classList.add('active'); };
+  window.setViewMode = function(mode) { STATE.viewMode = mode; };
+  window.cycleTimeOfDay = function() { STATE.timeOfDay = STATE.timeOfDay === 'day' ? 'dusk' : (STATE.timeOfDay === 'dusk' ? 'night' : 'day'); showToast('Lighting: ' + STATE.timeOfDay.toUpperCase()); };
+  var REALM_STYLES = { green: { base: '#3d6b28', water: '#1d4ed8' }, ice: { base: '#cbd5e1', water: '#0284c7' }, sands: { base: '#d9a74a', water: '#0ea5e9' }, fire: { base: '#27272a', water: '#ea580c' }, storm: { base: '#0c4a6e', water: '#0369a1' } };
+  window.addEventListener('DOMContentLoaded', function() {
+    var canvas = document.getElementById('game-canvas'), ctx = canvas.getContext('2d');
+    function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+    window.addEventListener('resize', resize); resize();
+    canvas.addEventListener('click', function(e) {
+      var cx = canvas.width / 2, cy = canvas.height / 2 + 25, gridPx = 240, ox = cx - 120, oy = cy - 75;
+      if (STATE.viewMode === 'map') { STATE.viewMode = 'castle'; return; }
+      if (e.clientY >= cy - 135 && cy - 85 >= e.clientY) { if (cx - 48 > e.clientX) toggleDock('comps-dock'); else if (e.clientX > cx + 48) window.openWebshopDecorationsModal(); else window.cycleTimeOfDay(); return; }
+      if (e.clientX >= ox && (ox + gridPx) >= e.clientX && e.clientY >= oy && (oy + gridPx) >= e.clientY) { if (STATE.activeConstruction) window.openActiveConstructionModal(); else window.openBuildAndYardModal('civil'); }
+    });
+    function loop() {
+      var style = REALM_STYLES[STATE.currentRealm] || REALM_STYLES.green, isNight = (STATE.timeOfDay === 'night'), isDusk = (STATE.timeOfDay === 'dusk');
+      ctx.fillStyle = style.base; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      var cx = canvas.width / 2, cy = canvas.height / 2 + 25, gridPx = 240, ox = cx - 120, oy = cy - 75;
+      if (STATE.viewMode === 'castle') {
+        ctx.fillStyle = '#7c3aed'; ctx.fillRect(cx - 150, cy - 125, 96, 32);
+        ctx.fillStyle = isNight ? '#1e3a8a' : (isDusk ? '#c2410c' : '#0284c7'); ctx.fillRect(cx - 46, cy - 125, 92, 32);
+        ctx.fillStyle = '#b45309'; ctx.fillRect(cx + 54, cy - 125, 96, 32);
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 9.5px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('Comp Pavilion', cx - 102, cy - 105); ctx.fillText(isNight ? 'Night' : (isDusk ? 'Dusk' : 'Day'), cx, cy - 105); ctx.fillText('Webshop', cx + 102, cy - 105);
+        ctx.fillStyle = style.water; ctx.fillRect(ox - 16, oy - 16, gridPx + 32, gridPx + 32);
+        ctx.fillStyle = '#78350f'; ctx.fillRect(cx - 16, oy + gridPx + 2, 32, 16);
+        var isWood = (2 >= STATE.buildings.keep);
+        ctx.fillStyle = isWood ? '#715335' : '#64748b'; ctx.fillRect(ox, oy, gridPx, gridPx);
+        ctx.strokeStyle = isWood ? '#9e6b3b' : '#cbd5e1'; ctx.lineWidth = isWood ? 8 : 11; ctx.strokeRect(ox - 4, oy - 4, gridPx + 8, gridPx + 8);
+        STATE.castleGridItems.forEach(function(it) {
+          var rx = ox + it.gx * 6, ry = oy + it.gy * 6, rw = it.w * 6, rh = it.h * 6;
+          ctx.fillStyle = it.isDec ? '#4c1d95' : (isWood ? '#855830' : '#78716c'); ctx.fillRect(rx, ry, rw, rh);
+          ctx.fillStyle = it.roof || '#28527a'; ctx.fillRect(rx + 2, ry + 2, rw - 4, rh - 5);
+          ctx.fillStyle = '#fff'; ctx.font = 'bold 8px sans-serif'; ctx.fillText(it.label, rx + rw / 2, ry + rh / 2 + 3);
+        });
+        if (STATE.activeConstruction) {
+          var remSec = Math.max(0, Math.ceil((STATE.activeConstruction.endAt - Date.now()) / 1000));
+          if (0 >= remSec) finishActiveConstruction();
+          else { ctx.fillStyle = 'rgba(15,23,42,0.92)'; ctx.fillRect(cx - 105, cy + 148, 210, 34); ctx.fillStyle = '#fde68a'; ctx.font = 'bold 10px sans-serif'; ctx.fillText(STATE.activeConstruction.name + ' (' + remSec + 's) - Tap Castle', cx, cy + 168); }
+        }
+      } else {
+        ctx.fillStyle = style.water; ctx.fillRect(cx - 34, cy - 34, 68, 60); ctx.fillStyle = '#855830'; ctx.fillRect(cx - 24, cy - 24, 48, 40); ctx.fillStyle = '#28527a'; ctx.fillRect(cx - 18, cy - 18, 36, 26);
+        ctx.fillStyle = '#fde68a'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Sir G of Maltby (Lv.' + STATE.buildings.keep + ') - Tap to Enter', cx, cy + 40);
+      }
+      if (isDusk) { ctx.fillStyle = 'rgba(194,65,12,0.22)'; ctx.fillRect(0, 0, canvas.width, canvas.height); }
+      else if (isNight) { ctx.fillStyle = 'rgba(10,18,42,0.48)'; ctx.fillRect(0, 0, canvas.width, canvas.height); }
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  });
+})();
