@@ -8,7 +8,7 @@
     document.body.appendChild(d);
   };
 
-  var SECURITY = { lastUiActionAt: 0, lastTauntAt: 0, minHumanTapMs: 120, minHumanTauntGapMs: 4500 };
+  var SECURITY = { lastUiActionAt: 0, lastTauntAt: 0, minHumanTapMs: 100, minHumanTauntGapMs: 4500 };
 
   function guardHumanAction(isTauntOrMarch) {
     var now = Date.now();
@@ -26,264 +26,45 @@
   }
 
   var BUILDING_FOOTPRINTS = {
-    keep:              { w: 6, h: 6,  label: 'Keep (Courtyard)', reqLv: 1,  maxLv: 10, roof: '#28527a' },
-    guardhouse:        { w: 6, h: 6,  label: 'Guardhouse',       reqLv: 1,  maxLv: 10, roof: '#3b4252' },
-    barracks:          { w: 6, h: 6,  label: 'War Acad.',        reqLv: 1,  maxLv: 15, roof: '#7f1d1d' },
-    hallOfLegends:     { w: 5, h: 6,  label: 'Legends',          reqLv: 70, maxLv: 8,  roof: '#b45309' },
-    defenseWorkshop:   { w: 6, h: 10, label: 'Def Wk',           reqLv: 12, maxLv: 10, roof: '#1e3a8a' },
-    siegeWorkshop:     { w: 6, h: 10, label: 'Siege Wk',         reqLv: 10, maxLv: 10, roof: '#7c2d12' },
-    relicConservatory: { w: 5, h: 10, label: 'Conserv.',         reqLv: 45, maxLv: 20, roof: '#065f46' },
-    relicGreenhouse:   { w: 5, h: 10, label: 'Greenhouse',       reqLv: 45, maxLv: 20, roof: '#15803d' },
-    drillGround:       { w: 5, h: 10, label: 'Drill Grd',        reqLv: 8,  maxLv: 10, roof: '#9a3412' },
-    hospital:          { w: 5, h: 10, label: 'Hospital',         reqLv: 8,  maxLv: 10, roof: '#e2e8f0' },
-    stables:           { w: 6, h: 8,  label: 'Stables',          reqLv: 6,  maxLv: 10, roof: '#92400e' },
-    watchtower:        { w: 5, h: 5,  label: 'Watchtower',       reqLv: 5,  maxLv: 10, roof: '#1e40af' },
-    farmhouse:         { w: 5, h: 5,  label: 'Homestead',        reqLv: 1,  maxLv: 15, roof: '#ca8a04' },
-    granary:           { w: 5, h: 5,  label: 'Granary',          reqLv: 40, maxLv: 30, roof: '#d97706' },
-    brewery:           { w: 5, h: 5,  label: 'Mead Hall',        reqLv: 70, maxLv: 20, roof: '#b45309' },
-    apiary:            { w: 5, h: 5,  label: 'Aviary',           reqLv: 70, maxLv: 20, roof: '#eab308' },
-    woodcutter:        { w: 5, h: 5,  label: 'Timber',           reqLv: 1,  maxLv: 15, roof: '#78350f' },
-    stoneQuarry:       { w: 5, h: 5,  label: 'Quarry',           reqLv: 3,  maxLv: 15, roof: '#475569' },
-    fireStation:       { w: 5, h: 5,  label: 'FireWatch',        reqLv: 15, maxLv: 10, roof: '#b91c1c' },
-    constructionYard:  { w: 10, h: 10, label: 'SiegeYard',       reqLv: 20, maxLv: 10, roof: '#334155' }
+    keep:              { cat: 'civil', icon: '🏰', w: 6, h: 6,  label: 'Keep (Courtyard)', reqLv: 1,  maxLv: 10, roof: '#28527a', baseStat: 100, unit: '% Courtyard & Storage Cap', perLv: 25, desc: 'Main castle stronghold with built-in inner courtyard, resource vault, and construction speed.' },
+    woodcutter:        { cat: 'civil', icon: '🪓', w: 5, h: 5,  label: 'Woodcutter',       reqLv: 1,  maxLv: 15, roof: '#78350f', baseStat: 120, unit: ' Wood / hr (100% Workload)', perLv: 85, desc: 'Chops timber for castle upgrades. First 3 Woodcutters run at 100% workload.' },
+    stoneQuarry:       { cat: 'civil', icon: '⛏️', w: 5, h: 5,  label: 'Stone Quarry',     reqLv: 1,  maxLv: 15, roof: '#475569', baseStat: 110, unit: ' Stone / hr (100% Workload)', perLv: 80, desc: 'Quarries dressed stone for fortifications and towers. First 3 run at 100% workload.' },
+    farmhouse:         { cat: 'civil', icon: '🌾', w: 5, h: 5,  label: 'Farmhouse',        reqLv: 1,  maxLv: 15, roof: '#ca8a04', baseStat: 150, unit: ' Food / hr (100% Workload)', perLv: 110, desc: 'Produces bread & grain to feed your garrison. First 3 Farmhouses run at 100% workload.' },
+    dwelling:          { cat: 'civil', icon: '🏠', w: 5, h: 5,  label: 'Dwelling',         reqLv: 1,  maxLv: 15, roof: '#92400e', baseStat: 45,  unit: ' Citizens (+Coins / -15 PO)', perLv: 35, desc: 'Increases population for tax coin income, but lowers Public Order (-15 PO per dwelling).' },
+    storehouse:        { cat: 'civil', icon: '📦', w: 5, h: 5,  label: 'Storehouse',       reqLv: 2,  maxLv: 15, roof: '#b45309', baseStat: 25000, unit: ' Resource Storage Cap', perLv: 35000, desc: 'Expands maximum storage capacity for Wood, Stone, Food, Iron Ore, Mead, Honey & Beef.' },
+    granary:           { cat: 'civil', icon: '🍞', w: 5, h: 5,  label: 'Granary',          reqLv: 40, maxLv: 30, roof: '#d97706', baseStat: 450, unit: ' Food / hr High-Tier', perLv: 160, desc: 'High-output Legendary food production building.' },
+    brewery:           { cat: 'civil', icon: '🍺', w: 5, h: 5,  label: 'Mead Brewery',     reqLv: 70, maxLv: 20, roof: '#b45309', baseStat: 600, unit: ' Mead / hr (Consumes Honey+Food)', perLv: 220, desc: 'Brews Mead for Valkyrie Rangers & Honey Guard Paladins.' },
+    apiary:            { cat: 'civil', icon: '🍯', w: 5, h: 5,  label: 'Honey Apiary',     reqLv: 70, maxLv: 20, roof: '#eab308', baseStat: 400, unit: ' Honey / hr', perLv: 150, desc: 'Produces golden honey to supply your Mead Brewery.' },
+    guardhouse:        { cat: 'military', icon: '🛡️', w: 6, h: 6,  label: 'Guardhouse',    reqLv: 1,  maxLv: 10, roof: '#3b4252', baseStat: 10,  unit: ' City Guards & Spy Defense', perLv: 12, desc: 'Stations city guards to catch enemy spies and defend against sabotage.' },
+    barracks:          { cat: 'military', icon: '⚔️', w: 6, h: 6,  label: 'Barracks',      reqLv: 1,  maxLv: 15, roof: '#7f1d1d', baseStat: 15,  unit: '% Recruit Speed', perLv: 20, desc: 'Trains melee and ranged soldiers; higher levels unlock elite troops and faster recruitment.' },
+    stables:           { cat: 'military', icon: '🐎', w: 6, h: 8,  label: 'Stables',       reqLv: 6,  maxLv: 10, roof: '#92400e', baseStat: 20,  unit: '% Horse March Speed', perLv: 18, desc: 'Speeds up attack marches, market carts, and support movements across the kingdom.' },
+    hospital:          { cat: 'military', icon: '🏥', w: 5, h: 10, label: 'Hospital',      reqLv: 8,  maxLv: 10, roof: '#e2e8f0', baseStat: 250, unit: ' Wounded Troop Slots', perLv: 300, desc: 'Saves wounded defenders and attackers after battle for coin/resource recovery.' },
+    drillGround:       { cat: 'military', icon: '🥁', w: 5, h: 10, label: 'Drill Ground',  reqLv: 8,  maxLv: 10, roof: '#9a3412', baseStat: 10,  unit: '% Soldier Recruit Speed', perLv: 10, desc: 'Boosts recruitment speed across all barracks in this castle.' },
+    siegeWorkshop:     { cat: 'military', icon: '🪜', w: 6, h: 10, label: 'Siege Workshop',reqLv: 10, maxLv: 10, roof: '#7c2d12', baseStat: 15,  unit: '% Siege Tool Speed', perLv: 15, desc: 'Constructs Ladders, Mantlets, Rams, and Glory Banners.' },
+    defenseWorkshop:   { cat: 'military', icon: '🔥', w: 6, h: 10, label: 'Defense Wkshop',reqLv: 12, maxLv: 10, roof: '#1e3a8a', baseStat: 15,  unit: '% Defense Tool Speed', perLv: 15, desc: 'Crafts Wall Shields, Arrow Slits, Boiling Oil, and Moat defenses.' },
+    watchtower:        { cat: 'military', icon: '🔭', w: 5, h: 5,  label: 'Watchtower',    reqLv: 5,  maxLv: 10, roof: '#1e40af', baseStat: 20,  unit: '% Early Attack Detection', perLv: 15, desc: 'Detects incoming enemy armies earlier on the World Map.' },
+    fireStation:       { cat: 'military', icon: '🚒', w: 5, h: 5,  label: 'Fire Station',  reqLv: 15, maxLv: 10, roof: '#b91c1c', baseStat: 10,  unit: '% Fire Damage Reduction', perLv: 8, desc: 'Reduces building fire damage suffered from enemy attacks and sabotage.' },
+    constructionYard:  { cat: 'military', icon: '🏗️', w: 10, h: 10,label: 'Construct Yard',reqLv: 20, maxLv: 10, roof: '#334155', baseStat: 1,   unit: ' Build Item Slot', perLv: 1, desc: 'Enables permanent and temporary Build Items on production & military buildings.' },
+    hallOfLegends:     { cat: 'military', icon: '🏛️', w: 5, h: 6,  label: 'Hall of Legends',reqLv: 70,maxLv: 8,  roof: '#b45309', baseStat: 5,   unit: 'th Wave & Legend Skills', perLv: 1, desc: 'Unlocks 5th attack wave, extra flanks, and Legendary combat skill points.' }
   };
 
-  var STATE = {
-    playerName: 'Sir G of Maltby',
-    allianceName: 'The Twisted Ark',
-    playerLevel: 1,
-    currentRealm: 'green',
-    viewMode: 'castle',
-    timeOfDay: 'day',
-    publicOrder: 500,
-    xpTomes: 500,
-    timeSkips: { skip_1m: 99999, skip_5m: 99999, skip_10m: 99999, skip_30m: 99999, skip_1h: 99999, skip_5h: 99999, skip_24h: 99999 },
-    buildings: { keep: 1, wall: 1, gate: 1 },
-    activeConstruction: null,
-    castleGridItems: [
-      { id: 'item_keep', key: 'keep', label: 'Keep Lv.1', gx: 17, gy: 2, w: 6, h: 6, roof: '#28527a', isDec: false }
+  var BUILDABLE_DECORATIONS = [
+    { id: 'dec_park',      icon: '🌳', name: 'Castle Park',       size: '5x10', po: 130, cost: '2,400 Wood / 1,800 Stone', desc: 'Landscaped royal garden that boosts Public Order and castle production speed.' },
+    { id: 'dec_festival',  icon: '🎪', name: 'Festival Square',   size: '5x10', po: 190, cost: '4,200 Wood / 3,600 Stone', desc: 'Lively tournament square raising Public Order and soldier recruitment speed.' },
+    { id: 'dec_joust',     icon: '🏇', name: 'Jousting List',     size: '5x10', po: 245, cost: '6,800 Wood / 5,900 Stone', desc: 'Chivalric tilting grounds granting high Public Order to offset Dwellings.' },
+    { id: 'dec_fountain',  icon: '⛲', name: 'Royal Fountain',    size: '5x5',  po: 115, cost: '1,900 Wood / 2,100 Stone', desc: 'Carved marble fountain providing clean Public Order in a compact 5x5 footprint.' },
+    { id: 'dec_statue',    icon: '🗽', name: 'Sovereign Statue',  size: '5x5',  po: 155, cost: '450 Rubies',               desc: 'Gilded monarch monument granting +155 Public Order in a 5x5 tile.' }
+  ];
+
+  var RECRUIT_CATALOG = {
+    troops: [
+      { id: 'tr_halberd',   icon: '🗡️', name: 'Veteran Halberdier',   owned: 4200,  atk: 135, defM: 148, defR: 52,  upkeep: '4 Food/hr', costText: '180 Coins', secEach: 8,  isRuby: false, desc: 'Heavy polearm infantry strong in melee defense and courtyard holds.' },
+      { id: 'tr_longbow',   icon: '🏹', name: 'Veteran Longbowman',   owned: 4200,  atk: 128, defM: 58,  defR: 152, upkeep: '4 Food/hr', costText: '195 Coins', secEach: 8,  isRuby: false, desc: 'Elite wall archer dominating battlements against incoming ranged assaults.' },
+      { id: 'tr_royal_x',   icon: '⚔️', name: 'Royal Guard Knight',   owned: 8500,  atk: 162, defM: 45,  defR: 38,  upkeep: '4 Food/hr', costText: '260 Coins', secEach: 10, isRuby: false, desc: 'Fast heavy shock cavalry built to breach enemy walls and flanks.' },
+      { id: 'tr_valkyrie',  icon: '🪽', name: 'Valkyrie Ranger',      owned: 12400, atk: 215, defM: 72,  defR: 68,  upkeep: '6 Mead/hr', costText: '420 Coins + Mead', secEach: 12, isRuby: false, desc: 'Legendary Mead-fed ranged vanguard with massive wall-clearing power.' },
+      { id: 'tr_beef_van',  icon: '🐂', name: 'Beef Vanguard',        owned: 15000, atk: 245, defM: 88,  defR: 84,  upkeep: '8 Beef/hr', costText: '550 Coins + Beef', secEach: 14, isRuby: false, desc: 'Top-tier assault juggernaut crushing courtyard defenders.' }
     ],
-    storedDecorations: [],
-    tributeMonument: { name: 'Exalted Crimson Spring (Defense Monument)', size: '5x10', level: 0, maxLevel: 10, xp: 0, xpPerLevel: 1000, basePo: 4100 },
-    generals: [
-      { id: 'gen_valeria', name: 'Crimson Veil Valeria', look: 'Crimson hooded spear-maiden', level: 90, xp: 24000, maxXp: 25000, stars: 5, perk: '+65% Ranged & Melee Assault + Dragon Fury' },
-      { id: 'gen_toril',   name: 'Storm-Lord Toril',    look: 'Thunder-forged viking warlord', level: 85, xp: 18000, maxXp: 25000, stars: 5, perk: '+60% Flank Assault & +2,500 Final Assault' },
-      { id: 'gen_tizi',    name: 'Shadow-Blade Tizi',   look: 'Obsidian assassin twin-daggers', level: 80, xp: 15000, maxXp: 25000, stars: 5, perk: '+55% Melee Assault & +45% Courtyard Damage' },
-      { id: 'gen_horatio', name: 'Sun-Warden Horatio',  look: 'Golden legion shield-commander', level: 85, xp: 21000, maxXp: 25000, stars: 5, perk: '+60% Wall & Gate Defense + Courtyard Hold' },
-      { id: 'gen_leo',     name: 'Iron-Marshal Leo',    look: 'Lion-crest heavy plate general', level: 80, xp: 16000, maxXp: 25000, stars: 5, perk: '+55% Ranged & Melee Defender Strength' },
-      { id: 'gen_aric',    name: 'Vanguard Aric',       look: 'Steel plate paladin', level: 46, xp: 12000, maxXp: 20000, stars: 4, perk: '+45% Melee Attack & +20% Courtyard Damage' },
-      { id: 'gen_lyra',    name: 'Lady Lyra of Vale',   look: 'Emerald ranger cloak & longbow', level: 60, xp: 8500, maxXp: 20000, stars: 4, perk: '+48% Ranged Attack & -25% Enemy Wall Bonus' },
-      { id: 'gen_vesper',  name: 'Archon Vesper',       look: 'Obsidian citadel warden', level: 80, xp: 19000, maxXp: 25000, stars: 5, perk: '+55% Defender Strength & +30% Moat Protection' },
-      { id: 'gen_freya',   name: 'Frost-Queen Freya',   look: 'Glacial crown ice-valkyrie', level: 70, xp: 10000, maxXp: 20000, stars: 4, perk: '+50% Moat & Ice Realm Defense + Courtyard Cap' }
-    ],
-    commanders: [
-      { name: 'Gold Gacha Sovereign Commander (MAX 360%)', stats: '360% Full Cap Power | +2 Waves | +120% Courtyard | +95% Flanks | 28k PvP Army Cap' },
-      { name: 'Full Blue Relic Commander (+1 Hero)', stats: '300% Full Power | +1 Wave Hero | +100% Courtyard | +85% Flanks' }
-    ],
-    castellans: [
-      { name: 'Gold Gacha Lord-Only Castellan (Main Keep Only)', stats: '360% Max Defense Power | +140% Courtyard | +80% Early Detection (Main Castle Only)' },
-      { name: 'Full Blue Relic Castellan (All Castles & OPs)', stats: '300% Base of All Powers | +400% Troop Limit on Walls (Building Mods Push Higher)' }
-    ],
-    collectorFestival: {
-      cycleIndex: 0,
-      cycles: [
-        { name: '1/5: Astral Solstice Festival (15d)', shopItems: ['Astral Keep Look (+2 Waves)', 'Celestial Siege Mod (+50% Flanks/CY 7d)', '1,000x Beef Vanguard', '1,000x Renown Banners'] },
-        { name: '2/5: Crimson Forge Carnival (15d)', shopItems: ['Dragon Citadel Look (+60% Wall/Gate)', 'Inferno Academy Mod (+300% Recruit 7d)', '1,000x Beef Ironclad Def', '1,000x Inferno Moat'] },
-        { name: '3/5: Wintertide Frost Gala (15d)', shopItems: ['Glacial Spire Look (+50% Moat Def)', 'Frost Mill Mod (+25% Food/Mead 7d)', '1,000x Valkyrie Rangers', '1,000x Exalted Ladders'] },
-        { name: '4/5: Golden Harvest Jubilee (15d)', shopItems: ['Sun-Crest Keep Look (+40% Glory)', 'Royal Granary Mod (+30% CY Cap 7d)', '1,000x Royal Halberdiers', '1,000x Glory Standards'] },
-        { name: '5/5: Tempest Corsair Regatta (15d)', shopItems: ['Storm-Breaker Look (+100% Speed)', 'Harbour Stables Mod (+60% Speed 7d)', '1,000x Sea Raiders', '1,000x Heavy Wagons'] }
-      ]
-    }
-  };
-
-  function makeModalBox(modalId, titleText, maxW) {
-    var modal = document.getElementById(modalId);
-    if (!modal) {
-      modal = document.createElement('div');
-      modal.id = modalId;
-      modal.className = 'gge-overlay';
-      document.body.appendChild(modal);
-    }
-    modal.innerHTML = '';
-    var box = document.createElement('div');
-    Object.assign(box.style, { background: '#f5ebd6', border: '2px solid #8c6239', borderRadius: '12px', padding: '14px', maxWidth: (maxW || 435) + 'px', width: '92vw', maxHeight: '84vh', overflowY: 'auto', color: '#2b1d0e' });
-    var head = document.createElement('div');
-    Object.assign(head.style, { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px', borderBottom: '1px solid #c5a876', paddingBottom: '6px' });
-    var h = document.createElement('h3');
-    h.style.margin = '0';
-    h.textContent = titleText;
-    var closeBtn = document.createElement('button');
-    closeBtn.textContent = 'X';
-    Object.assign(closeBtn.style, { background: '#991b1b', color: '#fff', border: 'none', borderRadius: '5px', padding: '4px 9px', fontWeight: 'bold' });
-    closeBtn.onclick = function() { modal.remove(); };
-    head.appendChild(h);
-    head.appendChild(closeBtn);
-    box.appendChild(head);
-    modal.appendChild(box);
-    return { modal: modal, box: box };
-  }
-
-  function showToast(msg) {
-    var t = document.createElement('div');
-    t.textContent = msg;
-    Object.assign(t.style, { position: 'fixed', bottom: '58px', left: '50%', transform: 'translateX(-50%)', background: 'rgba(15, 20, 26, 0.94)', color: '#fde68a', border: '1px solid #d97706', padding: '8px 16px', borderRadius: '8px', fontSize: '12px', fontWeight: 'bold', zIndex: '99999', pointerEvents: 'none', textAlign: 'center', maxWidth: '88vw' });
-    document.body.appendChild(t);
-    setTimeout(function() { t.remove(); }, 3200);
-  }
-  var GRID_CONFIG = { cols: 40, rows: 40, tilePx: 6, holdTimer: null, holdStartAt: 0, holdingItem: null, draggingItem: null, origGx: 0, origGy: 0, origW: 0, origH: 0 };
-
-  function checkGridCollision(ignoreId, gx, gy, w, h) {
-    if (0 > gx || 0 > gy || (gx + w) > GRID_CONFIG.cols || (gy + h) > GRID_CONFIG.rows) return true;
-    return STATE.castleGridItems.some(function(other) {
-      if (other.id === ignoreId) return false;
-      return gx < (other.gx + other.w) && (gx + w) > other.gx && gy < (other.gy + other.h) && (gy + h) > other.gy;
-    });
-  }
-
-  function addOrUpdateBuildingOnGrid(key, label) {
-    var existing = STATE.castleGridItems.find(function(it) { return it.key === key && !it.isDec; });
-    if (existing) { existing.label = (key === 'keep' ? 'Keep Lv.' : label + ' Lv.') + STATE.buildings[key]; return; }
-    var fp = BUILDING_FOOTPRINTS[key] || { w: 5, h: 5, label: label, roof: '#28527a' };
-    for (var gy = 9; (GRID_CONFIG.rows - fp.h) >= gy; gy += 2) {
-      for (var gx = 2; (GRID_CONFIG.cols - fp.w) >= gx; gx += 2) {
-        if (!checkGridCollision(null, gx, gy, fp.w, fp.h)) {
-          STATE.castleGridItems.push({ id: 'item_' + key + '_' + Date.now(), key: key, label: fp.label + ' Lv.' + STATE.buildings[key], gx: gx, gy: gy, w: fp.w, h: fp.h, roof: fp.roof, isDec: false });
-          return;
-        }
-      }
-    }
-  }
-
-  function placeDecorationOnGrid(dec) {
-    var parts = dec.size.split('x');
-    var w = Number(parts.shift()) || 5;
-    var h = Number(parts.pop()) || 10;
-    for (var gy = 9; (GRID_CONFIG.rows - h) >= gy; gy += 2) {
-      for (var gx = 2; (GRID_CONFIG.cols - w) >= gx; gx += 2) {
-        if (!checkGridCollision(null, gx, gy, w, h)) {
-          STATE.castleGridItems.push({ id: 'dec_' + Date.now(), key: dec.id, label: dec.id === 'tribute_def_spring' ? 'Spring ' + STATE.tributeMonument.level + '%' : dec.size + ' +' + dec.po + 'PO', gx: gx, gy: gy, w: w, h: h, roof: '#7c3aed', isDec: true });
-          return;
-        }
-      }
-    }
-  }
-
-  function showRelocateActionBar(item) {
-    var bar = document.getElementById('relocate-action-bar');
-    if (!bar) {
-      bar = document.createElement('div');
-      bar.id = 'relocate-action-bar';
-      Object.assign(bar.style, { position: 'fixed', bottom: '56px', left: '50%', transform: 'translateX(-50%)', zIndex: '8800', display: 'flex', gap: '8px', background: 'rgba(20, 15, 10, 0.92)', border: '2px solid #fbbf24', borderRadius: '10px', padding: '7px 12px' });
-      document.body.appendChild(bar);
-    }
-    bar.innerHTML = '';
-    var cancelBtn = document.createElement('button');
-    cancelBtn.textContent = '✖ Cancel';
-    Object.assign(cancelBtn.style, { background: '#991b1b', color: '#fff', border: 'none', padding: '7px 11px', borderRadius: '6px', fontWeight: 'bold', fontSize: '11.5px' });
-    cancelBtn.onclick = function() { item.gx = GRID_CONFIG.origGx; item.gy = GRID_CONFIG.origGy; item.w = GRID_CONFIG.origW; item.h = GRID_CONFIG.origH; GRID_CONFIG.draggingItem = null; bar.remove(); };
-
-    var rotBtn = document.createElement('button');
-    rotBtn.textContent = '↻ Rotate (' + item.w + 'x' + item.h + ')';
-    Object.assign(rotBtn.style, { background: '#2563eb', color: '#fff', border: 'none', padding: '7px 11px', borderRadius: '6px', fontWeight: 'bold', fontSize: '11.5px' });
-    rotBtn.onclick = function() { var tmp = item.w; item.w = item.h; item.h = tmp; rotBtn.textContent = '↻ Rotate (' + item.w + 'x' + item.h + ')'; };
-
-    var placeBtn = document.createElement('button');
-    placeBtn.textContent = '✔ Place';
-    Object.assign(placeBtn.style, { background: '#16a34a', color: '#fff', border: 'none', padding: '7px 12px', borderRadius: '6px', fontWeight: 'bold', fontSize: '11.5px' });
-    placeBtn.onclick = function() {
-      if (checkGridCollision(item.id, item.gx, item.gy, item.w, item.h)) return showToast('Move to an open green spot first!');
-      GRID_CONFIG.draggingItem = null;
-      bar.remove();
-      showToast('Placed ' + item.label + '!');
-    };
-    bar.appendChild(cancelBtn);
-    bar.appendChild(rotBtn);
-    bar.appendChild(placeBtn);
-  }
-
-  window.openTributeMonumentModal = function() {
-    if (!guardHumanAction(false)) return;
-    var tm = STATE.tributeMonument;
-    var isMax = tm.level >= tm.maxLevel;
-    var curPo = tm.basePo + (tm.level * 500);
-    var ui = makeModalBox('tribute-dec-modal', '⛲ ' + tm.name + ' (' + tm.level + '% / 10% Def)', 435);
-
-    var status = document.createElement('div');
-    Object.assign(status.style, { background: '#fef3c7', border: '1.5px solid #d97706', borderRadius: '8px', padding: '9px', marginBottom: '8px', fontSize: '11.5px', fontWeight: 'bold' });
-    status.textContent = 'Size: 5x10 | PO: +' + curPo.toLocaleString() + ' | Defense: +' + tm.level + '% Melee & +' + tm.level + '% Ranged (50% Cap/Castle) | XP: ' + (isMax ? 'MAX' : tm.xp + ' / ' + tm.xpPerLevel);
-    ui.box.appendChild(status);
-
-    [
-      { label: '🪵 Gift 50,000 Wood', xp: 150 }, { label: '🪨 Gift 50,000 Stone', xp: 150 },
-      { label: '🎟️ Gift 250 Samurai Tokens', xp: 250 }, { label: '📜 Gift 250 Khan Tablets', xp: 250 },
-      { label: '💿 Gift 50 Khan Disks', xp: 350 }, { label: '📀 Gift 50 Samurai Disks', xp: 350 },
-      { label: '🪙 Gift 100 Sceat', xp: 400 }
-    ].forEach(function(tr) {
-      var row = document.createElement('div');
-      Object.assign(row.style, { display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#fff8eb', border: '1px solid #c29b61', borderRadius: '6px', padding: '7px 9px', marginBottom: '5px', fontSize: '11.5px', fontWeight: 'bold' });
-      row.textContent = tr.label + ' (+' + tr.xp + ' XP)';
-      var btn = document.createElement('button');
-      btn.textContent = 'Gift';
-      Object.assign(btn.style, { background: '#16a34a', color: '#fff', border: 'none', padding: '5px 11px', borderRadius: '5px', fontSize: '11px', fontWeight: 'bold' });
-      btn.onclick = function() {
-        tm.xp += tr.xp;
-        while (tm.xp >= tm.xpPerLevel && tm.maxLevel > tm.level) { tm.xp -= tm.xpPerLevel; tm.level++; STATE.publicOrder += 500; }
-        STATE.castleGridItems.forEach(function(it) { if (it.key === 'tribute_def_spring') it.label = 'Spring ' + tm.level + '%'; });
-        window.openTributeMonumentModal();
-      };
-      row.appendChild(btn);
-      ui.box.appendChild(row);
-    });
-  };
-
-  window.openItemRadialMenu = function(item) {
-    var ui = makeModalBox('item-radial-modal', item.label + ' (' + item.w + 'x' + item.h + ')', 360);
-    var moveBtn = document.createElement('button');
-    moveBtn.textContent = '🛠️ Move / Rotate on Grounds';
-    Object.assign(moveBtn.style, { width: '100%', background: '#2563eb', color: '#fff', border: 'none', padding: '9px', borderRadius: '6px', fontWeight: 'bold', marginBottom: '6px' });
-    moveBtn.onclick = function() { ui.modal.remove(); GRID_CONFIG.draggingItem = item; GRID_CONFIG.origGx = item.gx; GRID_CONFIG.origGy = item.gy; GRID_CONFIG.origW = item.w; GRID_CONFIG.origH = item.h; showRelocateActionBar(item); };
-
-    var infoBtn = document.createElement('button');
-    infoBtn.textContent = item.key === 'tribute_def_spring' ? 'ℹ️ Building Info & Gift Tribute (' + STATE.tributeMonument.level + '% / 10%)' : (item.key === 'keep' ? 'ℹ️ Keep & Built-In Courtyard Stats (Lv.' + STATE.buildings.keep + ')' : 'ℹ️ Building Info & Stats');
-    Object.assign(infoBtn.style, { width: '100%', background: '#d97706', color: '#fff', border: 'none', padding: '9px', borderRadius: '6px', fontWeight: 'bold', marginBottom: '6px' });
-    infoBtn.onclick = function() {
-      ui.modal.remove();
-      if (item.key === 'tribute_def_spring') window.openTributeMonumentModal();
-      else if (item.key === 'keep') showToast('Keep Lv.' + STATE.buildings.keep + ' — Built-In Inner Courtyard Active (+' + (STATE.buildings.keep * 10) + '% Courtyard Capacity)');
-      else showToast(item.label + ' (' + item.w + 'x' + item.h + ')');
-    };
-    ui.box.appendChild(moveBtn);
-    ui.box.appendChild(infoBtn);
-
-    if (item.isDec) {
-      var storeBtn = document.createElement('button');
-      storeBtn.textContent = '📦 Store in Castle Inventory';
-      Object.assign(storeBtn.style, { width: '100%', background: '#57534e', color: '#fff', border: 'none', padding: '9px', borderRadius: '6px', fontWeight: 'bold' });
-      storeBtn.onclick = function() { STATE.storedDecorations.push(item); STATE.castleGridItems = STATE.castleGridItems.filter(function(x) { return x.id !== item.id; }); ui.modal.remove(); showToast('Stored ' + item.label + '!'); };
-      ui.box.appendChild(storeBtn);
-    }
-  };
-
-  function calcBuildDurationSec(targetLv) { return Math.round(120 * Math.pow(2.1, Math.max(0, targetLv - 1))); }
-  function calcRubySkipCost(remSec) { return 240 >= remSec ? 0 : Math.max(1, Math.ceil(remSec / 12)); }
-
-  function finishActiveConstruction() {
-    var ac = STATE.activeConstruction;
-    if (!ac) return;
-    STATE.buildings[ac.key] = ac.targetLv;
-    STATE.playerLevel = Math.min(70, STATE.playerLevel + 4);
-    var lbl = document.getElementById('hud-lvl-badge');
-    if (lbl) lbl.textContent = STATE.playerLevel + ' | ' + (STATE.playerLevel >= 70 ? 1 : 0);
-    addOrUpdateBuildingOnGrid(ac.key, ac.shortLabel);
-    STATE.activeConstruction = null;
-    showToast('🎉 ' + ac.name + ' reached Lv.' + ac.targetLv + '! Account Lv.' + STATE.playerLevel);
-  }
-
-  window.openActiveConstructionModal = function() {
-    var ac = STATE.activeConstruction;
-    if (!ac) return window.openBuildAndYardModal();
-    var remSec = Math.max(0, Math.ceil((ac.endAt - Date.now()) / 1000));
-    if (0 >= remSec) return finishActiveConstruction();
-
-    var ui = makeModalBox('construct-skip-modal', '🏗️ Building: ' + ac.name + ' -> Lv.' + ac.targetLv, 430);
-    var statusBox = document.createElement('div');
+    siege: [
+      { id: 'sg_ladder',    icon: '🪜', name: 'Scaling Ladder',       owned: 116,   powerText: '-10% Enemy Wall Protection', costText: '28 Wood / 12 Stone', secEach: 7, isRuby: false, desc: 'Reduces enemy wall defense bonus per ladder placed in the attack wave.' },
+      { id: 'sg_ram',       icon: '🪵', name: 'Battering Ram',        owned: 94,    powerText: '-10% Enemy Gate Protection', costText: '34 Wood / 16 Stone', secEach: 8, isRuby: false, desc: 'Smashes through reinforced gates to reduce front-gate defense.' },
+      { id: 'sg_mantlet',   icon: '🛡️', name: 'Wooden Mantlet',       owned: 140,   powerText: '-5% Enemy Ranged Defender Power', costText: '30 Wood / 10 Stone', secEach: 7, isRuby: false, desc: 'Shields attacking archers and melee troops from wall arrow fire.' },
