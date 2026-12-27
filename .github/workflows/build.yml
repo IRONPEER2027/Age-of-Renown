@@ -8,45 +8,28 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v4
-
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: '20'
-
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install Cordova
-        run: npm install -g cordova
-
-      - name: Create Cordova Project & Copy Web Files
+      - uses: android-actions/setup-android@v3
+      - name: Install Cordova & Build Debug APK
         run: |
+          npm install -g cordova
           mkdir -p build_app
           cordova create build_app com.ironpeer.ageofrenown "Age of Renown"
           rm -rf build_app/www/*
-          cp index.html style.css game.js manifest.json sw.js build_app/www/ 2>/dev/null || true
+          cp index.html game.js manifest.json sw.js build_app/www/ 2>/dev/null || true
           cp *.png build_app/www/ 2>/dev/null || true
-          cp config.xml build_app/ 2>/dev/null || true
-
-      - name: Add Android Platform & Build Debug APK
-        working-directory: build_app
-        run: |
+          cd build_app
           cordova platform add android@13.0.0
           cordova build android --debug
-
-      - name: Upload APK Artifact
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
           name: Age-of-Renown-APK
           path: build_app/platforms/android/app/build/outputs/apk/debug/app-debug.apk
