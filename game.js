@@ -564,7 +564,7 @@
       drawIsoWall(0, b.h, gs, 1.6, wh, '#92400e', '#78350f', '#a16207');
       drawIsoWall(gs + 6, b.h, b.w - (gs + 6), 1.6, wh, '#92400e', '#78350f', '#a16207');
       drawIsoWall(b.w, 0, 1.6, b.h, wh, '#92400e', '#78350f', '#a16207');
-      [[-2.2, -2.2], [b.w - 0.4, -2.2], [-2.2, b.h - 0.4], [b.w - 0.4, b.h - 0.4]].forEach(function(c) { drawIsoWall(c[0], c[1], 2.6, 2.6, wh * 1.6, '#78350f', '#451a03', '#b91c1c'); });
+            [[-2.2, -2.2], [b.w - 0.4, -2.2], [-2.2, b.h - 0.4], [b.w - 0.4, b.h - 0.4]].forEach(function(c) { drawIsoWall(c, c, 2.6, 2.6, wh * 1.6, '#78350f', '#451a03', '#b91c1c'); });
       getExteriorCamps(b).forEach(function(cp) { diamond(cp.gx, cp.gy, 5, 5, 'rgba(0,0,0,0.2)', '#fef08a', 1); var tp = gridToIso(cp.gx + 2.5, cp.gy + 2.5, canvas); isoBox(ctx, tp.x, tp.y, 1.5, 1.5, 9 * CAM.zoom, '#fef3c7', '#fde68a', cp.color, 8 * CAM.zoom); ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.arc(tp.x, tp.y - 22 * CAM.zoom, 8, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('!', tp.x, tp.y - 18 * CAM.zoom); });
       STATE.castleGridItems.slice().sort(function(a, c) { return (a.gx + a.gy) - (c.gx + c.gy); }).forEach(function(it) { var sel = STATE.selectedItem === it || STATE.movingItem === it; diamond(it.gx, it.gy, it.w, it.h, sel ? 'rgba(250,204,21,0.4)' : 'rgba(41,29,18,0.2)', sel ? '#fef08a' : 'rgba(255,255,255,0.16)', sel ? 2.5 : 1); var bp = gridToIso(it.gx + it.w / 2, it.gy + it.h / 2, canvas); window.renderBuildingArt(ctx, it.key, bp.x, bp.y + 4 * CAM.zoom, CAM.zoom * (it.w / 5)); });
       RADIAL_BUTTONS = [];
