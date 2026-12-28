@@ -487,3 +487,69 @@
     } else if (key === 'woodcutter') { isoBox(ctx, -2, 0, 1.5, 1.5, 11, '#92400e', '#78350f', '#5c2409', 8); isoBox(ctx, 10, 6, 0.7, 0.5, 4, '#b45309', '#78350f', '#d97706', 0);
     } else if (key === 'stoneQuarry') { isoBox(ctx, -2, 0, 1.6, 1.5, 11, '#78716c', '#57534e', '#64748b', 7); isoBox(ctx, 11, 5, 0.6, 0.6, 6, '#94a3b8', '#64748b', '#cbd5e1', 0);
     } else if (key === 'farmhouse' || key === 'bakery') { isoBox(ctx, -1, 0, 1.6, 1.5, 11, '#92400e', '#78350f', key === 'bakery' ? '#b91c1c' : '#7c2d12', 9); isoBox(ctx, 10, 6, 0.7, 0.6, 4, '#eab308',
+    function loop() {
+      var st = REALM_STYLES[STATE.currentRealm] || REALM_STYLES.verdant, b = getCastleBounds(), wh = 12 * CAM.zoom;
+      ctx.fillStyle = st.base; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      diamond(-16, -16, b.w + 32, b.h + 32, st.tileDark, null, 0);
+      diamond(-4.2, -4.2, b.w + 8.4, b.h + 8.4, '#0369a1', '#38bdf8', 2.5);
+      diamond(0, 0, b.w, b.h, st.tileLight, st.accent, 2);
+      drawIsoWall(0, -1.6, b.w, 1.6, wh, '#78350f', '#5c2409', '#92400e');
+      drawIsoWall(-1.6, 0, 1.6, b.h, wh, '#78350f', '#5c2409', '#92400e');
+      var gs = Math.floor(b.w / 2) - 3;
+      drawIsoWall(0, b.h, gs, 1.6, wh, '#92400e', '#78350f', '#a16207');
+      drawIsoWall(gs + 6, b.h, b.w - (gs + 6), 1.6, wh, '#92400e', '#78350f', '#a16207');
+      drawIsoWall(b.w, 0, 1.6, b.h, wh, '#92400e', '#78350f', '#a16207');
+      [[-2.2, -2.2], [b.w - 0.4, -2.2], [-2.2, b.h - 0.4], [b.w - 0.4, b.h - 0.4]].forEach(function(c) {
+        drawIsoWall(c[0], c[1], 2.6, 2.6, wh * 1.6, '#78350f', '#451a03', '#b91c1c');
+      });
+      getExteriorCamps(b).forEach(function(cp) {
+        diamond(cp.gx, cp.gy, 5, 5, 'rgba(0,0,0,0.2)', '#fef08a', 1);
+        var tp = gridToIso(cp.gx + 2.5, cp.gy + 2.5, canvas);
+        isoBox(ctx, tp.x, tp.y, 1.5, 1.5, 9 * CAM.zoom, '#fef3c7', '#fde68a', cp.color, 8 * CAM.zoom);
+        ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.arc(tp.x, tp.y - 22 * CAM.zoom, 8, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('!', tp.x, tp.y - 18 * CAM.zoom);
+      });
+      STATE.castleGridItems.slice().sort(function(a, c) { return (a.gx + a.gy) - (c.gx + c.gy); }).forEach(function(it) {
+        var sel = STATE.selectedItem === it || STATE.movingItem === it;
+        diamond(it.gx, it.gy, it.w, it.h, sel ? 'rgba(250,204,21,0.4)' : 'rgba(41,29,18,0.2)', sel ? '#fef08a' : 'rgba(255,255,255,0.16)', sel ? 2.5 : 1);
+        var bp = gridToIso(it.gx + it.w / 2, it.gy + it.h / 2, canvas);
+        window.renderBuildingArt(ctx, it.key, bp.x, bp.y + 4 * CAM.zoom, CAM.zoom * (it.w / 5));
+      });
+      RADIAL_BUTTONS = [];
+      if (STATE.placingDraft) {
+        var d = STATE.placingDraft, ok = !checkGridCollision(d.gx, d.gy, d.w, d.h), dc = gridToIso(d.gx + d.w / 2, d.gy + d.h / 2, canvas);
+        diamond(d.gx, d.gy, d.w, d.h, ok ? 'rgba(34,197,94,0.45)' : 'rgba(239,68,68,0.45)', ok ? '#86efac' : '#fca5a5', 2.5);
+        window.renderBuildingArt(ctx, d.key, dc.x, dc.y + 4 * CAM.zoom, CAM.zoom * (d.w / 5));
+        [{ i: '✓', a: -0.7, c: '#16a34a', f: confirmDraftPlacement }, { i: '✕', a: 2.4, c: '#dc2626', f: function() { STATE.placingDraft = null; } }].forEach(function(act) {
+          var bx = dc.x + Math.cos(act.a) * 48, by = dc.y + Math.sin(act.a) * 48;
+          RADIAL_BUTTONS.push({ x: bx, y: by, r: 22, action: act.f });
+          ctx.beginPath(); ctx.arc(bx, by, 20, 0, Math.PI * 2); ctx.fillStyle = act.c; ctx.fill();
+          ctx.fillStyle = '#fff'; ctx.font = 'bold 15px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(act.i, bx, by + 5);
+        });
+      } else if (STATE.selectedItem) {
+        var sel = STATE.selectedItem, cen = gridToIso(sel.gx + sel.w / 2, sel.gy + sel.h / 2, canvas);
+        ctx.fillStyle = 'rgba(15,23,42,0.9)'; ctx.fillRect(cen.x - 68, cen.y - 54, 136, 20);
+        ctx.fillStyle = '#fef08a'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(sel.label + ' (' + sel.w + 'x' + sel.h + ')', cen.x, cen.y - 40);
+        [{ i: '⬆️', a: -0.6, c: '#16a34a', f: function() { window.openBuildAndYardModal('civil'); } }, { i: '✥', a: 0.5, c: '#d97706', f: function() { STATE.movingItem = sel; STATE.selectedItem = null; showToast('Tap clear ground inside walls'); } }, { i: 'ℹ️', a: 1.6, c: '#2563eb', f: function() { window.openBuildingInfoPopup(sel.key); } }].forEach(function(act) {
+          var bx = cen.x + Math.cos(act.a) * 52, by = cen.y + Math.sin(act.a) * 52;
+          RADIAL_BUTTONS.push({ x: bx, y: by, r: 21, action: act.f });
+          ctx.beginPath(); ctx.arc(bx, by, 19, 0, Math.PI * 2); ctx.fillStyle = '#fffbeb'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = act.c; ctx.stroke();
+          ctx.fillStyle = '#1e293b'; ctx.font = 'bold 13px sans-serif'; ctx.fillText(act.i, bx, by + 5);
+        });
+      }
+      if (STATE.activeConstruction) {
+        var rem = Math.max(0, Math.ceil((STATE.activeConstruction.endAt - Date.now()) / 1000));
+        if (rem <= 0) finishActiveConstruction();
+        else { ctx.fillStyle = 'rgba(15,23,42,0.92)'; ctx.fillRect(canvas.width / 2 - 115, 124, 230, 26); ctx.strokeStyle = '#fbbf24'; ctx.strokeRect(canvas.width / 2 - 115, 124, 230, 26); ctx.fillStyle = '#fde047'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('⚡ ' + STATE.activeConstruction.name + ': ' + rem + 's [Tap to Skip]', canvas.width / 2, 141); }
+      }
+      var capCount = ['op1', 'op2', 'op3'].filter(function(k) { return STATE.outposts[k].captured; }).length;
+      ctx.fillStyle = 'rgba(15,23,42,0.88)'; ctx.fillRect(10, 96, 135, 24); ctx.fillRect(canvas.width - 78, 96, 32, 24); ctx.fillRect(canvas.width - 42, 96, 32, 24);
+      ctx.fillStyle = '#fde047'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'left'; ctx.fillText('🏰 Castle / OPs (' + capCount + '/3)', 16, 112);
+      ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('-', canvas.width - 62, 113); ctx.fillText('+', canvas.width - 26, 113);
+      if (STATE.timeOfDay === 'dusk') { ctx.fillStyle = 'rgba(194,65,12,0.20)'; ctx.fillRect(0, 0, canvas.width, canvas.height); }
+      if (STATE.timeOfDay === 'night') { ctx.fillStyle = 'rgba(10,18,42,0.48)'; ctx.fillRect(0, 0, canvas.width, canvas.height); }
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  });
+})();
