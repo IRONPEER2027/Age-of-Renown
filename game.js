@@ -104,6 +104,7 @@
     timeOfDay: 'day',
     selectedItem: null,
     movingItem: null,
+    placingDraft: null,
     activeConstruction: null,
     realms: {
       verdant: makeStarterRealm('Verdant Keep'),
@@ -273,53 +274,54 @@
     });
   }
 
-  function addOrUpdateBuildingOnGrid(key, label) {
-    var ex = STATE.castleGridItems.find(function(it) { return it.key === key && !it.isDec; });
-    if (ex) { ex.label = label + ' Lv.' + STATE.buildings[key]; return; }
-    var fp = BUILDING_FOOTPRINTS[key] || { w: 5, h: 5, label: label, roof: '#78350f' };
-    var b = getCastleBounds();
-    for (var gy = 9; gy <= (b.h - fp.h); gy += 2) {
-      for (var gx = 2; gx <= (b.w - fp.w); gx += 2) {
-        if (!checkGridCollision(gx, gy, fp.w, fp.h)) {
-          STATE.castleGridItems.push({ id: 'b_' + Date.now(), key: key, label: label + ' Lv.' + STATE.buildings[key], gx: gx, gy: gy, w: fp.w, h: fp.h, roof: fp.roof, isDec: false });
-          return;
-        }
+  function startDraftPlacement(draft) {
+    var b = getCastleBounds(), startX = 9, startY = 9;
+    for (var gy = 9; gy <= (b.h - draft.h); gy += 2) {
+      for (var gx = 2; gx <= (b.w - draft.w); gx += 2) {
+        if (!checkGridCollision(gx, gy, draft.w, draft.h)) { startX = gx; startY = gy; gy = 999; break; }
       }
     }
+    draft.gx = startX; draft.gy = startY;
+    STATE.placingDraft = draft; STATE.selectedItem = null; STATE.movingItem = null;
+    showToast('Tap where you want ' + draft.name + ', then tap ✓');
   }
 
-  function placeDecorationOnGrid(dec) {
-    var parts = dec.size.split('x'), w = Number(parts.shift()) || 3, h = Number(parts.pop()) || 3;
-    var b = getCastleBounds();
-    for (var gy = 9; gy <= (b.h - h); gy += 2) {
-      for (var gx = 2; gx <= (b.w - w); gx += 2) {
-        if (!checkGridCollision(gx, gy, w, h)) {
-          STATE.castleGridItems.push({ id: 'd_' + Date.now(), key: dec.id, label: dec.name, gx: gx, gy: gy, w: w, h: h, roof: '#78350f', isDec: true, poBonus: dec.po });
-          return;
-        }
-      }
-    }
+  function confirmDraftPlacement() {
+    var d = STATE.placingDraft; if (!d) return;
+    if (checkGridCollision(d.gx, d.gy, d.w, d.h)) return showToast('Blocked! Tap open ground inside walls.');
+    STATE.activeConstruction = {
+      isDec: d.isDec, decData: d.decData, key: d.key, name: d.name, shortLabel: d.shortLabel,
+      targetLv: d.targetLv, gx: d.gx, gy: d.gy, w: d.w, h: d.h, roof: d.roof, endAt: Date.now() + 20000
+    };
+    STATE.placingDraft = null; showToast('Building ' + d.name + ' - Tap timer to Skip!');
   }
   function finishActiveConstruction() {
     var ac = STATE.activeConstruction; if (!ac) return;
-    if (ac.isDec) { placeDecorationOnGrid(ac.decData); STATE.activeConstruction = null; showToast('Built ' + ac.name + '!'); return; }
+    if (ac.isDec) {
+      STATE.castleGridItems.push({ id: 'd_' + Date.now(), key: ac.decData.id, label: ac.name, gx: ac.gx, gy: ac.gy, w: ac.w, h: ac.h, roof: '#78350f', isDec: true, poBonus: ac.decData.po });
+      STATE.activeConstruction = null; showToast('Built ' + ac.name + '!'); return;
+    }
     STATE.buildings[ac.key] = ac.targetLv; STATE.playerLevel = Math.max(70, STATE.playerLevel + 4);
     var lbl = document.getElementById('hud-lvl-badge'); if (lbl) lbl.textContent = STATE.playerLevel;
-    addOrUpdateBuildingOnGrid(ac.key, ac.shortLabel); STATE.activeConstruction = null; showToast(ac.name + ' reached Lv.' + ac.targetLv + '!');
+    var ex = STATE.castleGridItems.find(function(it) { return it.key === ac.key && !it.isDec; });
+    if (ex) ex.label = ac.shortLabel + ' Lv.' + ac.targetLv;
+    else STATE.castleGridItems.push({ id: 'b_' + Date.now(), key: ac.key, label: ac.shortLabel + ' Lv.' + ac.targetLv, gx: ac.gx, gy: ac.gy, w: ac.w, h: ac.h, roof: ac.roof, isDec: false });
+    STATE.activeConstruction = null; showToast(ac.name + ' reached Lv.' + ac.targetLv + '!');
   }
 
   window.openActiveConstructionModal = function() {
     var ac = STATE.activeConstruction; if (!ac) return window.openBuildAndYardModal('civil');
-    var remSec = Math.max(0, Math.ceil((ac.endAt - Date.now()) / 1000)); if (0 >= remSec) return finishActiveConstruction();
-    var ui = makeModalBox('construct-skip-modal', ac.name + ' (' + remSec + 's)', 430);
+    var remSec = Math.max(0, Math.ceil((ac.endAt - Date.now()) / 1000)); if (remSec <= 0) return finishActiveConstruction();
+    var ui = makeModalBox('construct-skip-modal', 'Speed Up: ' + ac.name + ' (' + remSec + 's)', 430);
     var skipGrid = document.createElement('div'); Object.assign(skipGrid.style, { display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '6px', marginBottom: '8px' });
-    [{ label: '1m', sec: 60 }, { label: '5m', sec: 300 }, { label: '10m', sec: 600 }, { label: '30m', sec: 1800 }].forEach(function(sk) {
-      var b = document.createElement('button'); b.textContent = '-' + sk.label; Object.assign(b.style, { background: '#fef3c7', border: '1px solid #d97706', borderRadius: '6px', padding: '7px', fontWeight: 'bold', cursor: 'pointer' });
+    [{ label: '5s', sec: 5 }, { label: '10s', sec: 10 }, { label: '30s', sec: 30 }, { label: '1m', sec: 60 }].forEach(function(sk) {
+      var b = document.createElement('button'); b.textContent = '-' + sk.label; Object.assign(b.style, { background: '#fef3c7', border: '1px solid #d97706', borderRadius: '6px', padding: '8px', fontWeight: 'bold', cursor: 'pointer' });
       b.onclick = function() { ac.endAt -= sk.sec * 1000; if (Date.now() >= ac.endAt) { ui.modal.remove(); finishActiveConstruction(); } else window.openActiveConstructionModal(); };
       skipGrid.appendChild(b);
     });
     ui.box.appendChild(skipGrid);
-    var rubyBtn = document.createElement('button'); rubyBtn.textContent = 'Instant Finish'; Object.assign(rubyBtn.style, { width: '100%', background: '#e11d48', color: '#fff', border: 'none', borderRadius: '6px', padding: '8px', fontWeight: 'bold', cursor: 'pointer' });
+    var rubyBtn = document.createElement('button'); rubyBtn.textContent = '⚡ Skip & Finish Now (Free)';
+    Object.assign(rubyBtn.style, { width: '100%', background: '#16a34a', color: '#fff', border: 'none', borderRadius: '6px', padding: '10px', fontWeight: 'bold', cursor: 'pointer' });
     rubyBtn.onclick = function() { ui.modal.remove(); finishActiveConstruction(); }; ui.box.appendChild(rubyBtn);
   };
 
@@ -343,10 +345,11 @@
     ui.box.appendChild(catTabs);
     if (activeCat === 'decorations') {
       BUILDABLE_DECORATIONS.forEach(function(dec) {
+        var parts = dec.size.split('x'), w = Number(parts.shift()) || 3, h = Number(parts.pop()) || 3;
         var card = document.createElement('div'); Object.assign(card.style, { display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: '#fffbeb', border: '1px solid #d97706', borderRadius: '8px', padding: '7px', marginBottom: '6px' });
         var mid = document.createElement('div'); Object.assign(mid.style, { flex: '1', fontSize: '11px', fontWeight: 'bold', padding: '0 8px' }); mid.textContent = dec.name + ' (' + dec.size + ' | +' + dec.po + ' PO)';
-        var btn = document.createElement('button'); btn.textContent = 'Build'; Object.assign(btn.style, { background: '#16a34a', color: '#fff', border: 'none', borderRadius: '6px', padding: '7px 12px', fontWeight: 'bold', cursor: 'pointer' });
-        btn.onclick = function() { STATE.activeConstruction = { isDec: true, decData: dec, name: dec.name, endAt: Date.now() + 15000 }; ui.modal.remove(); showToast('Building ' + dec.name + '...'); };
+        var btn = document.createElement('button'); btn.textContent = 'Place'; Object.assign(btn.style, { background: '#16a34a', color: '#fff', border: 'none', borderRadius: '6px', padding: '7px 12px', fontWeight: 'bold', cursor: 'pointer' });
+        btn.onclick = function() { ui.modal.remove(); startDraftPlacement({ isDec: true, decData: dec, key: dec.id, name: dec.name, w: w, h: h, roof: '#78350f' }); };
         card.appendChild(makeThumbCanvas(dec.id)); card.appendChild(mid); card.appendChild(btn); ui.box.appendChild(card);
       });
       return;
@@ -356,12 +359,18 @@
       var cur = STATE.buildings[key] || 0, locked = fp.reqlv > STATE.playerLevel;
       var card = document.createElement('div'); Object.assign(card.style, { display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: '#fffbeb', border: '1px solid #d97706', borderRadius: '8px', padding: '7px', marginBottom: '6px' });
       var mid = document.createElement('div'); Object.assign(mid.style, { flex: '1', fontSize: '11px', fontWeight: 'bold', padding: '0 8px' }); mid.textContent = fp.label + ' (' + fp.w + 'x' + fp.h + ' | Lv.' + cur + '/' + fp.maxlv + ')';
-      var btn = document.createElement('button'); btn.textContent = locked ? 'Lock' : 'Build'; btn.disabled = locked || cur >= fp.maxlv;
+      var btn = document.createElement('button'); btn.textContent = locked ? 'Lock' : (cur > 0 ? 'Upgrade' : 'Place'); btn.disabled = locked || cur >= fp.maxlv;
       Object.assign(btn.style, { background: btn.disabled ? '#9ca3af' : '#16a34a', color: '#fff', border: 'none', borderRadius: '6px', padding: '7px 12px', fontWeight: 'bold', cursor: 'pointer' });
-      btn.onclick = function() { STATE.activeConstruction = { isDec: false, key: key, name: fp.label, shortLabel: fp.label, targetLv: cur + 1, endAt: Date.now() + 15000 }; ui.modal.remove(); showToast('Upgrading ' + fp.label + '...'); };
+      btn.onclick = function() {
+        ui.modal.remove();
+        var ex = STATE.castleGridItems.find(function(it) { return it.key === key && !it.isDec; });
+        if (ex) { STATE.activeConstruction = { isDec: false, key: key, name: fp.label, shortLabel: fp.label, targetLv: cur + 1, gx: ex.gx, gy: ex.gy, w: fp.w, h: fp.h, roof: fp.roof, endAt: Date.now() + 20000 }; showToast('Upgrading ' + fp.label + ' - Tap timer to Skip!'); }
+        else startDraftPlacement({ isDec: false, key: key, name: fp.label, shortLabel: fp.label, targetLv: 1, w: fp.w, h: fp.h, roof: fp.roof });
+      };
       card.appendChild(makeThumbCanvas(key)); card.appendChild(mid); card.appendChild(btn); ui.box.appendChild(card);
     });
   };
+
   window.openEventTrackerModal = function(evKey, mode) {
     var ev = EVENTS_DATA[evKey] || EVENTS_DATA.collector, tab = mode || 'solo';
     var ui = makeModalBox('event-modal', ev.title + ' (' + ev.time + ')', 435);
@@ -433,7 +442,7 @@
   window.openMessagesInboxModal = function() { showToast('Kingdom Inbox (0 Unread Reports)'); };
   window.goToRealmMap = function(realmKey, btnEl) {
     STATE.currentRealm = (realmKey || 'verdant').toLowerCase();
-    STATE.currentLocation = 'main'; STATE.selectedItem = null;
+    STATE.currentLocation = 'main'; STATE.selectedItem = null; STATE.placingDraft = null;
     document.querySelectorAll('.realm-btn').forEach(function(b) { b.classList.remove('active'); });
     if (btnEl) btnEl.classList.add('active');
     showToast('Entered ' + STATE.currentRealm.toUpperCase() + ' Realm');
@@ -456,10 +465,8 @@
     tempest: { base: '#0f294a', tileLight: '#1d4ed8', tileDark: '#172554', accent: '#38bdf8' },
     storm:   { base: '#0f294a', tileLight: '#1d4ed8', tileDark: '#172554', accent: '#38bdf8' }
   };
-
   function isoBox(ctx, cx, cy, w, d, h, wallL, wallR, roofC, gable) {
-    var hw = w * 11, hd = d * 5.5;
-    ctx.strokeStyle = '#291d12'; ctx.lineWidth = 1;
+    var hw = w * 11, hd = d * 5.5; ctx.strokeStyle = '#291d12'; ctx.lineWidth = 1;
     ctx.fillStyle = wallL; ctx.beginPath(); ctx.moveTo(cx - hw, cy); ctx.lineTo(cx, cy + hd); ctx.lineTo(cx, cy + hd - h); ctx.lineTo(cx - hw, cy - h); ctx.closePath(); ctx.fill(); ctx.stroke();
     ctx.fillStyle = wallR; ctx.beginPath(); ctx.moveTo(cx, cy + hd); ctx.lineTo(cx + hw, cy); ctx.lineTo(cx + hw, cy - h); ctx.lineTo(cx, cy + hd - h); ctx.closePath(); ctx.fill(); ctx.stroke();
     if (gable > 0) {
@@ -469,6 +476,7 @@
       ctx.fillStyle = roofC; ctx.beginPath(); ctx.moveTo(cx, cy - hd - h); ctx.lineTo(cx + hw, cy - h); ctx.lineTo(cx, cy + hd - h); ctx.lineTo(cx - hw, cy - h); ctx.closePath(); ctx.fill(); ctx.stroke();
     }
   }
+
   window.renderBuildingArt = function(ctx, key, cx, cy, z) {
     ctx.save(); ctx.translate(cx, cy); ctx.scale(z, z);
     if (key === 'keep') {
@@ -476,140 +484,6 @@
       isoBox(ctx, 0, -4, 1.9, 1.9, 16, '#92400e', '#78350f', '#7c2d12', 10);
       isoBox(ctx, 0, -14, 1.0, 1.0, 18, '#a16207', '#854d0e', '#991b1b', 11);
       ctx.fillStyle = '#dc2626'; ctx.fillRect(0, -48, 10, 5);
-    } else if (key === 'woodcutter') {
-      isoBox(ctx, -2, 0, 1.5, 1.5, 11, '#92400e', '#78350f', '#5c2409', 8);
-      isoBox(ctx, 10, 6, 0.7, 0.5, 4, '#b45309', '#78350f', '#d97706', 0);
-    } else if (key === 'stoneQuarry') {
-      isoBox(ctx, -2, 0, 1.6, 1.5, 11, '#78716c', '#57534e', '#64748b', 7);
-      isoBox(ctx, 11, 5, 0.6, 0.6, 6, '#94a3b8', '#64748b', '#cbd5e1', 0);
-    } else if (key === 'farmhouse' || key === 'bakery') {
-      isoBox(ctx, -1, 0, 1.6, 1.5, 11, '#92400e', '#78350f', key === 'bakery' ? '#b91c1c' : '#7c2d12', 9);
-      isoBox(ctx, 10, 6, 0.7, 0.6, 4, '#eab308', '#ca8a04', '#fef08a', 0);
-    } else if (key === 'flourMill') {
-      isoBox(ctx, 0, 2, 1.3, 1.3, 20, '#92400e', '#78350f', '#a16207', 8);
-      ctx.strokeStyle = '#fef3c7'; ctx.lineWidth = 2.5;
-      ctx.beginPath(); ctx.moveTo(-14, -24); ctx.lineTo(14, -6); ctx.moveTo(14, -24); ctx.lineTo(-14, -6); ctx.stroke();
-    } else if (key === 'watchtower') {
-      isoBox(ctx, 0, 2, 0.9, 0.9, 24, '#78350f', '#451a03', '#1e3a8a', 8);
-    } else if (key === 'dec_well') {
-      isoBox(ctx, 0, 2, 0.9, 0.9, 7, '#78716c', '#57534e', '#0284c7', 0);
-      isoBox(ctx, 0, -6, 1.0, 1.0, 2, '#92400e', '#78350f', '#d97706', 7);
-    } else if (key === 'dec_dragon' || key === 'dec_nymph') {
-      isoBox(ctx, 0, 2, 1.4, 1.4, 4, key === 'dec_dragon' ? '#991b1b' : '#cbd5e1', '#475569', key === 'dec_dragon' ? '#ef4444' : '#38bdf8', 0);
-      isoBox(ctx, 0, -2, 0.6, 0.6, 11, '#334155', '#1e293b', '#38bdf8', 4);
-    } else if (key === 'dec_kingtree') {
-      isoBox(ctx, 0, 2, 0.6, 0.6, 10, '#78350f', '#451a03', '#78350f', 0);
-      ctx.fillStyle = '#eab308'; ctx.beginPath(); ctx.arc(0, -14, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    } else if (key === 'dec_joust' || key === 'drillGround') {
-      isoBox(ctx, 0, 2, 2.2, 1.4, 3, '#d97706', '#b45309', '#fde68a', 0);
-      isoBox(ctx, -8, -4, 0.7, 0.7, 7, '#dc2626', '#991b1b', '#fef08a', 5);
-    } else if (key === 'dec_park' || key === 'dec_splendor') {
-      isoBox(ctx, 0, 2, 2.0, 1.4, 2, '#4d7c0f', '#365314', '#65a30d', 0);
-      ctx.fillStyle = '#15803d'; ctx.beginPath(); ctx.arc(-7, -6, 7, 0, Math.PI * 2); ctx.arc(7, -4, 7, 0, Math.PI * 2); ctx.fill();
-    } else {
-      isoBox(ctx, 0, 2, 1.6, 1.5, 13, '#92400e', '#78350f', '#7c2d12', 9);
-    }
-    ctx.restore();
-  };
-
-  var CAM = { x: 0, y: -20, zoom: 0.62, dragging: false, lastX: 0, lastY: 0, moved: false }, TILE_W = 24, TILE_H = 12, RADIAL_BUTTONS = [], HOLD_TIMER = null;
-
-  function gridToIso(gx, gy, c) {
-    var b = getCastleBounds(), cx = gx - b.w / 2, cy = gy - b.h / 2;
-    return { x: (cx - cy) * (TILE_W / 2) * CAM.zoom + c.width / 2 + CAM.x, y: (cx + cy) * (TILE_H / 2) * CAM.zoom + c.height / 2 + CAM.y };
-  }
-  function isoToGrid(sx, sy, c) {
-    var b = getCastleBounds(), dx = (sx - c.width / 2 - CAM.x) / CAM.zoom, dy = (sy - c.height / 2 - CAM.y) / CAM.zoom;
-    return { gx: Math.floor(((dx / (TILE_W / 2) + dy / (TILE_H / 2)) / 2) + b.w / 2), gy: Math.floor(((dy / (TILE_H / 2) - dx / (TILE_W / 2)) / 2) + b.h / 2) };
-  }
-
-  function getExteriorCamps(b) {
-    return [
-      { key: 'collector', gx: 2,  gy: b.h + 5, color: '#dc2626' },
-      { key: 'renown',    gx: 8,  gy: b.h + 5, color: '#7c3aed' },
-      { key: 'derby',     gx: 14, gy: b.h + 5, color: '#d97706' },
-      { key: 'horserace', gx: 20, gy: b.h + 5, color: '#15803d' },
-      { key: 'tourney',   gx: 26, gy: b.h + 5, color: '#1d4ed8' }
-    ];
-  }
-
-  window.addEventListener('DOMContentLoaded', function() {
-    var canvas = document.getElementById('game-canvas'), ctx = canvas.getContext('2d');
-    function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
-    window.addEventListener('resize', resize); resize();
-
-    function findBuildingAt(px, py) {
-      var g = isoToGrid(px, py, canvas);
-      for (var j = STATE.castleGridItems.length - 1; j >= 0; j--) {
-        var it = STATE.castleGridItems[j];
-        if (g.gx >= it.gx && g.gx < it.gx + it.w && g.gy >= it.gy && g.gy < it.gy + it.h) return it;
-      }
-      return null;
-    }
-
-    function down(x, y) {
-      CAM.dragging = true; CAM.moved = false; CAM.lastX = x; CAM.lastY = y; clearTimeout(HOLD_TIMER);
-      var target = findBuildingAt(x, y);
-      if (target) {
-        HOLD_TIMER = setTimeout(function() { if (!CAM.moved) { STATE.movingItem = target; STATE.selectedItem = null; showToast('Moving ' + target.label + ' - Tap clear ground!'); } }, 2000);
-      }
-    }
-    function move(x, y) { if (!CAM.dragging) return; if (Math.abs(x - CAM.lastX) > 5 || Math.abs(y - CAM.lastY) > 5) { CAM.moved = true; clearTimeout(HOLD_TIMER); } CAM.x += x - CAM.lastX; CAM.y += y - CAM.lastY; CAM.lastX = x; CAM.lastY = y; }
-    function up(x, y) { clearTimeout(HOLD_TIMER); var d = CAM.moved; CAM.dragging = false; if (!d) tap(x, y); }
-    canvas.addEventListener('mousedown', function(e) { down(e.clientX, e.clientY); });
-    window.addEventListener('mousemove', function(e) { move(e.clientX, e.clientY); });
-    window.addEventListener('mouseup', function(e) { if (CAM.dragging) up(e.clientX, e.clientY); });
-    canvas.addEventListener('touchstart', function(e) { if (e.touches.length === 1) down(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
-    canvas.addEventListener('touchmove', function(e) { if (e.touches.length === 1) move(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
-    canvas.addEventListener('touchend', function(e) { if (e.changedTouches.length === 1) up(e.changedTouches[0].clientX, e.changedTouches[0].clientY); });
-
-    function tap(px, py) {
-      if (px >= 10 && px <= 145 && py >= 96 && py <= 122) return window.openOutpostsModal();
-      if (STATE.selectedItem) {
-        for (var i = 0; i < RADIAL_BUTTONS.length; i++) { if (Math.hypot(px - RADIAL_BUTTONS[i].x, py - RADIAL_BUTTONS[i].y) <= RADIAL_BUTTONS[i].r) { RADIAL_BUTTONS[i].action(); return; } }
-      }
-      var g = isoToGrid(px, py, canvas), b = getCastleBounds();
-      if (STATE.movingItem) {
-        var m = STATE.movingItem, nx = Math.max(0, Math.min(b.w - m.w, g.gx - Math.floor(m.w / 2))), ny = Math.max(0, Math.min(b.h - m.h, g.gy - Math.floor(m.h / 2)));
-        if (!checkGridCollision(nx, ny, m.w, m.h, m)) { m.gx = nx; m.gy = ny; STATE.movingItem = null; STATE.selectedItem = m; showToast('Placed ' + m.label + '!'); }
-        else showToast('Blocked! Tap clear ground inside walls.');
-        return;
-      }
-      var camps = getExteriorCamps(b);
-      for (var k = 0; k < camps.length; k++) {
-        if (g.gx >= camps[k].gx && g.gx < camps[k].gx + 5 && g.gy >= camps[k].gy && g.gy < camps[k].gy + 5) { window.openEventTrackerModal(camps[k].key); return; }
-      }
-      STATE.selectedItem = findBuildingAt(px, py);
-    }
-
-    function diamond(gx, gy, w, h, fill, stroke, lw) {
-      var p0 = gridToIso(gx, gy, canvas), p1 = gridToIso(gx + w, gy, canvas), p2 = gridToIso(gx + w, gy + h, canvas), p3 = gridToIso(gx, gy + h, canvas);
-      ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.lineTo(p3.x, p3.y); ctx.closePath();
-      if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1; ctx.stroke(); }
-    }
-
-    function drawIsoWall(gx, gy, w, h, wh, cL, cR, cTop) {
-      var p0 = gridToIso(gx, gy, canvas), p1 = gridToIso(gx + w, gy, canvas), p2 = gridToIso(gx + w, gy + h, canvas), p3 = gridToIso(gx, gy + h, canvas);
-      ctx.strokeStyle = '#291d12'; ctx.lineWidth = 1;
-      ctx.fillStyle = cL; ctx.beginPath(); ctx.moveTo(p3.x, p3.y); ctx.lineTo(p2.x, p2.y); ctx.lineTo(p2.x, p2.y - wh); ctx.lineTo(p3.x, p3.y - wh); ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = cR; ctx.beginPath(); ctx.moveTo(p2.x, p2.y); ctx.lineTo(p1.x, p1.y); ctx.lineTo(p1.x, p1.y - wh); ctx.lineTo(p2.x, p2.y - wh); ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = cTop; ctx.beginPath(); ctx.moveTo(p0.x, p0.y - wh); ctx.lineTo(p1.x, p1.y - wh); ctx.lineTo(p2.x, p2.y - wh); ctx.lineTo(p3.x, p3.y - wh); ctx.closePath(); ctx.fill(); ctx.stroke();
-    }
-
-    function loop() {
-      var st = REALM_STYLES[STATE.currentRealm] || REALM_STYLES.verdant, b = getCastleBounds(), wh = 12 * CAM.zoom;
-      ctx.fillStyle = st.base; ctx.fillRect(0, 0, canvas.width, canvas.height);
-      diamond(-16, -16, b.w + 32, b.h + 32, st.tileDark, null, 0);
-      diamond(-4.2, -4.2, b.w + 8.4, b.h + 8.4, '#0369a1', '#38bdf8', 2.5);
-      diamond(0, 0, b.w, b.h, st.tileLight, st.accent, 2);
-      drawIsoWall(0, -1.6, b.w, 1.6, wh, '#78350f', '#5c2409', '#92400e');
-      drawIsoWall(-1.6, 0, 1.6, b.h, wh, '#78350f', '#5c2409', '#92400e');
-      var gs = Math.floor(b.w / 2) - 3;
-      drawIsoWall(0, b.h, gs, 1.6, wh, '#92400e', '#78350f', '#a16207');
-      drawIsoWall(gs + 6, b.h, b.w - (gs + 6), 1.6, wh, '#92400e', '#78350f', '#a16207');
-      drawIsoWall(b.w, 0, 1.6, b.h, wh, '#92400e', '#78350f', '#a16207');
-      [[-2.2, -2.2], [b.w - 0.4, -2.2], [-2.2, b.h - 0.4], [b.w - 0.4, b.h - 0.4]].forEach(function(c) { drawIsoWall(c[0], c[1], 2.6, 2.6, wh * 1.6, '#78350f', '#451a03', '#b91c1c'); });
-      getExteriorCamps(b).forEach(function(cp) {
-        diamond(cp.gx, cp.gy, 5, 5, 'rgba(0,0,0,0.2)', '#fef08a', 1);
-        var tp = gridToIso(cp.gx + 2.5, cp.gy + 2.5, canvas);
-        isoBox(ctx, tp.x, tp.y, 1.5, 1.5, 9 * CAM.zoom, '#fef3c7', '#fde68a', cp.color, 8 * CAM.zoom);
+    } else if (key === 'woodcutter') { isoBox(ctx, -2, 0, 1.5, 1.5, 11, '#92400e', '#78350f', '#5c2409', 8); isoBox(ctx, 10, 6, 0.7, 0.5, 4, '#b45309', '#78350f', '#d97706', 0);
+    } else if (key === 'stoneQuarry') { isoBox(ctx, -2, 0, 1.6, 1.5, 11, '#78716c', '#57534e', '#64748b', 7); isoBox(ctx, 11, 5, 0.6, 0.6, 6, '#94a3b8', '#64748b', '#cbd5e1', 0);
+    } else if (key === 'farmhouse' || key === 'bakery') { isoBox(ctx, -1, 0, 1.6, 1.5, 11, '#92400e', '#78350f', key === 'bakery' ? '#b91c1c' : '#7c2d12', 9); isoBox(ctx, 10, 6, 0.7, 0.6, 4, '#eab308',
