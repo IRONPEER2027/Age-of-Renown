@@ -214,7 +214,7 @@
   window.openCompDetail = function(k) { openBox((k || 'Event').toUpperCase()).box.innerHTML += '<p style="font-size:12px;">Active</p>'; };
 
   var canvas = document.getElementById('game-canvas'), ctx = canvas.getContext('2d');
-  var drag = false, moved = false, lx = 0, ly = 0, BTNS = new Array();
+  var drag = false, moved = false, wasPinch = false, pinchDist = 0, lx = 0, ly = 0, BTNS = new Array();
   function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
   window.addEventListener('resize', resize); resize();
 
@@ -241,8 +241,6 @@
   }
 
   function handleTap(px, py) {
-    if (px >= canvas.width - 78 && px <= canvas.width - 44 && py >= 96 && py <= 122) { STATE.zoom = Math.max(0.35, STATE.zoom - 0.12); return; }
-    if (px >= canvas.width - 40 && px <= canvas.width - 10 && py >= 96 && py <= 122) { STATE.zoom = Math.min(1.4, STATE.zoom + 0.12); return; }
     for (var i = 0; i < BTNS.length; i++) { var b = BTNS.at(i); if (Math.hypot(px - b.x, py - b.y) <= b.r) { b.fn(); return; } }
     var g = toGrid(px, py);
     if (STATE.placing) { STATE.placing.gx = Math.max(0, Math.min(24 - STATE.placing.w, g.gx - 2)); STATE.placing.gy = Math.max(0, Math.min(24 - STATE.placing.h, g.gy - 2)); return; }
@@ -253,9 +251,38 @@
     }
   }
 
-  canvas.addEventListener('touchstart', function(e) { if (e.touches.length === 1) { drag = true; moved = false; lx = e.touches.item(0).clientX; ly = e.touches.item(0).clientY; } }, { passive: true });
-  canvas.addEventListener('touchmove', function(e) { if (!drag || e.touches.length !== 1) return; var nx = e.touches.item(0).clientX, ny = e.touches.item(0).clientY; if (Math.abs(nx - lx) > 5 || Math.abs(ny - ly) > 5) moved = true; STATE.camX += nx - lx; STATE.camY += ny - ly; lx = nx; ly = ny; }, { passive: true });
-  canvas.addEventListener('touchend', function(e) { drag = false; if (!moved && e.changedTouches.length === 1) handleTap(e.changedTouches.item(0).clientX, e.changedTouches.item(0).clientY); });
+  canvas.addEventListener('touchstart', function(e) {
+    if (e.touches.length >= 2) {
+      wasPinch = true; drag = false;
+      var t0 = e.touches.item(0), t1 = e.touches.item(1);
+      pinchDist = Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY);
+    } else if (e.touches.length === 1) {
+      drag = true; moved = false; wasPinch = false;
+      lx = e.touches.item(0).clientX; ly = e.touches.item(0).clientY;
+    }
+  }, { passive: true });
+
+  canvas.addEventListener('touchmove', function(e) {
+    if (e.touches.length >= 2) {
+      var t0 = e.touches.item(0), t1 = e.touches.item(1);
+      var nd = Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY);
+      if (pinchDist > 0) STATE.zoom = Math.max(0.32, Math.min(1.6, STATE.zoom * (nd / pinchDist)));
+      pinchDist = nd; return;
+    }
+    if (!drag || wasPinch || e.touches.length !== 1) return;
+    var nx = e.touches.item(0).clientX, ny = e.touches.item(0).clientY;
+    if (Math.abs(nx - lx) > 5 || Math.abs(ny - ly) > 5) moved = true;
+    STATE.camX += nx - lx; STATE.camY += ny - ly; lx = nx; ly = ny;
+  }, { passive: true });
+
+  canvas.addEventListener('touchend', function(e) {
+    if (e.touches.length === 0) {
+      if (!moved && !wasPinch && e.changedTouches.length === 1) {
+        handleTap(e.changedTouches.item(0).clientX, e.changedTouches.item(0).clientY);
+      }
+      drag = false; wasPinch = false; pinchDist = 0;
+    }
+  });
 
   function render() {
     var st = REALMS[STATE.realm] || REALMS.verdant;
@@ -281,8 +308,6 @@
       ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.arc(noB.x, noB.y, 19, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#fff'; ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('✓', okB.x, okB.y + 5); ctx.fillText('✕', noB.x, noB.y + 5);
     }
-    ctx.fillStyle = 'rgba(15,23,42,0.88)'; ctx.fillRect(canvas.width - 78, 96, 32, 24); ctx.fillRect(canvas.width - 42, 96, 32, 24);
-    ctx.fillStyle = '#fde047'; ctx.font = 'bold 15px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('-', canvas.width - 62, 113); ctx.fillText('+', canvas.width - 26, 113);
     requestAnimationFrame(render);
   }
   requestAnimationFrame(render);
