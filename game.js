@@ -84,18 +84,55 @@
     zeroloss:  { title: 'Zero-Loss PvP',          time: '1d 12h',  pts: 2600, allyPts: 74000, desc: '100% of defeated troops return to your Hospital after PvP battles!', actionLabel: 'Duel Rival Castle (+400 pts)' }
   };
 
+  function makeStarterRealm(keepName) {
+    return {
+      wallExpansion: 0,
+      buildings: { keep: 1, wall: 1, gate: 1 },
+      castleGridItems: [
+        { id: 'item_keep_' + keepName, key: 'keep', label: keepName + ' Lv.1', gx: 9, gy: 2, w: 6, h: 6, roof: '#7c2d12', isDec: false }
+      ]
+    };
+  }
+
   var STATE = {
     playerName: 'Sir G of Maltby',
     allianceName: 'The Twisted Ark',
     playerLevel: 70,
     currentRealm: 'verdant',
+    currentLocation: 'main',
     viewMode: 'castle',
     timeOfDay: 'day',
-    wallExpansion: 16,
     selectedItem: null,
     movingItem: null,
-    buildings: { keep: 1, wall: 1, gate: 1 },
     activeConstruction: null,
+    realms: {
+      verdant: makeStarterRealm('Verdant Keep'),
+      frost:   makeStarterRealm('Frost Keep'),
+      dunes:   makeStarterRealm('Dunes Keep'),
+      cinder:  makeStarterRealm('Cinder Keep'),
+      tempest: makeStarterRealm('Tempest Keep')
+    },
+    outposts: {
+      op1: { name: 'Outpost 1 (8-Food / 2-Wood)',  captured: false, data: makeStarterRealm('Food OP 1') },
+      op2: { name: 'Outpost 2 (8-Food / 2-Stone)', captured: false, data: makeStarterRealm('Food OP 2') },
+      op3: { name: 'Outpost 3 (8-Stone / 2-Food)', captured: false, data: makeStarterRealm('Stone OP 3') }
+    },
+    get castleGridItems() {
+      if ((this.currentRealm === 'verdant' || this.currentRealm === 'green') && this.currentLocation !== 'main') return this.outposts[this.currentLocation].data.castleGridItems;
+      return (this.realms[this.currentRealm] || this.realms.verdant).castleGridItems;
+    },
+    get buildings() {
+      if ((this.currentRealm === 'verdant' || this.currentRealm === 'green') && this.currentLocation !== 'main') return this.outposts[this.currentLocation].data.buildings;
+      return (this.realms[this.currentRealm] || this.realms.verdant).buildings;
+    },
+    get wallExpansion() {
+      if ((this.currentRealm === 'verdant' || this.currentRealm === 'green') && this.currentLocation !== 'main') return this.outposts[this.currentLocation].data.wallExpansion;
+      return (this.realms[this.currentRealm] || this.realms.verdant).wallExpansion;
+    },
+    set wallExpansion(v) {
+      if ((this.currentRealm === 'verdant' || this.currentRealm === 'green') && this.currentLocation !== 'main') this.outposts[this.currentLocation].data.wallExpansion = v;
+      else (this.realms[this.currentRealm] || this.realms.verdant).wallExpansion = v;
+    },
     recruitSlots: [
       { rentedUntil: Infinity, item: null, qty: 0, endAt: 0 },
       { rentedUntil: Infinity, item: null, qty: 0, endAt: 0 },
@@ -111,9 +148,6 @@
       { rentedUntil: 0, item: null, qty: 0, endAt: 0 }
     ],
     selectedQtys: {},
-    castleGridItems: [
-      { id: 'item_keep', key: 'keep', label: 'Keep Lv.1', gx: 17, gy: 2, w: 6, h: 6, roof: '#7c2d12', isDec: false }
-    ],
     generals: [
       { name: 'Crimson Veil Valeria', level: 90, stars: 5, perk: '+65% Ranged & Melee Assault + Dragon Fury' },
       { name: 'Storm-Lord Toril',     level: 85, stars: 5, perk: '+60% Flank Assault & +2,500 Final Assault' },
@@ -129,7 +163,6 @@
       { name: 'Full Blue Relic Castellan (All Castles & OPs)',   stats: '300% Base of All Powers | +400% Troop Limit' }
     ]
   };
-
   function makeModalBox(modalId, titleText, maxW) {
     document.querySelectorAll('.gge-overlay').forEach(function(m) { m.remove(); });
     var modal = document.createElement('div'); modal.id = modalId; modal.className = 'gge-overlay';
@@ -152,6 +185,7 @@
     Object.assign(t.style, { position: 'fixed', bottom: '58px', left: '50%', transform: 'translateX(-50%)', background: 'rgba(15,23,42,0.92)', color: '#fef08a', border: '1px solid #f59e0b', padding: '6px 14px', borderRadius: '999px', fontSize: '11px', fontWeight: 'bold', zIndex: 9999 });
     document.body.appendChild(t); setTimeout(function() { t.remove(); }, 3200);
   }
+
   window.openRecruitItemInfoPopup = function(it) {
     var ui = makeModalBox('unit-info-modal', it.icon + ' ' + it.name + ' - Stats', 410);
     var card = document.createElement('div');
@@ -197,6 +231,7 @@
       midRow.appendChild(pic); midRow.appendChild(mBtn); midRow.appendChild(qtyDisplay); midRow.appendChild(pBtn); midRow.appendChild(goBtn); card.appendChild(title); card.appendChild(midRow); syncSub(); ui.box.appendChild(card);
     });
   };
+
   window.openEconomyOverviewModal = function(tab) {
     if (!guardHumanAction(false)) return;
     var activeTab = tab || 'resources', decPo = 0;
@@ -213,7 +248,6 @@
     card.textContent = activeTab === 'po' ? ('Decorations: +' + decPo + ' | Total Public Order: ' + totalPo + ' (' + prodPct + '% Production)') : ('Wood: +' + Math.round((120 + (STATE.buildings.woodcutter || 0) * 240) * mult) + '/hr | Stone: +' + Math.round((120 + (STATE.buildings.stoneQuarry || 0) * 240) * mult) + '/hr | Food: +' + foodHr + '/hr | Cap: ' + baseCap.toLocaleString());
     ui.box.appendChild(card);
   };
-
   window.openBuildingInfoPopup = function(key) {
     var fp = BUILDING_FOOTPRINTS[key]; if (!fp) return;
     var cur = STATE.buildings[key] || 0, ui = makeModalBox('bldg-info-modal', fp.label + ' (Max Lv.' + fp.maxlv + ')', 410);
@@ -238,6 +272,57 @@
       return gx < (it.gx + it.w) && (gx + w) > it.gx && gy < (it.gy + it.h) && (gy + h) > it.gy;
     });
   }
+
+  function addOrUpdateBuildingOnGrid(key, label) {
+    var ex = STATE.castleGridItems.find(function(it) { return it.key === key && !it.isDec; });
+    if (ex) { ex.label = label + ' Lv.' + STATE.buildings[key]; return; }
+    var fp = BUILDING_FOOTPRINTS[key] || { w: 5, h: 5, label: label, roof: '#78350f' };
+    var b = getCastleBounds();
+    for (var gy = 9; gy <= (b.h - fp.h); gy += 2) {
+      for (var gx = 2; gx <= (b.w - fp.w); gx += 2) {
+        if (!checkGridCollision(gx, gy, fp.w, fp.h)) {
+          STATE.castleGridItems.push({ id: 'b_' + Date.now(), key: key, label: label + ' Lv.' + STATE.buildings[key], gx: gx, gy: gy, w: fp.w, h: fp.h, roof: fp.roof, isDec: false });
+          return;
+        }
+      }
+    }
+  }
+
+  function placeDecorationOnGrid(dec) {
+    var parts = dec.size.split('x'), w = Number(parts.shift()) || 3, h = Number(parts.pop()) || 3;
+    var b = getCastleBounds();
+    for (var gy = 9; gy <= (b.h - h); gy += 2) {
+      for (var gx = 2; gx <= (b.w - w); gx += 2) {
+        if (!checkGridCollision(gx, gy, w, h)) {
+          STATE.castleGridItems.push({ id: 'd_' + Date.now(), key: dec.id, label: dec.name, gx: gx, gy: gy, w: w, h: h, roof: '#78350f', isDec: true, poBonus: dec.po });
+          return;
+        }
+      }
+    }
+  }
+  function finishActiveConstruction() {
+    var ac = STATE.activeConstruction; if (!ac) return;
+    if (ac.isDec) { placeDecorationOnGrid(ac.decData); STATE.activeConstruction = null; showToast('Built ' + ac.name + '!'); return; }
+    STATE.buildings[ac.key] = ac.targetLv; STATE.playerLevel = Math.max(70, STATE.playerLevel + 4);
+    var lbl = document.getElementById('hud-lvl-badge'); if (lbl) lbl.textContent = STATE.playerLevel;
+    addOrUpdateBuildingOnGrid(ac.key, ac.shortLabel); STATE.activeConstruction = null; showToast(ac.name + ' reached Lv.' + ac.targetLv + '!');
+  }
+
+  window.openActiveConstructionModal = function() {
+    var ac = STATE.activeConstruction; if (!ac) return window.openBuildAndYardModal('civil');
+    var remSec = Math.max(0, Math.ceil((ac.endAt - Date.now()) / 1000)); if (0 >= remSec) return finishActiveConstruction();
+    var ui = makeModalBox('construct-skip-modal', ac.name + ' (' + remSec + 's)', 430);
+    var skipGrid = document.createElement('div'); Object.assign(skipGrid.style, { display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '6px', marginBottom: '8px' });
+    [{ label: '1m', sec: 60 }, { label: '5m', sec: 300 }, { label: '10m', sec: 600 }, { label: '30m', sec: 1800 }].forEach(function(sk) {
+      var b = document.createElement('button'); b.textContent = '-' + sk.label; Object.assign(b.style, { background: '#fef3c7', border: '1px solid #d97706', borderRadius: '6px', padding: '7px', fontWeight: 'bold', cursor: 'pointer' });
+      b.onclick = function() { ac.endAt -= sk.sec * 1000; if (Date.now() >= ac.endAt) { ui.modal.remove(); finishActiveConstruction(); } else window.openActiveConstructionModal(); };
+      skipGrid.appendChild(b);
+    });
+    ui.box.appendChild(skipGrid);
+    var rubyBtn = document.createElement('button'); rubyBtn.textContent = 'Instant Finish'; Object.assign(rubyBtn.style, { width: '100%', background: '#e11d48', color: '#fff', border: 'none', borderRadius: '6px', padding: '8px', fontWeight: 'bold', cursor: 'pointer' });
+    rubyBtn.onclick = function() { ui.modal.remove(); finishActiveConstruction(); }; ui.box.appendChild(rubyBtn);
+  };
+
   function makeThumbCanvas(itemKey) {
     var c = document.createElement('canvas'); c.width = 52; c.height = 52;
     Object.assign(c.style, { background: '#e7e5e4', borderRadius: '6px', border: '1px solid #a8a29e', flexShrink: '0' });
@@ -313,6 +398,25 @@
   window.openStormIslandsModal      = function() { window.openEventTrackerModal('tempest'); };
   window.openCompDetail             = function(k) { window.openEventTrackerModal(k || 'shogunate'); };
 
+  window.openOutpostsModal = function() {
+    var ui = makeModalBox('op-modal', 'Verdant Castle & Outposts (Max 3 OPs)', 435);
+    var mainRow = document.createElement('div');
+    Object.assign(mainRow.style, { display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#fef3c7', border: '1.5px solid #d97706', borderRadius: '8px', padding: '8px', marginBottom: '6px', fontSize: '11px', fontWeight: 'bold' });
+    mainRow.textContent = '🏰 Verdant Main Castle';
+    var mBtn = document.createElement('button'); mBtn.textContent = STATE.currentLocation === 'main' ? 'Active' : 'Enter';
+    Object.assign(mBtn.style, { background: '#16a34a', color: '#fff', border: 'none', borderRadius: '6px', padding: '5px 10px', fontWeight: 'bold' });
+    mBtn.onclick = function() { STATE.currentRealm = 'verdant'; STATE.currentLocation = 'main'; STATE.viewMode = 'castle'; ui.modal.remove(); showToast('Entered Main Castle'); };
+    mainRow.appendChild(mBtn); ui.box.appendChild(mainRow);
+    ['op1', 'op2', 'op3'].forEach(function(k) {
+      var op = STATE.outposts[k], row = document.createElement('div');
+      Object.assign(row.style, { display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#fffbeb', border: '1px solid #d97706', borderRadius: '8px', padding: '8px', marginBottom: '6px', fontSize: '11px', fontWeight: 'bold' });
+      row.textContent = (op.captured ? '🚩 ' : '⚔️ ') + op.name;
+      var btn = document.createElement('button'); btn.textContent = op.captured ? (STATE.currentLocation === k ? 'Active' : 'Enter') : 'Capture';
+      Object.assign(btn.style, { background: op.captured ? '#2563eb' : '#dc2626', color: '#fff', border: 'none', borderRadius: '6px', padding: '5px 10px', fontWeight: 'bold' });
+      btn.onclick = function() { op.captured = true; STATE.currentRealm = 'verdant'; STATE.currentLocation = k; STATE.viewMode = 'castle'; STATE.selectedItem = null; ui.modal.remove(); showToast('Entered ' + op.name + '!'); };
+      row.appendChild(btn); ui.box.appendChild(row);
+    });
+  };
   window.openEquipmentHubModal = function(tab) {
     var t = tab || 'equipment', ui = makeModalBox('equip-modal', 'Equipment & Commanders (' + t.toUpperCase() + ')', 435);
     var list = (t === 'generals' || t === 'inn') ? STATE.generals : STATE.commanders.concat(STATE.castellans);
@@ -327,17 +431,26 @@
     });
   };
   window.openMessagesInboxModal = function() { showToast('Kingdom Inbox (0 Unread Reports)'); };
-  window.goToRealmMap = function(realmKey, btnEl) { STATE.currentRealm = (realmKey || 'verdant').toLowerCase(); STATE.viewMode = 'map'; STATE.selectedItem = null; document.querySelectorAll('.realm-btn').forEach(function(b) { b.classList.remove('active'); }); if (btnEl) btnEl.classList.add('active'); };
-  window.setViewMode = function(mode) { STATE.viewMode = mode; STATE.selectedItem = null; STATE.movingItem = null; };
+  window.goToRealmMap = function(realmKey, btnEl) {
+    STATE.currentRealm = (realmKey || 'verdant').toLowerCase();
+    STATE.currentLocation = 'main'; STATE.selectedItem = null;
+    document.querySelectorAll('.realm-btn').forEach(function(b) { b.classList.remove('active'); });
+    if (btnEl) btnEl.classList.add('active');
+    showToast('Entered ' + STATE.currentRealm.toUpperCase() + ' Realm');
+  };
+  window.setViewMode = function(mode) {
+    if (mode === 'castle' && STATE.viewMode === 'castle') return window.openOutpostsModal();
+    STATE.viewMode = mode; STATE.selectedItem = null; STATE.movingItem = null;
+  };
   window.cycleTimeOfDay = function() { STATE.timeOfDay = STATE.timeOfDay === 'day' ? 'dusk' : (STATE.timeOfDay === 'dusk' ? 'night' : 'day'); };
 
   var REALM_STYLES = {
     verdant: { base: '#5a8f3d', tileLight: '#6ca349', tileDark: '#4f8034', accent: '#365314' },
     green:   { base: '#5a8f3d', tileLight: '#6ca349', tileDark: '#4f8034', accent: '#365314' },
-    frost:   { base: '#cbd5e1', tileLight: '#f1f5f9', tileDark: '#cbd5e1', accent: '#94a3b8' },
-    ice:     { base: '#cbd5e1', tileLight: '#f1f5f9', tileDark: '#cbd5e1', accent: '#94a3b8' },
-    dunes:   { base: '#d99b43', tileLight: '#f3c677', tileDark: '#dfa64e', accent: '#b45309' },
-    sand:    { base: '#d99b43', tileLight: '#f3c677', tileDark: '#dfa64e', accent: '#b45309' },
+    frost:   { base: '#cbd5e1', tileLight: '#f1f5f9', tileDark: '#cbd5e1', accent: '#64748b' },
+    ice:     { base: '#cbd5e1', tileLight: '#f1f5f9', tileDark: '#cbd5e1', accent: '#64748b' },
+    dunes:   { base: '#d99b43', tileLight: '#f3c677', tileDark: '#dfa64e', accent: '#92400e' },
+    sand:    { base: '#d99b43', tileLight: '#f3c677', tileDark: '#dfa64e', accent: '#92400e' },
     cinder:  { base: '#2b1712', tileLight: '#45231b', tileDark: '#2b1712', accent: '#ea580c' },
     fire:    { base: '#2b1712', tileLight: '#45231b', tileDark: '#2b1712', accent: '#ea580c' },
     tempest: { base: '#0f294a', tileLight: '#1d4ed8', tileDark: '#172554', accent: '#38bdf8' },
@@ -356,7 +469,6 @@
       ctx.fillStyle = roofC; ctx.beginPath(); ctx.moveTo(cx, cy - hd - h); ctx.lineTo(cx + hw, cy - h); ctx.lineTo(cx, cy + hd - h); ctx.lineTo(cx - hw, cy - h); ctx.closePath(); ctx.fill(); ctx.stroke();
     }
   }
-
   window.renderBuildingArt = function(ctx, key, cx, cy, z) {
     ctx.save(); ctx.translate(cx, cy); ctx.scale(z, z);
     if (key === 'keep') {
@@ -394,15 +506,13 @@
     } else if (key === 'dec_park' || key === 'dec_splendor') {
       isoBox(ctx, 0, 2, 2.0, 1.4, 2, '#4d7c0f', '#365314', '#65a30d', 0);
       ctx.fillStyle = '#15803d'; ctx.beginPath(); ctx.arc(-7, -6, 7, 0, Math.PI * 2); ctx.arc(7, -4, 7, 0, Math.PI * 2); ctx.fill();
-    } else if (key === 'dec_supplies' || key === 'dec_weapons' || key === 'dec_pillory' || key === 'dec_signpost') {
-      isoBox(ctx, -3, 2, 0.7, 0.7, 6, '#92400e', '#78350f', '#b45309', 0);
-      isoBox(ctx, 5, 3, 0.6, 0.6, 5, '#b91c1c', '#7f1d1d', '#fde047', 0);
     } else {
       isoBox(ctx, 0, 2, 1.6, 1.5, 13, '#92400e', '#78350f', '#7c2d12', 9);
     }
     ctx.restore();
   };
-  var CAM = { x: 0, y: -35, zoom: 1.0, dragging: false, lastX: 0, lastY: 0, moved: false }, TILE_W = 24, TILE_H = 12, RADIAL_BUTTONS = [];
+
+  var CAM = { x: 0, y: -20, zoom: 0.62, dragging: false, lastX: 0, lastY: 0, moved: false }, TILE_W = 24, TILE_H = 12, RADIAL_BUTTONS = [], HOLD_TIMER = null;
 
   function gridToIso(gx, gy, c) {
     var b = getCastleBounds(), cx = gx - b.w / 2, cy = gy - b.h / 2;
@@ -415,11 +525,11 @@
 
   function getExteriorCamps(b) {
     return [
-      { key: 'collector', label: '15d Festival', gx: 4,  gy: b.h + 6, color: '#dc2626' },
-      { key: 'renown',    label: 'Renown Clash', gx: 11, gy: b.h + 6, color: '#7c3aed' },
-      { key: 'derby',     label: 'Kingdom Derby',gx: 18, gy: b.h + 6, color: '#d97706' },
-      { key: 'horserace', label: 'Horse Race',   gx: 25, gy: b.h + 6, color: '#15803d' },
-      { key: 'tourney',   label: 'Grand Tourney',gx: 32, gy: b.h + 6, color: '#1d4ed8' }
+      { key: 'collector', gx: 2,  gy: b.h + 5, color: '#dc2626' },
+      { key: 'renown',    gx: 8,  gy: b.h + 5, color: '#7c3aed' },
+      { key: 'derby',     gx: 14, gy: b.h + 5, color: '#d97706' },
+      { key: 'horserace', gx: 20, gy: b.h + 5, color: '#15803d' },
+      { key: 'tourney',   gx: 26, gy: b.h + 5, color: '#1d4ed8' }
     ];
   }
 
@@ -427,36 +537,49 @@
     var canvas = document.getElementById('game-canvas'), ctx = canvas.getContext('2d');
     function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
     window.addEventListener('resize', resize); resize();
-    function down(x, y) { CAM.dragging = true; CAM.moved = false; CAM.lastX = x; CAM.lastY = y; }
-    function move(x, y) { if (!CAM.dragging) return; if (Math.abs(x - CAM.lastX) > 4 || Math.abs(y - CAM.lastY) > 4) CAM.moved = true; CAM.x += x - CAM.lastX; CAM.y += y - CAM.lastY; CAM.lastX = x; CAM.lastY = y; }
-    function up(x, y) { var d = CAM.moved; CAM.dragging = false; if (!d) tap(x, y); }
+
+    function findBuildingAt(px, py) {
+      var g = isoToGrid(px, py, canvas);
+      for (var j = STATE.castleGridItems.length - 1; j >= 0; j--) {
+        var it = STATE.castleGridItems[j];
+        if (g.gx >= it.gx && g.gx < it.gx + it.w && g.gy >= it.gy && g.gy < it.gy + it.h) return it;
+      }
+      return null;
+    }
+
+    function down(x, y) {
+      CAM.dragging = true; CAM.moved = false; CAM.lastX = x; CAM.lastY = y; clearTimeout(HOLD_TIMER);
+      var target = findBuildingAt(x, y);
+      if (target) {
+        HOLD_TIMER = setTimeout(function() { if (!CAM.moved) { STATE.movingItem = target; STATE.selectedItem = null; showToast('Moving ' + target.label + ' - Tap clear ground!'); } }, 2000);
+      }
+    }
+    function move(x, y) { if (!CAM.dragging) return; if (Math.abs(x - CAM.lastX) > 5 || Math.abs(y - CAM.lastY) > 5) { CAM.moved = true; clearTimeout(HOLD_TIMER); } CAM.x += x - CAM.lastX; CAM.y += y - CAM.lastY; CAM.lastX = x; CAM.lastY = y; }
+    function up(x, y) { clearTimeout(HOLD_TIMER); var d = CAM.moved; CAM.dragging = false; if (!d) tap(x, y); }
     canvas.addEventListener('mousedown', function(e) { down(e.clientX, e.clientY); });
     window.addEventListener('mousemove', function(e) { move(e.clientX, e.clientY); });
     window.addEventListener('mouseup', function(e) { if (CAM.dragging) up(e.clientX, e.clientY); });
     canvas.addEventListener('touchstart', function(e) { if (e.touches.length === 1) down(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
     canvas.addEventListener('touchmove', function(e) { if (e.touches.length === 1) move(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
     canvas.addEventListener('touchend', function(e) { if (e.changedTouches.length === 1) up(e.changedTouches[0].clientX, e.changedTouches[0].clientY); });
+
     function tap(px, py) {
-      if (STATE.viewMode === 'castle' && STATE.selectedItem) {
+      if (px >= 10 && px <= 145 && py >= 96 && py <= 122) return window.openOutpostsModal();
+      if (STATE.selectedItem) {
         for (var i = 0; i < RADIAL_BUTTONS.length; i++) { if (Math.hypot(px - RADIAL_BUTTONS[i].x, py - RADIAL_BUTTONS[i].y) <= RADIAL_BUTTONS[i].r) { RADIAL_BUTTONS[i].action(); return; } }
       }
       var g = isoToGrid(px, py, canvas), b = getCastleBounds();
-      if (STATE.viewMode === 'map') { if (Math.abs(g.gx - b.w / 2) < 9 && Math.abs(g.gy - b.h / 2) < 9) STATE.viewMode = 'castle'; return; }
       if (STATE.movingItem) {
         var m = STATE.movingItem, nx = Math.max(0, Math.min(b.w - m.w, g.gx - Math.floor(m.w / 2))), ny = Math.max(0, Math.min(b.h - m.h, g.gy - Math.floor(m.h / 2)));
-        if (!checkGridCollision(nx, ny, m.w, m.h, m)) { m.gx = nx; m.gy = ny; STATE.movingItem = null; STATE.selectedItem = m; showToast('Moved ' + m.label + '!'); }
-        else showToast('Blocked! Tap open ground inside walls.');
+        if (!checkGridCollision(nx, ny, m.w, m.h, m)) { m.gx = nx; m.gy = ny; STATE.movingItem = null; STATE.selectedItem = m; showToast('Placed ' + m.label + '!'); }
+        else showToast('Blocked! Tap clear ground inside walls.');
         return;
       }
       var camps = getExteriorCamps(b);
       for (var k = 0; k < camps.length; k++) {
         if (g.gx >= camps[k].gx && g.gx < camps[k].gx + 5 && g.gy >= camps[k].gy && g.gy < camps[k].gy + 5) { window.openEventTrackerModal(camps[k].key); return; }
       }
-      STATE.selectedItem = null;
-      for (var j = STATE.castleGridItems.length - 1; j >= 0; j--) {
-        var it = STATE.castleGridItems[j];
-        if (g.gx >= it.gx && g.gx < it.gx + it.w && g.gy >= it.gy && g.gy < it.gy + it.h) { STATE.selectedItem = it; break; }
-      }
+      STATE.selectedItem = findBuildingAt(px, py);
     }
 
     function diamond(gx, gy, w, h, fill, stroke, lw) {
@@ -465,61 +588,28 @@
       if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1; ctx.stroke(); }
     }
 
-    function loop() {
-      var st = REALM_STYLES[STATE.currentRealm] || REALM_STYLES.verdant, b = getCastleBounds();
-      ctx.fillStyle = st.base; ctx.fillRect(0, 0, canvas.width, canvas.height);
-      if (STATE.viewMode === 'castle') {
-        diamond(-14, -14, b.w + 28, b.h + 28, st.tileDark, null, 0);
-        diamond(-4.2, -4.2, b.w + 8.4, b.h + 8.4, '#0369a1', '#38bdf8', 2.5);
-        diamond(0, 0, b.w, b.h, st.tileLight, st.accent, 2);
-        var w1 = gridToIso(b.w / 2, -0.8, canvas), w2 = gridToIso(-0.8, b.h / 2, canvas);
-        isoBox(ctx, w1.x, w1.y, b.w * 0.48, 0.8, 12 * CAM.zoom, '#78350f', '#5c2409', '#92400e', 0);
-        isoBox(ctx, w2.x, w2.y, 0.8, b.h * 0.48, 12 * CAM.zoom, '#78350f', '#5c2409', '#92400e', 0);
-        [[-1, -1], [b.w + 1, -1], [-1, b.h + 1], [b.w + 1, b.h + 1]].forEach(function(c) { var cp = gridToIso(c[0], c[1], canvas); isoBox(ctx, cp.x, cp.y, 1.3, 1.3, 20 * CAM.zoom, '#78350f', '#451a03', '#7c2d12', 9 * CAM.zoom); });
-        getExteriorCamps(b).forEach(function(cp) {
-          diamond(cp.gx, cp.gy, 5, 5, 'rgba(0,0,0,0.2)', '#fef08a', 1);
-          var tp = gridToIso(cp.gx + 2.5, cp.gy + 2.5, canvas);
-          isoBox(ctx, tp.x, tp.y, 1.5, 1.5, 9 * CAM.zoom, '#fef3c7', '#fde68a', cp.color, 8 * CAM.zoom);
-          ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.arc(tp.x, tp.y - 24 * CAM.zoom, 8, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#fff'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('!', tp.x, tp.y - 20 * CAM.zoom);
-        });
-        STATE.castleGridItems.slice().sort(function(a, c) { return (a.gx + a.gy) - (c.gx + c.gy); }).forEach(function(it) {
-          var sel = STATE.selectedItem === it;
-          diamond(it.gx, it.gy, it.w, it.h, sel ? 'rgba(250,204,21,0.35)' : 'rgba(41,29,18,0.2)', sel ? '#fef08a' : 'rgba(255,255,255,0.16)', sel ? 2.5 : 1);
-          var bp = gridToIso(it.gx + it.w / 2, it.gy + it.h / 2, canvas);
-          window.renderBuildingArt(ctx, it.key, bp.x, bp.y + 4 * CAM.zoom, CAM.zoom * (it.w / 5));
-        });
-        RADIAL_BUTTONS = [];
-        if (STATE.selectedItem) {
-          var sel = STATE.selectedItem, cen = gridToIso(sel.gx + sel.w / 2, sel.gy + sel.h / 2, canvas); cen.y -= 16 * CAM.zoom;
-          ctx.fillStyle = 'rgba(15,23,42,0.9)'; ctx.fillRect(cen.x - 68, cen.y - 52, 136, 20);
-          ctx.fillStyle = '#fef08a'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(sel.label + ' (' + sel.w + 'x' + sel.h + ')', cen.x, cen.y - 38);
-          var btns = [{ i: '⬆️', a: -0.8, c: '#16a34a', f: function() { window.openBuildAndYardModal('civil'); } },
-                      { i: '✥', a: 0.4, c: '#d97706', f: function() { STATE.movingItem = sel; STATE.selectedItem = null; showToast('Tap green ground inside walls'); } },
-                      { i: 'ℹ️', a: 1.6, c: '#2563eb', f: function() { window.openBuildingInfoPopup(sel.key); } }];
-          if (sel.isDec) btns.push({ i: '📦', a: 2.8, c: '#7c3aed', f: function() { STATE.castleGridItems = STATE.castleGridItems.filter(function(x) { return x !== sel; }); STATE.selectedItem = null; showToast('Stored ' + sel.label); } });
-          btns.forEach(function(act) {
-            var bx = cen.x + Math.cos(act.a) * 55, by = cen.y + Math.sin(act.a) * 55;
-            RADIAL_BUTTONS.push({ x: bx, y: by, r: 21, action: act.f });
-            ctx.beginPath(); ctx.arc(bx, by, 20, 0, Math.PI * 2); ctx.fillStyle = '#fffbeb'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = act.c; ctx.stroke();
-            ctx.fillStyle = '#1e293b'; ctx.font = 'bold 14px sans-serif'; ctx.fillText(act.i, bx, by + 5);
-          });
-        }
-        if (STATE.activeConstruction) {
-          var rem = Math.max(0, Math.ceil((STATE.activeConstruction.endAt - Date.now()) / 1000));
-          if (rem <= 0) finishActiveConstruction();
-          else { ctx.fillStyle = 'rgba(15,23,42,0.9)'; ctx.fillRect(canvas.width / 2 - 110, 96, 220, 26); ctx.fillStyle = '#fde047'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Building ' + STATE.activeConstruction.name + ': ' + rem + 's', canvas.width / 2, 113); }
-        }
-      } else {
-        diamond(-10, -10, b.w + 20, b.h + 20, st.tileLight, st.tileDark, 2);
-        var mp = gridToIso(b.w / 2, b.h / 2, canvas); window.renderBuildingArt(ctx, 'keep', mp.x, mp.y, CAM.zoom);
-        var lp = gridToIso(b.w / 2, b.h / 2 + 5, canvas); ctx.fillStyle = 'rgba(15,23,42,0.88)'; ctx.fillRect(lp.x - 95, lp.y - 12, 190, 22);
-        ctx.fillStyle = '#fde047'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(STATE.playerName + ' (Lv.' + STATE.playerLevel + ') - Tap to Enter', lp.x, lp.y + 3);
-      }
-      if (STATE.timeOfDay === 'dusk') { ctx.fillStyle = 'rgba(194,65,12,0.20)'; ctx.fillRect(0, 0, canvas.width, canvas.height); }
-      if (STATE.timeOfDay === 'night') { ctx.fillStyle = 'rgba(10,18,42,0.48)'; ctx.fillRect(0, 0, canvas.width, canvas.height); }
-      requestAnimationFrame(loop);
+    function drawIsoWall(gx, gy, w, h, wh, cL, cR, cTop) {
+      var p0 = gridToIso(gx, gy, canvas), p1 = gridToIso(gx + w, gy, canvas), p2 = gridToIso(gx + w, gy + h, canvas), p3 = gridToIso(gx, gy + h, canvas);
+      ctx.strokeStyle = '#291d12'; ctx.lineWidth = 1;
+      ctx.fillStyle = cL; ctx.beginPath(); ctx.moveTo(p3.x, p3.y); ctx.lineTo(p2.x, p2.y); ctx.lineTo(p2.x, p2.y - wh); ctx.lineTo(p3.x, p3.y - wh); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = cR; ctx.beginPath(); ctx.moveTo(p2.x, p2.y); ctx.lineTo(p1.x, p1.y); ctx.lineTo(p1.x, p1.y - wh); ctx.lineTo(p2.x, p2.y - wh); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = cTop; ctx.beginPath(); ctx.moveTo(p0.x, p0.y - wh); ctx.lineTo(p1.x, p1.y - wh); ctx.lineTo(p2.x, p2.y - wh); ctx.lineTo(p3.x, p3.y - wh); ctx.closePath(); ctx.fill(); ctx.stroke();
     }
-    requestAnimationFrame(loop);
-  });
-})();
+
+    function loop() {
+      var st = REALM_STYLES[STATE.currentRealm] || REALM_STYLES.verdant, b = getCastleBounds(), wh = 12 * CAM.zoom;
+      ctx.fillStyle = st.base; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      diamond(-16, -16, b.w + 32, b.h + 32, st.tileDark, null, 0);
+      diamond(-4.2, -4.2, b.w + 8.4, b.h + 8.4, '#0369a1', '#38bdf8', 2.5);
+      diamond(0, 0, b.w, b.h, st.tileLight, st.accent, 2);
+      drawIsoWall(0, -1.6, b.w, 1.6, wh, '#78350f', '#5c2409', '#92400e');
+      drawIsoWall(-1.6, 0, 1.6, b.h, wh, '#78350f', '#5c2409', '#92400e');
+      var gs = Math.floor(b.w / 2) - 3;
+      drawIsoWall(0, b.h, gs, 1.6, wh, '#92400e', '#78350f', '#a16207');
+      drawIsoWall(gs + 6, b.h, b.w - (gs + 6), 1.6, wh, '#92400e', '#78350f', '#a16207');
+      drawIsoWall(b.w, 0, 1.6, b.h, wh, '#92400e', '#78350f', '#a16207');
+      [[-2.2, -2.2], [b.w - 0.4, -2.2], [-2.2, b.h - 0.4], [b.w - 0.4, b.h - 0.4]].forEach(function(c) { drawIsoWall(c[0], c[1], 2.6, 2.6, wh * 1.6, '#78350f', '#451a03', '#b91c1c'); });
+      getExteriorCamps(b).forEach(function(cp) {
+        diamond(cp.gx, cp.gy, 5, 5, 'rgba(0,0,0,0.2)', '#fef08a', 1);
+        var tp = gridToIso(cp.gx + 2.5, cp.gy + 2.5, canvas);
+        isoBox(ctx, tp.x, tp.y, 1.5, 1.5, 9 * CAM.zoom, '#fef3c7', '#fde68a', cp.color, 8 * CAM.zoom);
