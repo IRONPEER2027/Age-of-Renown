@@ -19,19 +19,19 @@
   }
 
   var BUILDING_FOOTPRINTS = {
-    keep:            { cat: 'civil',    icon: '🏰', w: 6, h: 6,  label: 'Keep (Courtyard)', reqlv: 1,  maxlv: 10, roof: '#28527a', baseStat: 500, perLv: 250, unit: ' Storage' },
+    keep:            { cat: 'civil',    icon: '🏰', w: 6, h: 6,  label: 'Keep (Courtyard)', reqlv: 1,  maxlv: 10, roof: '#7c2d12', baseStat: 500, perLv: 250, unit: ' Storage' },
     woodcutter:      { cat: 'civil',    icon: '🪓', w: 5, h: 5,  label: 'Woodcutter',       reqlv: 1,  maxlv: 15, roof: '#78350f', baseStat: 120, perLv: 80,  unit: ' Wood/hr' },
     stoneQuarry:     { cat: 'civil',    icon: '⛏️', w: 5, h: 5,  label: 'Stone Quarry',     reqlv: 1,  maxlv: 15, roof: '#475569', baseStat: 120, perLv: 80,  unit: ' Stone/hr' },
-    farmhouse:       { cat: 'civil',    icon: '🌾', w: 5, h: 5,  label: 'Farmhouse',        reqlv: 1,  maxlv: 15, roof: '#ca8a04', baseStat: 180, perLv: 110, unit: ' Food/hr' },
+    farmhouse:       { cat: 'civil',    icon: '🌾', w: 5, h: 5,  label: 'Farmhouse',        reqlv: 1,  maxlv: 15, roof: '#b45309', baseStat: 180, perLv: 110, unit: ' Food/hr' },
     dwelling:        { cat: 'civil',    icon: '🏠', w: 5, h: 5,  label: 'Dwelling',         reqlv: 1,  maxlv: 15, roof: '#92400e', baseStat: 15,  perLv: 10,  unit: ' Citizens' },
-    storehouse:      { cat: 'civil',    icon: '📦', w: 5, h: 5,  label: 'Storehouse',       reqlv: 2,  maxlv: 15, roof: '#b45309', baseStat: 2000,perLv: 1500,unit: ' Capacity' },
-    guardhouse:      { cat: 'military', icon: '🛡️', w: 6, h: 6,  label: 'Guardhouse',       reqlv: 1,  maxlv: 10, roof: '#3b4252', baseStat: 5,   perLv: 5,   unit: ' Guards' },
+    storehouse:      { cat: 'civil',    icon: '📦', w: 5, h: 5,  label: 'Storehouse',       reqlv: 2,  maxlv: 15, roof: '#9a3412', baseStat: 2000,perLv: 1500,unit: ' Capacity' },
+    guardhouse:      { cat: 'military', icon: '🛡️', w: 6, h: 6,  label: 'Guardhouse',       reqlv: 1,  maxlv: 10, roof: '#334155', baseStat: 5,   perLv: 5,   unit: ' Guards' },
     barracks:        { cat: 'military', icon: '⚔️', w: 6, h: 6,  label: 'Barracks',         reqlv: 1,  maxlv: 15, roof: '#7f1d1d', baseStat: 10,  perLv: 5,   unit: '% Recruit Spd' },
-    stables:         { cat: 'military', icon: '🐎', w: 6, h: 8,  label: 'Stables',          reqlv: 6,  maxlv: 10, roof: '#92400e', baseStat: 15,  perLv: 10,  unit: '% Travel Spd' },
-    hospital:        { cat: 'military', icon: '🏥', w: 5, h: 10, label: 'Hospital',         reqlv: 8,  maxlv: 10, roof: '#e2e8f0', baseStat: 20,  perLv: 15,  unit: ' Beds' },
+    stables:         { cat: 'military', icon: '🐎', w: 6, h: 8,  label: 'Stables',          reqlv: 6,  maxlv: 10, roof: '#78350f', baseStat: 15,  perLv: 10,  unit: '% Travel Spd' },
+    hospital:        { cat: 'military', icon: '🏥', w: 5, h: 10, label: 'Hospital',         reqlv: 8,  maxlv: 10, roof: '#cbd5e1', baseStat: 20,  perLv: 15,  unit: ' Beds' },
     siegeWorkshop:   { cat: 'military', icon: '🛠️', w: 6, h: 10, label: 'Siege Workshop',   reqlv: 10, maxlv: 10, roof: '#475569', baseStat: 10,  perLv: 5,   unit: '% Tool Spd' },
     defenseWorkshop: { cat: 'military', icon: '🧱', w: 6, h: 10, label: 'Defense Workshop', reqlv: 12, maxlv: 10, roof: '#334155', baseStat: 10,  perLv: 5,   unit: '% Def Spd' },
-    watchtower:      { cat: 'military', icon: '🗼', w: 5, h: 5,  label: 'Watchtower',       reqlv: 5,  maxlv: 10, roof: '#1e40af', baseStat: 15,  perLv: 10,  unit: '% Early Warn' }
+    watchtower:      { cat: 'military', icon: '🗼', w: 5, h: 5,  label: 'Watchtower',       reqlv: 5,  maxlv: 10, roof: '#1e3a8a', baseStat: 15,  perLv: 10,  unit: '% Early Warn' }
   };
 
   var BUILDABLE_DECORATIONS = [
@@ -65,7 +65,7 @@
     playerName: 'Sir G of Maltby',
     allianceName: 'The Twisted Ark',
     playerLevel: 70,
-    currentRealm: 'green',
+    currentRealm: 'verdant',
     viewMode: 'castle',
     timeOfDay: 'day',
     wallExpansion: 16,
@@ -90,7 +90,7 @@
     ],
     selectedQtys: {},
     castleGridItems: [
-      { id: 'item_keep', key: 'keep', label: 'Keep Lv.1', gx: 17, gy: 2, w: 6, h: 6, roof: '#28527a', isDec: false }
+      { id: 'item_keep', key: 'keep', label: 'Keep Lv.1', gx: 17, gy: 2, w: 6, h: 6, roof: '#7c2d12', isDec: false }
     ],
     generals: [
       { name: 'Crimson Veil Valeria', level: 90, stars: 5, perk: '+65% Ranged & Melee Assault + Dragon Fury' },
@@ -98,110 +98,6 @@
       { name: 'Shadow-Blade Tizi',    level: 80, stars: 5, perk: '+55% Melee Assault & +45% Courtyard Damage' },
       { name: 'Sun-Warden Horatio',   level: 85, stars: 5, perk: '+60% Wall & Gate Damage + Courtyard Fury' }
     ],
-    commanders: [
-      { name: 'Gold Gacha Sovereign Commander (MAX 360%)', stats: '360% Full Cap Power | +2 Waves | +120% Courtyard' },
-      { name: 'Full Blue Relic Commander (+1 Hero)',      stats: '300% Full Power | +1 Wave Hero | +100% Courtyard' }
-    ],
-    castellans: [
-      { name: 'Gold Gacha Lord-Only Castellan (Main Keep Only)', stats: '360% Max Defense Power | +140% Courtyard' },
-      { name: 'Full Blue Relic Castellan (All Castles & OPs)',   stats: '300% Base of All Powers | +400% Troop Limit' }
-    ]
-  };
-
-  function makeModalBox(modalId, titleText, maxW) {
-    var modal = document.getElementById(modalId);
-    if (!modal) { modal = document.createElement('div'); modal.id = modalId; modal.className = 'gge-overlay'; document.body.appendChild(modal); }
-    modal.innerHTML = '';
-    var box = document.createElement('div');
-    Object.assign(box.style, { background: '#fffbeb', border: '2px solid #8c6239', borderRadius: '12px', padding: '12px', width: '92%', maxWidth: (maxW || 420) + 'px', maxHeight: '80vh', overflowY: 'auto' });
-    var head = document.createElement('div');
-    Object.assign(head.style, { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px', borderBottom: '1px solid #d97706', paddingBottom: '6px' });
-    var h = document.createElement('h3'); Object.assign(h.style, { margin: '0', fontSize: '14px', color: '#78350f' }); h.textContent = titleText;
-    var closeBtn = document.createElement('button'); closeBtn.textContent = 'X';
-    Object.assign(closeBtn.style, { background: '#b91c1c', color: '#fff', border: '2px solid #fff', borderRadius: '5px', padding: '2px 8px', fontWeight: 'bold', cursor: 'pointer' });
-    closeBtn.onclick = function() { modal.remove(); };
-    head.appendChild(h); head.appendChild(closeBtn); box.appendChild(head); modal.appendChild(box);
-    return { modal: modal, box: box };
-  }
-
-  function showToast(msg) {
-    var t = document.createElement('div'); t.textContent = msg;
-    Object.assign(t.style, { position: 'fixed', bottom: '58px', left: '50%', transform: 'translateX(-50%)', background: 'rgba(15,23,42,0.92)', color: '#fef08a', border: '1px solid #f59e0b', padding: '6px 14px', borderRadius: '999px', fontSize: '11px', fontWeight: 'bold', zIndex: 9999 });
-    document.body.appendChild(t); setTimeout(function() { t.remove(); }, 3200);
-  }
-
-  window.openRecruitItemInfoPopup = function(it) {
-    var ui = makeModalBox('unit-info-modal', it.icon + ' ' + it.name + ' - Stats', 410);
-    var card = document.createElement('div');
-    Object.assign(card.style, { background: '#fffbeb', border: '1.5px solid #d97706', borderRadius: '8px', padding: '10px', fontSize: '12px' });
-    card.textContent = it.atk !== undefined ? (it.desc || ('Atk: ' + it.atk + ' | DefM: ' + it.defM + ' | DefR: ' + it.defR)) : (it.powerText + ' | Cost: ' + it.costText);
-    ui.box.appendChild(card);
-  };
-
-  window.openArmyAndHospitalModal = function(tab) {
-    if (!guardHumanAction(false)) return;
-    var activeTab = tab || 'troops', slots = activeTab === 'troops' ? STATE.recruitSlots : STATE.toolSlots, now = Date.now();
-    slots.forEach(function(sl) { if (sl.item && now >= sl.endAt) { sl.item.owned += sl.qty; sl.item = null; sl.qty = 0; } });
-    var ui = makeModalBox('recruit-modal', 'Recruit & Tools (6 Slots - Max x80)', 435);
-    var tabBar = document.createElement('div'); Object.assign(tabBar.style, { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '5px', marginBottom: '8px' });
-    [{ id: 'troops', label: 'Soldiers' }, { id: 'siege', label: 'Siege Tools' }, { id: 'defense', label: 'Defense Tools' }].forEach(function(t) {
-      var b = document.createElement('button'); b.textContent = t.label;
-      Object.assign(b.style, { padding: '7px 4px', borderRadius: '6px', border: 'none', fontWeight: 'bold', fontSize: '11px', background: activeTab === t.id ? '#d97706' : '#e5e7eb', color: activeTab === t.id ? '#fff' : '#1f2937', cursor: 'pointer' });
-      b.onclick = function() { window.openArmyAndHospitalModal(t.id); }; tabBar.appendChild(b);
-    });
-    ui.box.appendChild(tabBar);
-    var slotRow = document.createElement('div'); Object.assign(slotRow.style, { display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '4px', marginBottom: '8px' });
-    slots.forEach(function(sl, idx) {
-      var unlocked = (sl.rentedUntil > now), box = document.createElement('div');
-      Object.assign(box.style, { height: '54px', borderRadius: '6px', border: idx === 0 ? '2px solid #0284c7' : '1.5px solid #d97706', fontSize: '10px', fontWeight: 'bold', display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: '2px' });
-      if (!unlocked) { box.textContent = '200 Rubies 7d'; box.onclick = function() { sl.rentedUntil = Date.now() + 604800000; window.openArmyAndHospitalModal(activeTab); }; }
-      else if (sl.item) { box.style.background = '#fef3c7'; box.textContent = sl.item.icon + ' x' + sl.qty; }
-      else { box.textContent = (2 > idx) ? 'FREE' : '7.0d'; }
-      slotRow.appendChild(box);
-    });
-    ui.box.appendChild(slotRow);
-    (RECRUIT_CATALOG[activeTab] || []).forEach(function(it) {
-      if (!STATE.selectedQtys[it.id]) STATE.selectedQtys[it.id] = 1;
-      var card = document.createElement('div'); Object.assign(card.style, { background: '#fffbeb', border: '1.5px solid #d97706', borderRadius: '8px', padding: '7px', marginBottom: '7px' });
-      var title = document.createElement('div'); Object.assign(title.style, { textAlign: 'center', fontWeight: 'bold', fontSize: '12px', marginBottom: '5px' }); title.textContent = it.name + ' (Owned: ' + it.owned + ')';
-      var midRow = document.createElement('div'); Object.assign(midRow.style, { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px' });
-      var pic = document.createElement('div'); Object.assign(pic.style, { width: '48px', height: '48px', background: '#fde68a', borderRadius: '6px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '24px' }); pic.textContent = it.icon; pic.onclick = function() { window.openRecruitItemInfoPopup(it); };
-      var qtyDisplay = document.createElement('div'); Object.assign(qtyDisplay.style, { minWidth: '40px', textAlign: 'center', fontWeight: 'bold' });
-      function syncSub() { var q = STATE.selectedQtys[it.id]; qtyDisplay.textContent = 'x' + q; }
-      var mBtn = document.createElement('button'); mBtn.textContent = '-'; Object.assign(mBtn.style, { width: '32px', height: '32px', fontWeight: 'bold' }); mBtn.onclick = function() { STATE.selectedQtys[it.id] = Math.max(1, STATE.selectedQtys[it.id] - 1); syncSub(); };
-      var pBtn = document.createElement('button'); pBtn.textContent = '+'; Object.assign(pBtn.style, { width: '32px', height: '32px', fontWeight: 'bold' }); pBtn.onclick = function() { STATE.selectedQtys[it.id] = Math.min(80, STATE.selectedQtys[it.id] + 1); syncSub(); };
-      var goBtn = document.createElement('button'); goBtn.textContent = 'Recruit'; Object.assign(goBtn.style, { background: '#16a34a', color: '#fff', border: 'none', borderRadius: '6px', padding: '8px 10px', fontWeight: 'bold' });
-      goBtn.onclick = function() { var q = STATE.selectedQtys[it.id], sl = slots.find(function(s) { return s.rentedUntil > Date.now() && !s.item; }); if (!sl) return showToast('All unlocked slots busy!'); sl.item = it; sl.qty = q; sl.endAt = Date.now() + (q * it.secEach * 1000); window.openArmyAndHospitalModal(activeTab); };
-      midRow.appendChild(pic); midRow.appendChild(mBtn); midRow.appendChild(qtyDisplay); midRow.appendChild(pBtn); midRow.appendChild(goBtn); card.appendChild(title); card.appendChild(midRow); syncSub(); ui.box.appendChild(card);
-    });
-  };
-
-  window.openEconomyOverviewModal = function(tab) {
-    if (!guardHumanAction(false)) return;
-    var activeTab = tab || 'resources', decPo = 0;
-    STATE.castleGridItems.forEach(function(it) { if (it.poBonus) decPo += it.poBonus; });
-    var totalPo = decPo + 250 + (STATE.buildings.keep * 120) + ((STATE.buildings.dwelling || 0) * 15);
-    var prodPct = Math.max(20, Math.round(100 + (totalPo / 250))), baseCap = 85000 + ((STATE.buildings.storehouse || 0) * 40000);
-    var mult = (prodPct / 100) * 1.25, foodHr = Math.round((180 + (STATE.buildings.farmhouse || 0) * 310) * mult);
-    var ui = makeModalBox('economy-modal', 'Kingdom Overview', 435);
-    var tabs = document.createElement('div'); Object.assign(tabs.style, { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px', marginBottom: '8px' });
-    var b1 = document.createElement('button'); b1.textContent = 'Resources'; Object.assign(b1.style, { padding: '8px', borderRadius: '6px', border: 'none', fontWeight: 'bold', background: activeTab === 'resources' ? '#d97706' : '#e5e7eb', color: activeTab === 'resources' ? '#fff' : '#1f2937' }); b1.onclick = function() { window.openEconomyOverviewModal('resources'); };
-    var b2 = document.createElement('button'); b2.textContent = 'Public Order'; Object.assign(b2.style, { padding: '8px', borderRadius: '6px', border: 'none', fontWeight: 'bold', background: activeTab === 'po' ? '#d97706' : '#e5e7eb', color: activeTab === 'po' ? '#fff' : '#1f2937' }); b2.onclick = function() { window.openEconomyOverviewModal('po'); };
-    tabs.appendChild(b1); tabs.appendChild(b2); ui.box.appendChild(tabs);
-    var card = document.createElement('div'); Object.assign(card.style, { background: '#fffbeb', border: '1px solid #d97706', borderRadius: '8px', padding: '10px', fontSize: '12px' });
-    card.textContent = activeTab === 'po' ? ('Decorations: +' + decPo + ' | Total Public Order: ' + totalPo + ' (' + prodPct + '% Production)') : ('Wood: +' + Math.round((120 + (STATE.buildings.woodcutter || 0) * 240) * mult) + '/hr | Stone: +' + Math.round((120 + (STATE.buildings.stoneQuarry || 0) * 240) * mult) + '/hr | Food: +' + foodHr + '/hr | Cap: ' + baseCap.toLocaleString());
-    ui.box.appendChild(card);
-  };
-
-  window.openBuildingInfoPopup = function(key) {
-    var fp = BUILDING_FOOTPRINTS[key]; if (!fp) return;
-    var cur = STATE.buildings[key] || 0, ui = makeModalBox('bldg-info-modal', fp.icon + ' ' + fp.label + ' (Max Lv.' + fp.maxlv + ')', 410);
-    for (var lv = 1; lv <= fp.maxlv; lv++) {
-      var val = fp.baseStat + (lv * fp.perLv), row = document.createElement('div');
-      Object.assign(row.style, { padding: '5px 8px', borderRadius: '5px', marginBottom: '3px', fontSize: '11px', fontWeight: lv === cur ? 'bold' : 'normal', background: lv === cur ? '#fde68a' : '#fffbeb', border: '1px solid #d97706' });
-      row.textContent = 'Lv.' + lv + ' -> +' + val.toLocaleString() + fp.unit; ui.box.appendChild(row);
-    }
-  };
   function getCastleBounds() {
     var exp = Math.max(0, Math.min(19, STATE.wallExpansion || 0));
     if (exp <= 16) {
@@ -223,7 +119,7 @@
   function addOrUpdateBuildingOnGrid(key, label) {
     var ex = STATE.castleGridItems.find(function(it) { return it.key === key && !it.isDec; });
     if (ex) { ex.label = label + ' Lv.' + STATE.buildings[key]; return; }
-    var fp = BUILDING_FOOTPRINTS[key] || { w: 5, h: 5, label: label, roof: '#28527a' };
+    var fp = BUILDING_FOOTPRINTS[key] || { w: 5, h: 5, label: label, roof: '#78350f' };
     var b = getCastleBounds();
     for (var gy = 9; gy <= (b.h - fp.h); gy += 2) {
       for (var gx = 2; gx <= (b.w - fp.w); gx += 2) {
@@ -241,7 +137,7 @@
     for (var gy = 9; gy <= (b.h - h); gy += 2) {
       for (var gx = 2; gx <= (b.w - w); gx += 2) {
         if (!checkGridCollision(gx, gy, w, h)) {
-          STATE.castleGridItems.push({ id: 'd_' + Date.now(), key: dec.id, label: dec.name, gx: gx, gy: gy, w: w, h: h, roof: '#4c1d95', isDec: true, poBonus: dec.po });
+          STATE.castleGridItems.push({ id: 'd_' + Date.now(), key: dec.id, label: dec.name, gx: gx, gy: gy, w: w, h: h, roof: '#78350f', isDec: true, poBonus: dec.po });
           return;
         }
       }
@@ -305,7 +201,7 @@
   };
   window.openWebshopDecorationsModal = function() {
     var ui = makeModalBox('webshop-decs-modal', 'Royal Webshop (14d Sale)', 435);
-    [{ id: 'tribute_def_spring', size: '5x10', name: 'Exalted Crimson Spring', po: 4100 }, { id: 'dec_20', size: '20x20', name: 'Exalted Easter Park', po: 33600 }].forEach(function(d) {
+    [{ id: 'dec_fountain', size: '5x10', name: 'Exalted Crimson Spring', po: 4100 }, { id: 'dec_park', size: '20x20', name: 'Exalted Easter Park', po: 33600 }].forEach(function(d) {
       var row = document.createElement('div'); Object.assign(row.style, { display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#fffbeb', border: '1px solid #d97706', borderRadius: '8px', padding: '8px', marginBottom: '6px', fontSize: '11px', fontWeight: 'bold' });
       row.textContent = '[' + d.size + '] ' + d.name + ' (+' + d.po + ' PO)';
       var btn = document.createElement('button'); btn.textContent = '10,000 Rubies'; Object.assign(btn.style, { background: '#e11d48', color: '#fff', border: 'none', borderRadius: '6px', padding: '6px 10px', fontWeight: 'bold' });
@@ -338,21 +234,23 @@
   window.openCoatOfArmsModal = function() { showToast('Coat of Arms Designer'); };
   window.openHeirloomVaultModal = function() { showToast('Heirloom Vault'); };
   window.openMessagesInboxModal = function() { showToast('Kingdom Inbox'); };
-  window.goToRealmMap = function(realmKey, btnEl) { STATE.currentRealm = realmKey; STATE.viewMode = 'map'; STATE.selectedItem = null; document.querySelectorAll('.realm-btn').forEach(function(b) { b.classList.remove('active'); }); if (btnEl) btnEl.classList.add('active'); };
+  window.goToRealmMap = function(realmKey, btnEl) { STATE.currentRealm = (realmKey || 'verdant').toLowerCase(); STATE.viewMode = 'map'; STATE.selectedItem = null; document.querySelectorAll('.realm-btn').forEach(function(b) { b.classList.remove('active'); }); if (btnEl) btnEl.classList.add('active'); };
   window.setViewMode = function(mode) { STATE.viewMode = mode; STATE.selectedItem = null; STATE.movingItem = null; };
   window.cycleTimeOfDay = function() { STATE.timeOfDay = STATE.timeOfDay === 'day' ? 'dusk' : (STATE.timeOfDay === 'dusk' ? 'night' : 'day'); };
 
   var REALM_STYLES = {
-    green: { base: '#5a8f3d', tileLight: '#6ca349', tileDark: '#528536' },
-    ice:   { base: '#cbd5e1', tileLight: '#e2e8f0', tileDark: '#cbd5e1' },
-    sand:  { base: '#e6b86a', tileLight: '#f0c77d', tileDark: '#dca955' },
-    fire:  { base: '#3f231c', tileLight: '#4e2b22', tileDark: '#331b15' },
-    storm: { base: '#1e3a5f', tileLight: '#264b7a', tileDark: '#172e4d' }
+    verdant: { base: '#5a8f3d', tileLight: '#6ca349', tileDark: '#4f8034', accent: '#365314' },
+    green:   { base: '#5a8f3d', tileLight: '#6ca349', tileDark: '#4f8034', accent: '#365314' },
+    frost:   { base: '#cbd5e1', tileLight: '#f1f5f9', tileDark: '#cbd5e1', accent: '#94a3b8' },
+    ice:     { base: '#cbd5e1', tileLight: '#f1f5f9', tileDark: '#cbd5e1', accent: '#94a3b8' },
+    dunes:   { base: '#d99b43', tileLight: '#f3c677', tileDark: '#dfa64e', accent: '#b45309' },
+    sand:    { base: '#d99b43', tileLight: '#f3c677', tileDark: '#dfa64e', accent: '#b45309' },
+    cinder:  { base: '#2b1712', tileLight: '#45231b', tileDark: '#2b1712', accent: '#ea580c' },
+    fire:    { base: '#2b1712', tileLight: '#45231b', tileDark: '#2b1712', accent: '#ea580c' },
+    tempest: { base: '#0f294a', tileLight: '#1d4ed8', tileDark: '#172554', accent: '#38bdf8' },
+    storm:   { base: '#0f294a', tileLight: '#1d4ed8', tileDark: '#172554', accent: '#38bdf8' }
   };
-
-  var SPRITES = {}, SPRITE_FILES = { keep: 'assets/keep_lv1.png', woodcutter: 'assets/woodcutter.png', stoneQuarry: 'assets/stone_quarry.png', farmhouse: 'assets/farmhouse.png', wall: 'assets/wall_victorian.png', tower: 'assets/tower_victorian.png' };
-  Object.keys(SPRITE_FILES).forEach(function(k) { var img = new Image(); img.onload = function() { SPRITES[k] = img; }; img.src = SPRITE_FILES[k]; });
-  var CAM = { x: 0, y: -30, zoom: 1.0, dragging: false, lastX: 0, lastY: 0, moved: false }, TILE_W = 24, TILE_H = 12, RADIAL_BUTTONS = [];
+  var CAM = { x: 0, y: -25, zoom: 1.0, dragging: false, lastX: 0, lastY: 0, moved: false }, TILE_W = 24, TILE_H = 12, RADIAL_BUTTONS = [];
 
   function gridToIso(gx, gy, c) {
     var b = getCastleBounds(), cx = gx - b.w / 2, cy = gy - b.h / 2;
@@ -406,52 +304,83 @@
       ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.lineTo(p3.x, p3.y); ctx.closePath();
       if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1; ctx.stroke(); }
     }
+    function drawBox3D(gx, gy, w, h, wallH, roofH, wallL, wallR, roofC) {
+      var pB = gridToIso(gx + w, gy + h, canvas), pT = gridToIso(gx, gy, canvas), pR = gridToIso(gx + w, gy, canvas), pL = gridToIso(gx, gy + h, canvas);
+      ctx.strokeStyle = '#291d12'; ctx.lineWidth = 1;
+      ctx.fillStyle = wallL; ctx.beginPath(); ctx.moveTo(pL.x, pL.y); ctx.lineTo(pB.x, pB.y); ctx.lineTo(pB.x, pB.y - wallH); ctx.lineTo(pL.x, pL.y - wallH); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = wallR; ctx.beginPath(); ctx.moveTo(pB.x, pB.y); ctx.lineTo(pR.x, pR.y); ctx.lineTo(pR.x, pR.y - wallH); ctx.lineTo(pB.x, pB.y - wallH); ctx.closePath(); ctx.fill(); ctx.stroke();
+      if (roofH > 0) {
+        var r1 = { x: (pL.x + pT.x) / 2, y: (pL.y + pT.y) / 2 - wallH - roofH }, r2 = { x: (pB.x + pR.x) / 2, y: (pB.y + pR.y) / 2 - wallH - roofH };
+        ctx.fillStyle = roofC; ctx.beginPath(); ctx.moveTo(pL.x, pL.y - wallH); ctx.lineTo(pB.x, pB.y - wallH); ctx.lineTo(r2.x, r2.y); ctx.lineTo(r1.x, r1.y); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#451a03'; ctx.beginPath(); ctx.moveTo(pB.x, pB.y - wallH); ctx.lineTo(pR.x, pR.y - wallH); ctx.lineTo(r2.x, r2.y); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#5c2409'; ctx.beginPath(); ctx.moveTo(pT.x, pT.y - wallH); ctx.lineTo(pR.x, pR.y - wallH); ctx.lineTo(r2.x, r2.y); ctx.lineTo(r1.x, r1.y); ctx.closePath(); ctx.fill(); ctx.stroke();
+      } else {
+        ctx.fillStyle = roofC; ctx.beginPath(); ctx.moveTo(pT.x, pT.y - wallH); ctx.lineTo(pR.x, pR.y - wallH); ctx.lineTo(pB.x, pB.y - wallH); ctx.lineTo(pL.x, pL.y - wallH); ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+    }
 
     function drawBuilding(it, sel) {
-      var pB = gridToIso(it.gx + it.w, it.gy + it.h, canvas), pT = gridToIso(it.gx, it.gy, canvas), pR = gridToIso(it.gx + it.w, it.gy, canvas), pL = gridToIso(it.gx, it.gy + it.h, canvas);
-      diamond(it.gx, it.gy, it.w, it.h, sel ? 'rgba(250,204,21,0.35)' : 'rgba(0,0,0,0.2)', sel ? '#fef08a' : 'rgba(255,255,255,0.15)', sel ? 2.5 : 1);
-      var spr = SPRITES[it.key];
-      if (spr && spr.complete && spr.naturalWidth > 0) { var sw = (pR.x - pL.x) * 1.15, sh = sw * (spr.naturalHeight / spr.naturalWidth); ctx.drawImage(spr, pB.x - sw / 2, pB.y - sh + (pB.y - pT.y) * 0.15, sw, sh); return; }
-      var wh = (it.key === 'keep' ? 32 : (it.isDec ? 12 : 18)) * CAM.zoom, rp = (it.key === 'keep' ? 20 : (it.isDec ? 6 : 12)) * CAM.zoom;
-      ctx.fillStyle = '#cbd5e1'; ctx.beginPath(); ctx.moveTo(pL.x, pL.y); ctx.lineTo(pB.x, pB.y); ctx.lineTo(pB.x, pB.y - wh); ctx.lineTo(pL.x, pL.y - wh); ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#94a3b8'; ctx.beginPath(); ctx.moveTo(pB.x, pB.y); ctx.lineTo(pR.x, pR.y); ctx.lineTo(pR.x, pR.y - wh); ctx.lineTo(pB.x, pB.y - wh); ctx.closePath(); ctx.fill(); ctx.stroke();
-      var ax = (pT.x + pB.x) / 2, ay = (pT.y + pB.y) / 2 - wh - rp;
-      [[pL, pB, it.roof || '#991b1b'], [pB, pR, '#7f1d1d'], [pR, pT, it.roof || '#991b1b'], [pT, pL, '#b91c1c']].forEach(function(s) {
-        ctx.fillStyle = s[2]; ctx.beginPath(); ctx.moveTo(s[0].x, s[0].y - wh); ctx.lineTo(s[1].x, s[1].y - wh); ctx.lineTo(ax, ay); ctx.closePath(); ctx.fill(); ctx.stroke();
-      });
+      diamond(it.gx, it.gy, it.w, it.h, sel ? 'rgba(250,204,21,0.35)' : 'rgba(41,29,18,0.22)', sel ? '#fef08a' : 'rgba(255,255,255,0.18)', sel ? 2.5 : 1);
+      var z = CAM.zoom;
+      if (it.key === 'keep') {
+        drawBox3D(it.gx + 0.3, it.gy + 0.3, it.w - 0.6, it.h - 0.6, 12 * z, 0, '#78716c', '#57534e', '#a8a29e');
+        drawBox3D(it.gx + 0.8, it.gy + 0.8, it.w - 1.6, it.h - 1.6, 22 * z, 11 * z, '#92400e', '#78350f', '#7c2d12');
+        drawBox3D(it.gx + 1.8, it.gy + 1.8, 2.4, 2.4, 34 * z, 12 * z, '#a16207', '#854d0e', '#991b1b');
+        var fl = gridToIso(it.gx + 3, it.gy + 3, canvas); ctx.fillStyle = '#dc2626'; ctx.fillRect(fl.x, fl.y - 54 * z, 10 * z, 5 * z);
+      } else if (it.key === 'dec_joust') {
+        diamond(it.gx + 0.4, it.gy + 0.4, it.w - 0.8, it.h - 0.8, '#e7c27d', '#92400e', 1.5);
+        drawBox3D(it.gx + 2.2, it.gy + 1, 0.5, it.h - 2, 4 * z, 0, '#b45309', '#78350f', '#fde68a');
+        drawBox3D(it.gx + 0.5, it.gy + 1, 1.2, 2, 7 * z, 5 * z, '#dc2626', '#991b1b', '#fef08a');
+        drawBox3D(it.gx + 0.5, it.gy + 6, 1.2, 2, 7 * z, 5 * z, '#1d4ed8', '#1e3a8a', '#fef08a');
+      } else if (it.key === 'dec_fountain') {
+        diamond(it.gx + 0.6, it.gy + 0.6, it.w - 1.2, it.h - 1.2, '#0284c7', '#cbd5e1', 3);
+        drawBox3D(it.gx + 1.8, it.gy + 1.8, 1.4, 1.4, 10 * z, 3 * z, '#94a3b8', '#64748b', '#38bdf8');
+      } else if (it.key === 'dec_park') {
+        diamond(it.gx + 0.5, it.gy + 0.5, it.w - 1, it.h - 1, '#4d7c0f', '#d6d3d1', 2);
+        [[1, 1.5], [2.5, 4.5], [1, 7.5]].forEach(function(t) { drawBox3D(it.gx + t[0], it.gy + t[1], 1.4, 1.4, 8 * z, 7 * z, '#78350f', '#451a03', '#15803d'); });
+      } else if (it.key === 'dec_festival') {
+        drawBox3D(it.gx + 0.8, it.gy + 1, it.w - 1.6, it.h - 2, 9 * z, 8 * z, '#fef3c7', '#fde68a', '#dc2626');
+      } else {
+        drawBox3D(it.gx + 0.5, it.gy + 0.5, it.w - 1, it.h - 1, 13 * z, 9 * z, '#92400e', '#78350f', it.roof || '#7c2d12');
+        if (it.key === 'woodcutter') drawBox3D(it.gx + 0.4, it.gy + 3.4, 1.8, 1.2, 4 * z, 0, '#b45309', '#78350f', '#d97706');
+        if (it.key === 'stoneQuarry') drawBox3D(it.gx + 0.4, it.gy + 3.4, 1.8, 1.2, 5 * z, 0, '#94a3b8', '#64748b', '#cbd5e1');
+        if (it.key === 'farmhouse') drawBox3D(it.gx + 0.4, it.gy + 3.4, 1.8, 1.2, 4 * z, 0, '#eab308', '#ca8a04', '#fef08a');
+      }
     }
 
     function loop() {
-      var st = REALM_STYLES[STATE.currentRealm] || REALM_STYLES.green, b = getCastleBounds();
+      var st = REALM_STYLES[STATE.currentRealm] || REALM_STYLES.verdant, b = getCastleBounds();
       ctx.fillStyle = st.base; ctx.fillRect(0, 0, canvas.width, canvas.height);
       if (STATE.viewMode === 'castle') {
-        diamond(-12, -12, b.w + 24, b.h + 24, st.tileDark, null, 0);
-        diamond(-4, -4, b.w + 8, b.h + 8, '#0369a1', '#38bdf8', 2.5);
-        diamond(0, 0, b.w, b.h, st.tileLight, '#365314', 2);
-        drawBuilding({ gx: 0, gy: -1.5, w: b.w, h: 1.5, roof: '#334155', key: 'wall' }, false);
-        drawBuilding({ gx: -1.5, gy: 0, w: 1.5, h: b.h, roof: '#334155', key: 'wall' }, false);
-        [[-2, -2], [b.w - 0.5, -2], [-2, b.h - 0.5], [b.w - 0.5, b.h - 0.5]].forEach(function(c) { drawBuilding({ gx: c[0], gy: c[1], w: 2.5, h: 2.5, roof: '#1e3a8a', key: 'keep' }, false); });
+        diamond(-14, -14, b.w + 28, b.h + 28, st.tileDark, null, 0);
+        diamond(-4.2, -4.2, b.w + 8.4, b.h + 8.4, '#0369a1', '#38bdf8', 2.5);
+        diamond(0, 0, b.w, b.h, st.tileLight, st.accent, 2);
+        drawBox3D(0, -1.6, b.w, 1.6, 11 * CAM.zoom, 0, '#78350f', '#5c2409', '#92400e');
+        drawBox3D(-1.6, 0, 1.6, b.h, 11 * CAM.zoom, 0, '#78350f', '#5c2409', '#92400e');
+        [[-2.2, -2.2], [b.w - 0.4, -2.2], [-2.2, b.h - 0.4], [b.w - 0.4, b.h - 0.4]].forEach(function(c) { drawBox3D(c[0], c[1], 2.6, 2.6, 18 * CAM.zoom, 9 * CAM.zoom, '#78350f', '#451a03', '#7c2d12'); });
         var gs = Math.floor(b.w / 2) - 3;
-        drawBuilding({ gx: 0, gy: b.h, w: gs, h: 1.5, roof: '#475569', key: 'wall' }, false);
-        drawBuilding({ gx: gs + 6, gy: b.h, w: b.w - (gs + 6), h: 1.5, roof: '#475569', key: 'wall' }, false);
-        drawBuilding({ gx: b.w, gy: 0, w: 1.5, h: b.h, roof: '#475569', key: 'wall' }, false);
+        drawBox3D(0, b.h, gs, 1.6, 11 * CAM.zoom, 0, '#92400e', '#78350f', '#a16207');
+        drawBox3D(gs + 6, b.h, b.w - (gs + 6), 1.6, 11 * CAM.zoom, 0, '#92400e', '#78350f', '#a16207');
+        drawBox3D(b.w, 0, 1.6, b.h, 11 * CAM.zoom, 0, '#92400e', '#78350f', '#a16207');
         if (b.exp < 19) {
-          var sp = gridToIso(b.w + 2.5, 7, canvas); ctx.fillStyle = '#fef3c7'; ctx.fillRect(sp.x - 40, sp.y - 12, 80, 20);
+          var sp = gridToIso(b.w + 2.5, 7, canvas); ctx.fillStyle = '#fef3c7'; ctx.fillRect(sp.x - 42, sp.y - 12, 84, 20);
           ctx.fillStyle = '#78350f'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Expand (' + b.exp + '/19)', sp.x, sp.y + 2);
         }
         STATE.castleGridItems.slice().sort(function(a, c) { return (a.gx + a.gy) - (c.gx + c.gy); }).forEach(function(it) { drawBuilding(it, STATE.selectedItem === it); });
         RADIAL_BUTTONS = [];
         if (STATE.selectedItem) {
-          var sel = STATE.selectedItem, cen = gridToIso(sel.gx + sel.w / 2, sel.gy + sel.h / 2, canvas); cen.y -= 18 * CAM.zoom;
-          ctx.fillStyle = 'rgba(15,23,42,0.88)'; ctx.fillRect(cen.x - 65, cen.y - 52, 130, 20);
+          var sel = STATE.selectedItem, cen = gridToIso(sel.gx + sel.w / 2, sel.gy + sel.h / 2, canvas); cen.y -= 16 * CAM.zoom;
+          ctx.fillStyle = 'rgba(15,23,42,0.9)'; ctx.fillRect(cen.x - 68, cen.y - 52, 136, 20);
           ctx.fillStyle = '#fef08a'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(sel.label + ' (' + sel.w + 'x' + sel.h + ')', cen.x, cen.y - 38);
-          [{ l: 'Upgrade', i: '⬆️', a: -0.8, c: '#16a34a', f: function() { window.openBuildAndYardModal('civil'); } },
-           { l: 'Move', i: '✥', a: 0.4, c: '#d97706', f: function() { STATE.movingItem = sel; STATE.selectedItem = null; showToast('Tap green ground inside walls'); } },
-           { l: 'Info', i: 'ℹ️', a: 1.6, c: '#2563eb', f: function() { window.openBuildingInfoPopup(sel.key); } }].forEach(function(act) {
+          var btns = [{ i: '⬆️', a: -0.8, c: '#16a34a', f: function() { window.openBuildAndYardModal('civil'); } },
+                      { i: '✥', a: 0.4, c: '#d97706', f: function() { STATE.movingItem = sel; STATE.selectedItem = null; showToast('Tap green ground inside walls'); } },
+                      { i: 'ℹ️', a: 1.6, c: '#2563eb', f: function() { window.openBuildingInfoPopup(sel.key); } }];
+          if (sel.isDec) btns.push({ i: '📦', a: 2.8, c: '#7c3aed', f: function() { STATE.castleGridItems = STATE.castleGridItems.filter(function(x) { return x !== sel; }); STATE.selectedItem = null; showToast('Stored ' + sel.label); } });
+          btns.forEach(function(act) {
             var bx = cen.x + Math.cos(act.a) * 55, by = cen.y + Math.sin(act.a) * 55;
             RADIAL_BUTTONS.push({ x: bx, y: by, r: 21, action: act.f });
             ctx.beginPath(); ctx.arc(bx, by, 20, 0, Math.PI * 2); ctx.fillStyle = '#fffbeb'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = act.c; ctx.stroke();
-            ctx.font = '14px sans-serif'; ctx.fillText(act.i, bx, by + 5);
+            ctx.fillStyle = '#1e293b'; ctx.font = 'bold 14px sans-serif'; ctx.fillText(act.i, bx, by + 5);
           });
         }
         if (STATE.activeConstruction) {
@@ -461,8 +390,8 @@
         }
       } else {
         diamond(-10, -10, b.w + 20, b.h + 20, st.tileLight, st.tileDark, 2);
-        drawBuilding({ gx: b.w / 2 - 3, gy: b.h / 2 - 3, w: 6, h: 6, roof: '#991b1b', key: 'keep' }, true);
-        var lp = gridToIso(b.w / 2, b.h / 2 + 5, canvas); ctx.fillStyle = 'rgba(15,23,42,0.85)'; ctx.fillRect(lp.x - 95, lp.y - 12, 190, 22);
+        drawBuilding({ gx: b.w / 2 - 3, gy: b.h / 2 - 3, w: 6, h: 6, key: 'keep' }, true);
+        var lp = gridToIso(b.w / 2, b.h / 2 + 5, canvas); ctx.fillStyle = 'rgba(15,23,42,0.88)'; ctx.fillRect(lp.x - 95, lp.y - 12, 190, 22);
         ctx.fillStyle = '#fde047'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(STATE.playerName + ' (Lv.' + STATE.playerLevel + ') - Tap to Enter', lp.x, lp.y + 3);
       }
       if (STATE.timeOfDay === 'dusk') { ctx.fillStyle = 'rgba(194,65,12,0.20)'; ctx.fillRect(0, 0, canvas.width, canvas.height); }
