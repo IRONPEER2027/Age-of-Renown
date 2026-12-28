@@ -581,4 +581,15 @@
         [{ i: '⬆️', a: -0.6, c: '#16a34a', f: function() { window.openBuildAndYardModal('civil'); } }, { i: '✥', a: 0.5, c: '#d97706', f: function() { STATE.movingItem = sel; STATE.selectedItem = null; showToast('Tap clear ground inside walls'); } }, { i: 'ℹ️', a: 1.6, c: '#2563eb', f: function() { window.openBuildingInfoPopup(sel.key); } }].forEach(function(act) { var bx = cen.x + Math.cos(act.a) * 52, by = cen.y + Math.sin(act.a) * 52; RADIAL_BUTTONS.push({ x: bx, y: by, r: 21, action: act.f }); ctx.beginPath(); ctx.arc(bx, by, 19, 0, Math.PI * 2); ctx.fillStyle = '#fffbeb'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = act.c; ctx.stroke(); ctx.fillStyle = '#1e293b'; ctx.font = 'bold 13px sans-serif'; ctx.fillText(act.i, bx, by + 5); });
       }
       if (STATE.activeConstruction) { var rem = Math.max(0, Math.ceil((STATE.activeConstruction.endAt - Date.now()) / 1000)); if (rem <= 0) finishActiveConstruction(); else { ctx.fillStyle = 'rgba(15,23,42,0.92)'; ctx.fillRect(canvas.width / 2 - 115, 124, 230, 26); ctx.strokeStyle = '#fbbf24'; ctx.strokeRect(canvas.width / 2 - 115, 124, 230, 26); ctx.fillStyle = '#fde047'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('⚡ ' + STATE.activeConstruction.name + ': ' + rem + 's [Tap to Skip]', canvas.width / 2, 141); } }
+      var capCount = ['op1', 'op2', 'op3'].filter(function(k) { return STATE.outposts[k].captured; }).length;
+      ctx.fillStyle = 'rgba(15,23,42,0.88)'; ctx.fillRect(10, 96, 135, 24); ctx.fillRect(canvas.width - 78, 96, 32, 24); ctx.fillRect(canvas.width - 42, 96, 32, 24);
+      ctx.fillStyle = '#fde047'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'left'; ctx.fillText('🏰 Castle / OPs (' + capCount + '/3)', 16, 112);
+      ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('-', canvas.width - 62, 113); ctx.fillText('+', canvas.width - 26, 113);
+      if (STATE.timeOfDay === 'dusk') { ctx.fillStyle = 'rgba(194,65,12,0.20)'; ctx.fillRect(0, 0, canvas.width, canvas.height); }
+      if (STATE.timeOfDay === 'night') { ctx.fillStyle = 'rgba(10,18,42,0.48)'; ctx.fillRect(0, 0, canvas.width, canvas.height); }
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  });
+})();
 
