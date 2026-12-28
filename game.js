@@ -254,84 +254,6 @@
     var cur = STATE.buildings[key] || 0, ui = makeModalBox('bldg-info-modal', fp.label + ' (Max Lv.' + fp.maxlv + ')', 410);
     for (var lv = 1; lv <= fp.maxlv; lv++) {
       var val = fp.baseStat + (lv * fp.perLv), row = document.createElement('div');
-      Object.assign(row.style, { padding: '5px 8px', borderRadius: '5px', marginBottom: '3px', fontSize: '11px', fontWeight: lv === cur ? 'bold' : 'normal', background: lv === cur ? '#fde68a' : '#fffbeb', border: '1px solid #d97706' });
-      row.textContent = 'Lv.' + lv + ' -> +' + val.toLocaleString() + fp.unit; ui.box.appendChild(row);
-    }
-  };
-
-  function getCastleBounds() {
-    var exp = Math.max(0, Math.min(19, STATE.wallExpansion || 0));
-    if (exp <= 16) { var size = 24 + exp; return { w: size, h: size, exp: exp }; }
-    return { w: 40, h: 40 + (exp - 16) * 3 + (exp === 19 ? 1 : 0), exp: exp };
-  }
-
-  function checkGridCollision(gx, gy, w, h, ignoreItem) {
-    var b = getCastleBounds();
-    if (gx < 0 || gy < 0 || (gx + w) > b.w || (gy + h) > b.h) return true;
-    return STATE.castleGridItems.some(function(it) {
-      if (ignoreItem && it === ignoreItem) return false;
-      return gx < (it.gx + it.w) && (gx + w) > it.gx && gy < (it.gy + it.h) && (gy + h) > it.gy;
-    });
-  }
-
-  function startDraftPlacement(draft) {
-    var b = getCastleBounds(), startX = 9, startY = 9;
-    for (var gy = 9; gy <= (b.h - draft.h); gy += 2) {
-      for (var gx = 2; gx <= (b.w - draft.w); gx += 2) {
-        if (!checkGridCollision(gx, gy, draft.w, draft.h)) { startX = gx; startY = gy; gy = 999; break; }
-      }
-    }
-    draft.gx = startX; draft.gy = startY;
-    STATE.placingDraft = draft; STATE.selectedItem = null; STATE.movingItem = null;
-    showToast('Tap where you want ' + draft.name + ', then tap ✓');
-  }
-
-  function confirmDraftPlacement() {
-    var d = STATE.placingDraft; if (!d) return;
-    if (checkGridCollision(d.gx, d.gy, d.w, d.h)) return showToast('Blocked! Tap open ground inside walls.');
-    STATE.activeConstruction = {
-      isDec: d.isDec, decData: d.decData, key: d.key, name: d.name, shortLabel: d.shortLabel,
-      targetLv: d.targetLv, gx: d.gx, gy: d.gy, w: d.w, h: d.h, roof: d.roof, endAt: Date.now() + 20000
-    };
-    STATE.placingDraft = null; showToast('Building ' + d.name + ' - Tap timer to Skip!');
-  }
-  function finishActiveConstruction() {
-    var ac = STATE.activeConstruction; if (!ac) return;
-    if (ac.isDec) {
-      STATE.castleGridItems.push({ id: 'd_' + Date.now(), key: ac.decData.id, label: ac.name, gx: ac.gx, gy: ac.gy, w: ac.w, h: ac.h, roof: '#78350f', isDec: true, poBonus: ac.decData.po });
-      STATE.activeConstruction = null; showToast('Built ' + ac.name + '!'); return;
-    }
-    STATE.buildings[ac.key] = ac.targetLv; STATE.playerLevel = Math.max(70, STATE.playerLevel + 4);
-    var lbl = document.getElementById('hud-lvl-badge'); if (lbl) lbl.textContent = STATE.playerLevel;
-    var ex = STATE.castleGridItems.find(function(it) { return it.key === ac.key && !it.isDec; });
-    if (ex) ex.label = ac.shortLabel + ' Lv.' + ac.targetLv;
-    else STATE.castleGridItems.push({ id: 'b_' + Date.now(), key: ac.key, label: ac.shortLabel + ' Lv.' + ac.targetLv, gx: ac.gx, gy: ac.gy, w: ac.w, h: ac.h, roof: ac.roof, isDec: false });
-    STATE.activeConstruction = null; showToast(ac.name + ' reached Lv.' + ac.targetLv + '!');
-  }
-
-  window.openActiveConstructionModal = function() {
-    var ac = STATE.activeConstruction; if (!ac) return window.openBuildAndYardModal('civil');
-    var remSec = Math.max(0, Math.ceil((ac.endAt - Date.now()) / 1000)); if (remSec <= 0) return finishActiveConstruction();
-    var ui = makeModalBox('construct-skip-modal', 'Speed Up: ' + ac.name + ' (' + remSec + 's)', 430);
-    var skipGrid = document.createElement('div'); Object.assign(skipGrid.style, { display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '6px', marginBottom: '8px' });
-    [{ label: '5s', sec: 5 }, { label: '10s', sec: 10 }, { label: '30s', sec: 30 }, { label: '1m', sec: 60 }].forEach(function(sk) {
-      var b = document.createElement('button'); b.textContent = '-' + sk.label; Object.assign(b.style, { background: '#fef3c7', border: '1px solid #d97706', borderRadius: '6px', padding: '8px', fontWeight: 'bold', cursor: 'pointer' });
-      b.onclick = function() { ac.endAt -= sk.sec * 1000; if (Date.now() >= ac.endAt) { ui.modal.remove(); finishActiveConstruction(); } else window.openActiveConstructionModal(); };
-      skipGrid.appendChild(b);
-    });
-    ui.box.appendChild(skipGrid);
-    var rubyBtn = document.createElement('button'); rubyBtn.textContent = '⚡ Skip & Finish Now (Free)';
-    Object.assign(rubyBtn.style, { width: '100%', background: '#16a34a', color: '#fff', border: 'none', borderRadius: '6px', padding: '10px', fontWeight: 'bold', cursor: 'pointer' });
-    rubyBtn.onclick = function() { ui.modal.remove(); finishActiveConstruction(); }; ui.box.appendChild(rubyBtn);
-  };
-
-  function makeThumbCanvas(itemKey) {
-    var c = document.createElement('canvas'); c.width = 52; c.height = 52;
-    Object.assign(c.style, { background: '#e7e5e4', borderRadius: '6px', border: '1px solid #a8a29e', flexShrink: '0' });
-    var x = c.getContext('2d');
-    if (window.renderBuildingArt) window.renderBuildingArt(x, itemKey, 26, 38, 0.85);
-    return c;
-  }
 
   window.openBuildAndYardModal = function(cat) {
     if (!guardHumanAction(false)) return;
@@ -593,3 +515,69 @@
   });
 })();
 
+  (function startEngine() {
+    var canvas = document.getElementById('game-canvas'), ctx = canvas.getContext('2d');
+    function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+    window.addEventListener('resize', resize); resize();
+    function findBuildingAt(px, py) { var g = isoToGrid(px, py, canvas); for (var j = STATE.castleGridItems.length - 1; j >= 0; j--) { var it = STATE.castleGridItems.at(j); if (g.gx >= it.gx && g.gx < it.gx + it.w && g.gy >= it.gy && g.gy < it.gy + it.h) return it; } return null; }
+    function down(x, y) { CAM.dragging = true; CAM.moved = false; CAM.lastX = x; CAM.lastY = y; clearTimeout(HOLD_TIMER); var t = findBuildingAt(x, y); if (t) HOLD_TIMER = setTimeout(function() { if (!CAM.moved) { STATE.movingItem = t; STATE.selectedItem = null; showToast('Moving ' + t.label + ' - Tap clear ground!'); } }, 2000); }
+    function move(x, y) { if (!CAM.dragging) return; if (Math.abs(x - CAM.lastX) > 5 || Math.abs(y - CAM.lastY) > 5) { CAM.moved = true; clearTimeout(HOLD_TIMER); } CAM.x += x - CAM.lastX; CAM.y += y - CAM.lastY; CAM.lastX = x; CAM.lastY = y; }
+    function up(x, y) { clearTimeout(HOLD_TIMER); var d = CAM.moved; CAM.dragging = false; if (!d) tap(x, y); }
+    canvas.addEventListener('mousedown', function(e) { down(e.clientX, e.clientY); }); window.addEventListener('mousemove', function(e) { move(e.clientX, e.clientY); }); window.addEventListener('mouseup', function(e) { if (CAM.dragging) up(e.clientX, e.clientY); });
+    canvas.addEventListener('touchstart', function(e) { if (e.touches.length === 1) down(e.touches.item(0).clientX, e.touches.item(0).clientY); }, { passive: true });
+    canvas.addEventListener('touchmove', function(e) { if (e.touches.length === 1) move(e.touches.item(0).clientX, e.touches.item(0).clientY); }, { passive: true });
+    canvas.addEventListener('touchend', function(e) { if (e.changedTouches.length === 1) up(e.changedTouches.item(0).clientX, e.changedTouches.item(0).clientY); });
+
+    function tap(px, py) {
+      if (px >= 10 && px <= 145 && py >= 96 && py <= 122) return window.openOutpostsModal();
+      if (px >= canvas.width - 78 && px <= canvas.width - 44 && py >= 96 && py <= 122) { CAM.zoom = Math.max(0.35, CAM.zoom - 0.12); return; }
+      if (px >= canvas.width - 40 && px <= canvas.width - 10 && py >= 96 && py <= 122) { CAM.zoom = Math.min(1.4, CAM.zoom + 0.12); return; }
+      if (STATE.activeConstruction && px >= canvas.width / 2 - 115 && px <= canvas.width / 2 + 115 && py >= 124 && py <= 152) return window.openActiveConstructionModal();
+      for (var i = 0; i < RADIAL_BUTTONS.length; i++) { var rb = RADIAL_BUTTONS.at(i); if (Math.hypot(px - rb.x, py - rb.y) <= rb.r) { rb.action(); return; } }
+      var g = isoToGrid(px, py, canvas), b = getCastleBounds();
+      if (STATE.placingDraft) { STATE.placingDraft.gx = Math.max(0, Math.min(b.w - STATE.placingDraft.w, g.gx - Math.floor(STATE.placingDraft.w / 2))); STATE.placingDraft.gy = Math.max(0, Math.min(b.h - STATE.placingDraft.h, g.gy - Math.floor(STATE.placingDraft.h / 2))); return; }
+      if (STATE.movingItem) { var m = STATE.movingItem, nx = Math.max(0, Math.min(b.w - m.w, g.gx - Math.floor(m.w / 2))), ny = Math.max(0, Math.min(b.h - m.h, g.gy - Math.floor(m.h / 2))); if (!checkGridCollision(nx, ny, m.w, m.h, m)) { m.gx = nx; m.gy = ny; STATE.movingItem = null; STATE.selectedItem = m; showToast('Placed ' + m.label + '!'); } else showToast('Blocked! Tap clear ground inside walls.'); return; }
+      var camps = getExteriorCamps(b); for (var k = 0; k < camps.length; k++) { var cp = camps.at(k); if (g.gx >= cp.gx && g.gx < cp.gx + 5 && g.gy >= cp.gy && g.gy < cp.gy + 5) { window.openEventTrackerModal(cp.key); return; } }
+      STATE.selectedItem = findBuildingAt(px, py);
+    }
+
+    function diamond(gx, gy, w, h, fill, stroke, lw) { var p0 = gridToIso(gx, gy, canvas), p1 = gridToIso(gx + w, gy, canvas), p2 = gridToIso(gx + w, gy + h, canvas), p3 = gridToIso(gx, gy + h, canvas); ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.lineTo(p3.x, p3.y); ctx.closePath(); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1; ctx.stroke(); } }
+    function drawIsoWall(gx, gy, w, h, wh, cL, cR, cTop) { var p0 = gridToIso(gx, gy, canvas), p1 = gridToIso(gx + w, gy, canvas), p2 = gridToIso(gx + w, gy + h, canvas), p3 = gridToIso(gx, gy + h, canvas); ctx.strokeStyle = '#291d12'; ctx.lineWidth = 1; ctx.fillStyle = cL; ctx.beginPath(); ctx.moveTo(p3.x, p3.y); ctx.lineTo(p2.x, p2.y); ctx.lineTo(p2.x, p2.y - wh); ctx.lineTo(p3.x, p3.y - wh); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle = cR; ctx.beginPath(); ctx.moveTo(p2.x, p2.y); ctx.lineTo(p1.x, p1.y); ctx.lineTo(p1.x, p1.y - wh); ctx.lineTo(p2.x, p2.y - wh); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle = cTop; ctx.beginPath(); ctx.moveTo(p0.x, p0.y - wh); ctx.lineTo(p1.x, p1.y - wh); ctx.lineTo(p2.x, p2.y - wh); ctx.lineTo(p3.x, p3.y - wh); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+    function loop() {
+      var st = REALM_STYLES[STATE.currentRealm] || REALM_STYLES.verdant, b = getCastleBounds(), wh = 12 * CAM.zoom;
+      ctx.fillStyle = st.base; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      diamond(-16, -16, b.w + 32, b.h + 32, st.tileDark, null, 0);
+      diamond(-4.2, -4.2, b.w + 8.4, b.h + 8.4, '#0369a1', '#38bdf8', 2.5);
+      diamond(0, 0, b.w, b.h, st.tileLight, st.accent, 2);
+      drawIsoWall(0, -1.6, b.w, 1.6, wh, '#78350f', '#5c2409', '#92400e');
+      drawIsoWall(-1.6, 0, 1.6, b.h, wh, '#78350f', '#5c2409', '#92400e');
+      var gs = Math.floor(b.w / 2) - 3;
+      drawIsoWall(0, b.h, gs, 1.6, wh, '#92400e', '#78350f', '#a16207');
+      drawIsoWall(gs + 6, b.h, b.w - (gs + 6), 1.6, wh, '#92400e', '#78350f', '#a16207');
+      drawIsoWall(b.w, 0, 1.6, b.h, wh, '#92400e', '#78350f', '#a16207');
+      [[-2.2, -2.2], [b.w - 0.4, -2.2], [-2.2, b.h - 0.4], [b.w - 0.4, b.h - 0.4]].forEach(function(c) { drawIsoWall(c.at(0), c.at(1), 2.6, 2.6, wh * 1.6, '#78350f', '#451a03', '#b91c1c'); });
+      getExteriorCamps(b).forEach(function(cp) { diamond(cp.gx, cp.gy, 5, 5, 'rgba(0,0,0,0.2)', '#fef08a', 1); var tp = gridToIso(cp.gx + 2.5, cp.gy + 2.5, canvas); isoBox(ctx, tp.x, tp.y, 1.5, 1.5, 9 * CAM.zoom, '#fef3c7', '#fde68a', cp.color, 8 * CAM.zoom); ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.arc(tp.x, tp.y - 22 * CAM.zoom, 8, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('!', tp.x, tp.y - 18 * CAM.zoom); });
+      STATE.castleGridItems.slice().sort(function(a, c) { return (a.gx + a.gy) - (c.gx + c.gy); }).forEach(function(it) { var sel = STATE.selectedItem === it || STATE.movingItem === it; diamond(it.gx, it.gy, it.w, it.h, sel ? 'rgba(250,204,21,0.4)' : 'rgba(41,29,18,0.2)', sel ? '#fef08a' : 'rgba(255,255,255,0.16)', sel ? 2.5 : 1); var bp = gridToIso(it.gx + it.w / 2, it.gy + it.h / 2, canvas); window.renderBuildingArt(ctx, it.key, bp.x, bp.y + 4 * CAM.zoom, CAM.zoom * (it.w / 5)); });
+      RADIAL_BUTTONS = new Array();
+      if (STATE.placingDraft) {
+        var d = STATE.placingDraft, ok = !checkGridCollision(d.gx, d.gy, d.w, d.h), dc = gridToIso(d.gx + d.w / 2, d.gy + d.h / 2, canvas);
+        diamond(d.gx, d.gy, d.w, d.h, ok ? 'rgba(34,197,94,0.45)' : 'rgba(239,68,68,0.45)', ok ? '#86efac' : '#fca5a5', 2.5);
+        window.renderBuildingArt(ctx, d.key, dc.x, dc.y + 4 * CAM.zoom, CAM.zoom * (d.w / 5));
+        [{ i: '✓', a: -0.7, c: '#16a34a', f: confirmDraftPlacement }, { i: '✕', a: 2.4, c: '#dc2626', f: function() { STATE.placingDraft = null; } }].forEach(function(act) { var bx = dc.x + Math.cos(act.a) * 48, by = dc.y + Math.sin(act.a) * 48; RADIAL_BUTTONS.push({ x: bx, y: by, r: 22, action: act.f }); ctx.beginPath(); ctx.arc(bx, by, 20, 0, Math.PI * 2); ctx.fillStyle = act.c; ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = 'bold 15px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(act.i, bx, by + 5); });
+      } else if (STATE.selectedItem) {
+        var sel = STATE.selectedItem, cen = gridToIso(sel.gx + sel.w / 2, sel.gy + sel.h / 2, canvas);
+        ctx.fillStyle = 'rgba(15,23,42,0.9)'; ctx.fillRect(cen.x - 68, cen.y - 54, 136, 20); ctx.fillStyle = '#fef08a'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(sel.label + ' (' + sel.w + 'x' + sel.h + ')', cen.x, cen.y - 40);
+        [{ i: '⬆️', a: -0.6, c: '#16a34a', f: function() { window.openBuildAndYardModal('civil'); } }, { i: '✥', a: 0.5, c: '#d97706', f: function() { STATE.movingItem = sel; STATE.selectedItem = null; showToast('Tap clear ground inside walls'); } }, { i: 'ℹ️', a: 1.6, c: '#2563eb', f: function() { window.openBuildingInfoPopup(sel.key); } }].forEach(function(act) { var bx = cen.x + Math.cos(act.a) * 52, by = cen.y + Math.sin(act.a) * 52; RADIAL_BUTTONS.push({ x: bx, y: by, r: 21, action: act.f }); ctx.beginPath(); ctx.arc(bx, by, 19, 0, Math.PI * 2); ctx.fillStyle = '#fffbeb'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = act.c; ctx.stroke(); ctx.fillStyle = '#1e293b'; ctx.font = 'bold 13px sans-serif'; ctx.fillText(act.i, bx, by + 5); });
+      }
+      if (STATE.activeConstruction) { var rem = Math.max(0, Math.ceil((STATE.activeConstruction.endAt - Date.now()) / 1000)); if (rem <= 0) finishActiveConstruction(); else { ctx.fillStyle = 'rgba(15,23,42,0.92)'; ctx.fillRect(canvas.width / 2 - 115, 124, 230, 26); ctx.strokeStyle = '#fbbf24'; ctx.strokeRect(canvas.width / 2 - 115, 124, 230, 26); ctx.fillStyle = '#fde047'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('⚡ ' + STATE.activeConstruction.name + ': ' + rem + 's [Tap to Skip]', canvas.width / 2, 141); } }
+      var capCount = ['op1', 'op2', 'op3'].filter(function(k) { return STATE.outposts[k].captured; }).length;
+      ctx.fillStyle = 'rgba(15,23,42,0.88)'; ctx.fillRect(10, 96, 135, 24); ctx.fillRect(canvas.width - 78, 96, 32, 24); ctx.fillRect(canvas.width - 42, 96, 32, 24);
+      ctx.fillStyle = '#fde047'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'left'; ctx.fillText('🏰 Castle / OPs (' + capCount + '/3)', 16, 112);
+      ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('-', canvas.width - 62, 113); ctx.fillText('+', canvas.width - 26, 113);
+      if (STATE.timeOfDay === 'dusk') { ctx.fillStyle = 'rgba(194,65,12,0.20)'; ctx.fillRect(0, 0, canvas.width, canvas.height); }
+      if (STATE.timeOfDay === 'night') { ctx.fillStyle = 'rgba(10,18,42,0.48)'; ctx.fillRect(0, 0, canvas.width, canvas.height); }
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  })();
+})();
