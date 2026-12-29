@@ -316,11 +316,17 @@
     ctx.fillStyle = topColor; ctx.beginPath(); ctx.moveTo(p0.x, p0.y - lift); ctx.lineTo(p1.x, p1.y - lift); ctx.lineTo(p2.x, p2.y - lift); ctx.lineTo(p3.x, p3.y - lift); ctx.fill();
   }
 
-  function handleTap(px, py) {
+    function handleTap(px, py) {
+    if (document.getElementById('clean-modal')) return;
+    var best = null, bestDist = 22;
     for (var i = 0; i < RING_BTNS.length; i++) {
       var rb = RING_BTNS.at(i);
-      if (px >= rb.x - 26 && px <= rb.x + 125 && Math.abs(py - rb.y) <= 24) { rb.fn(); return; }
+      if (px >= rb.x - 24 && px <= rb.x + 128) {
+        var d = Math.abs(py - rb.y);
+        if (d < bestDist) { bestDist = d; best = rb; }
+      }
     }
+    if (best) { best.fn(); return; }
     var g = toGrid(px, py);
     if (STATE.placing) {
       STATE.placing.gx = Math.max(0, Math.min(24 - STATE.placing.w, g.gx - Math.floor(STATE.placing.w / 2)));
@@ -335,11 +341,13 @@
   }
 
   canvas.addEventListener('touchstart', function(e) {
+    if (document.getElementById('clean-modal')) return;
     if (e.touches.length >= 2) { wasPinch = true; drag = false; var t0 = e.touches.item(0), t1 = e.touches.item(1); pinchDist = Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY); }
     else if (e.touches.length === 1) { drag = true; moved = false; wasPinch = false; lx = e.touches.item(0).clientX; ly = e.touches.item(0).clientY; }
   }, { passive: true });
 
   canvas.addEventListener('touchmove', function(e) {
+    if (document.getElementById('clean-modal')) return;
     if (e.touches.length >= 2) { var t0 = e.touches.item(0), t1 = e.touches.item(1); var nd = Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY); if (pinchDist > 0) STATE.zoom = Math.max(0.32, Math.min(1.6, STATE.zoom * (nd / pinchDist))); pinchDist = nd; return; }
     if (!drag || wasPinch || e.touches.length !== 1) return;
     var nx = e.touches.item(0).clientX, ny = e.touches.item(0).clientY;
@@ -348,9 +356,9 @@
   }, { passive: true });
 
   canvas.addEventListener('touchend', function(e) {
+    if (document.getElementById('clean-modal')) { drag = false; wasPinch = false; return; }
     if (e.touches.length === 0) { if (!moved && !wasPinch && e.changedTouches.length === 1) handleTap(e.changedTouches.item(0).clientX, e.changedTouches.item(0).clientY); drag = false; wasPinch = false; pinchDist = 0; }
   });
-
   function render() {
     var st = REALMS[STATE.realm] || REALMS.verdant, now = Date.now();
     ctx.fillStyle = st.bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -395,7 +403,7 @@
         arc.push({ icon: '⏩', label: 'Skip time', col: '#d97706', fn: function() { window.openSkipModal(sel); } });
         arc.push({ icon: '✥', label: 'Move', col: '#2563eb', fn: moveFn });
         arc.push({ icon: 'i', label: 'Building info', col: '#0284c7', fn: infoFn });
-        arc.push({ icon: '🤝', label: 'Construction help', col: '#16a34a', fn: function() { sel.endAt = Math.max(now, sel.endAt - 60000); } });
+        arc.push({ icon: '🤝', label: 'Construction help', col: '#16a34a', fn: function() { sel.endAt = Math.max(now, sel.endAt - 60000); sel.helped = true; } });
       } else {
         arc.push({ icon: '⬆', label: 'Upgrade', col: '#4d9e19', fn: function() { sel.lv = bLv + 1; sel.endAt = Date.now() + 60000; } });
         arc.push({ icon: '✥', label: 'Move', col: '#2563eb', fn: moveFn });
@@ -403,14 +411,14 @@
         if (sel.key !== 'keep') arc.push({ icon: '💥', label: 'Demolish', col: '#b91c1c', fn: function() { STATE.items = STATE.items.filter(function(x) { return x !== sel; }); STATE.selected = null; } });
       }
 
-      var baseX = Math.min(canvas.width - 145, Math.max(52, sc.x + 24));
-      var startY = Math.max(135, sc.y - (arc.length * 22));
+      var baseX = Math.min(canvas.width - 148, Math.max(48, sc.x + 24));
+      var startY = Math.max(132, sc.y - (arc.length * 23));
       arc.forEach(function(item, idx) {
-        var curveX = baseX + Math.sin((idx / Math.max(1, arc.length - 1)) * Math.PI) * 34;
-        var curveY = startY + idx * 46;
+        var curveX = baseX + Math.sin((idx / Math.max(1, arc.length - 1)) * Math.PI) * 32;
+        var curveY = startY + idx * 48;
         RING_BTNS.push({ x: curveX, y: curveY, fn: item.fn });
-        ctx.fillStyle = 'rgba(255,251,235,0.92)'; ctx.strokeStyle = '#9c6f44'; ctx.lineWidth = 1.5;
-        ctx.fillRect(curveX + 12, curveY - 12, 112, 24); ctx.strokeRect(curveX + 12, curveY - 12, 112, 24);
+        ctx.fillStyle = 'rgba(255,251,235,0.94)'; ctx.strokeStyle = '#9c6f44'; ctx.lineWidth = 1.5;
+        ctx.fillRect(curveX + 12, curveY - 13, 116, 26); ctx.strokeRect(curveX + 12, curveY - 13, 116, 26);
         ctx.fillStyle = '#291509'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'left';
         ctx.fillText(item.label, curveX + 24, curveY + 4);
         ctx.beginPath(); ctx.arc(curveX, curveY, 19, 0, Math.PI * 2); ctx.fillStyle = '#f5ebd6'; ctx.fill();
@@ -419,12 +427,3 @@
         ctx.fillText(item.icon, curveX, curveY + 5);
       });
     }
-    if (STATE.placing) {
-      var p = STATE.placing, ok = !isBlocked(p.gx, p.gy, p.w, p.h), pc = toIso(p.gx + p.w / 2, p.gy + p.h / 2);
-      drawDiamond(p.gx, p.gy, p.w, p.h, ok ? 'rgba(34,197,94,0.45)' : 'rgba(239,68,68,0.45)', '#fff');
-      drawBuildingModel(ctx, p.key, pc.x, pc.y + 4 * STATE.zoom, STATE.zoom * (p.w / 5), false);
-    }
-    requestAnimationFrame(render);
-  }
-  requestAnimationFrame(render);
-})();
