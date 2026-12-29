@@ -309,3 +309,37 @@
       ctx.fillStyle = '#fff'; ctx.fillText(bName, sc.x, sc.y - 35); ctx.fillStyle = '#fef08a'; ctx.fillText('Level ' + bLv, sc.x, sc.y - 21);
       var moveFn = function() { STATE.items = STATE.items.filter(function(x) { return x !== sel; }); STATE.placing = { key: sel.key, label: bName, gx: sel.gx, gy: sel.gy, w: sel.w, h: sel.h, origItem: sel, origGx: sel.gx, origGy: sel.gy }; STATE.selected = null; syncActionBar(); };
       var infoFn = function() { var b = BUILDINGS[sel.key]; openBox(bName + ' — Level ' + bLv).box.innerHTML += '<p style="font-size:12px;">' + (b ? b.info : '') + ' (' + sel.w + 'x' + sel.h + ')</p>'; };
+      var arc = new Array();
+      if (isBuild) {
+        arc.push({ icon: '⏭', label: 'Complete (Free)', col: '#4d9e19', fn: function() { sel.endAt = 0; } });
+        arc.push({ icon: '⏩', label: 'Skip time', col: '#d97706', fn: function() { window.openSkipModal(sel); } });
+        arc.push({ icon: '✥', label: 'Move', col: '#2563eb', fn: moveFn });
+        arc.push({ icon: 'i', label: 'Building info', col: '#0284c7', fn: infoFn });
+        arc.push({ icon: '🤝', label: 'Construction help', col: '#16a34a', fn: function() { sel.endAt = Math.max(now, sel.endAt - 60000); } });
+      } else {
+        arc.push({ icon: '⬆', label: 'Upgrade', col: '#4d9e19', fn: function() { sel.lv = bLv + 1; sel.endAt = Date.now() + 60000; } });
+        arc.push({ icon: '✥', label: 'Move', col: '#2563eb', fn: moveFn });
+        arc.push({ icon: 'i', label: 'Building info', col: '#0284c7', fn: infoFn });
+        if (sel.key !== 'keep') arc.push({ icon: '💥', label: 'Demolish', col: '#b91c1c', fn: function() { STATE.items = STATE.items.filter(function(x) { return x !== sel; }); STATE.selected = null; } });
+      }
+      var baseX = Math.min(W - 148, Math.max(48, sc.x + 24)), startY = Math.max(132, sc.y - (arc.length * 23));
+      arc.forEach(function(item, idx) {
+        var curveX = baseX + Math.sin((idx / Math.max(1, arc.length - 1)) * Math.PI) * 32, curveY = startY + idx * 48;
+        RING_BTNS.push({ x: curveX, y: curveY, fn: item.fn });
+        ctx.fillStyle = 'rgba(255,251,235,0.94)'; ctx.strokeStyle = '#9c6f44'; ctx.lineWidth = 1.5;
+        ctx.fillRect(curveX + 12, curveY - 13, 116, 26); ctx.strokeRect(curveX + 12, curveY - 13, 116, 26);
+        ctx.fillStyle = '#291509'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'left'; ctx.fillText(item.label, curveX + 24, curveY + 4);
+        ctx.beginPath(); ctx.arc(curveX, curveY, 19, 0, Math.PI * 2); ctx.fillStyle = '#f5ebd6'; ctx.fill();
+        ctx.lineWidth = 3; ctx.strokeStyle = item.col; ctx.stroke();
+        ctx.fillStyle = '#1c1208'; ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(item.icon, curveX, curveY + 5);
+      });
+    }
+    if (STATE.placing) {
+      var p = STATE.placing, ok = !isBlocked(p.gx, p.gy, p.w, p.h), pc = toIso(p.gx + p.w / 2, p.gy + p.h / 2);
+      drawDiamond(p.gx, p.gy, p.w, p.h, ok ? 'rgba(34,197,94,0.45)' : 'rgba(239,68,68,0.45)', '#fff');
+      drawBuildingModel(ctx, p.key, pc.x, pc.y + 4 * STATE.zoom, STATE.zoom * (p.w / 5), false);
+    }
+    requestAnimationFrame(render);
+  }
+  requestAnimationFrame(render);
+})();
