@@ -73,7 +73,7 @@
     head.appendChild(xBtn); box.appendChild(head); m.appendChild(box); document.body.appendChild(m);
     return { m: m, box: box };
   }
-  function drawPrism(ctx, cx, cy, w, d, h, cL, cR, cTop, peak, timber) {
+  function drawPrism(ctx, cx, cy, w, d, h, cL, cR, cTop, peak, tudor) {
     var hw = w * 11, hd = d * 5.5;
     ctx.strokeStyle = '#1c1208'; ctx.lineWidth = 1.1;
     ctx.fillStyle = cL;
@@ -82,11 +82,15 @@
     ctx.fillStyle = cR;
     ctx.beginPath(); ctx.moveTo(cx, cy + hd); ctx.lineTo(cx + hw, cy);
     ctx.lineTo(cx + hw, cy - h); ctx.lineTo(cx, cy + hd - h); ctx.closePath(); ctx.fill(); ctx.stroke();
-    if (timber) {
-      ctx.strokeStyle = '#3b200d'; ctx.lineWidth = 1.2;
-      ctx.beginPath(); ctx.moveTo(cx - hw * 0.5, cy + hd * 0.5); ctx.lineTo(cx - hw * 0.5, cy + hd * 0.5 - h);
-      ctx.moveTo(cx + hw * 0.5, cy + hd * 0.5); ctx.lineTo(cx + hw * 0.5, cy + hd * 0.5 - h); ctx.stroke();
-      ctx.fillStyle = '#fbbf24'; ctx.fillRect(cx - hw * 0.35, cy - h * 0.35, 3, 3);
+    if (tudor) {
+      ctx.strokeStyle = '#2d1606'; ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.moveTo(cx - hw * 0.5, cy + hd * 0.5); ctx.lineTo(cx - hw * 0.5, cy + hd * 0.5 - h);
+      ctx.moveTo(cx + hw * 0.5, cy + hd * 0.5); ctx.lineTo(cx + hw * 0.5, cy + hd * 0.5 - h);
+      ctx.moveTo(cx - hw, cy - h * 0.5); ctx.lineTo(cx, cy + hd - h * 0.5); ctx.lineTo(cx + hw, cy - h * 0.5);
+      ctx.stroke();
+      ctx.fillStyle = '#fef08a'; ctx.fillRect(cx - hw * 0.35, cy - h * 0.38, 3.5, 4);
+      ctx.fillStyle = '#291509'; ctx.fillRect(cx + hw * 0.25, cy + hd * 0.25 - 6, 4, 6);
     }
     ctx.strokeStyle = '#1c1208'; ctx.lineWidth = 1.1;
     if (peak > 0) {
@@ -107,33 +111,35 @@
   function drawBuildingModel(ctx, key, cx, cy, z, underBuild) {
     ctx.save(); ctx.translate(cx, cy); ctx.scale(z, z);
     if (key === 'keep') {
-      drawPrism(ctx, 0, 4, 2.5, 2.5, 11, '#6b6661', '#4a4642', '#8c8680', 0, false);
-      drawPrism(ctx, 0, -3, 1.8, 1.8, 17, '#8c6d46', '#5e472c', '#7f1d1d', 11, true);
-      drawPrism(ctx, 0, -14, 0.9, 0.9, 19, '#a88456', '#6e5435', '#991b1b', 12, true);
-      ctx.fillStyle = '#dc2626'; ctx.fillRect(0, -51, 11, 5);
+      drawPrism(ctx, 0, 5, 2.6, 2.6, 11, '#6b6661', '#4a4642', '#8c8680', 0, false);
+      drawPrism(ctx, -18, 2, 0.6, 0.6, 17, '#78716c', '#57534e', '#7f1d1d', 7, false);
+      drawPrism(ctx, 18, 2, 0.6, 0.6, 17, '#78716c', '#57534e', '#7f1d1d', 7, false);
+      drawPrism(ctx, 0, -3, 1.8, 1.8, 17, '#a88456', '#6e5435', '#7f1d1d', 11, true);
+      drawPrism(ctx, 0, -15, 0.9, 0.9, 19, '#bfa074', '#7c5e3c', '#991b1b', 13, true);
+      ctx.fillStyle = '#dc2626'; ctx.fillRect(0, -53, 12, 6);
     } else if (key === 'stoneQuarry') {
-      drawPrism(ctx, -3, 1, 1.5, 1.4, 11, '#7c5334', '#52341e', '#57534e', 7, true);
+      drawPrism(ctx, -3, 1, 1.5, 1.4, 11, '#855834', '#57371d', '#57534e', 7, true);
       drawPrism(ctx, 10, 6, 0.6, 0.6, 6, '#9ca3af', '#6b7280', '#d1d5db', 0, false);
       drawPrism(ctx, 14, 3, 0.4, 0.4, 4, '#6b7280', '#4b5563', '#9ca3af', 0, false);
     } else if (key === 'farmhouse' || key === 'bakery' || key === 'granary') {
-      drawPrism(ctx, -3, 1, 1.5, 1.4, 11, '#855834', '#57371d', key === 'bakery' ? '#991b1b' : '#4a3520', 10, true);
+      drawPrism(ctx, -3, 1, 1.5, 1.4, 11, '#966842', '#614025', key === 'bakery' ? '#991b1b' : '#654321', 11, true);
       drawPrism(ctx, 10, 6, 0.7, 0.6, 4, '#d97706', '#b45309', '#facc15', 0, false);
     } else if (key === 'dwelling' || key === 'woodcutter' || key === 'storehouse') {
-      drawPrism(ctx, 0, 1, 1.5, 1.5, 12, '#966842', '#614025', '#7c2d12', 14, true);
+      drawPrism(ctx, 0, 1, 1.5, 1.5, 12, '#a87c51', '#6e4e30', '#7c2d12', 14, true);
       drawPrism(ctx, -10, 6, 0.6, 0.5, 4, '#92400e', '#5c2409', '#b45309', 0, false);
     } else if (key === 'flourMill') {
       drawPrism(ctx, 0, 3, 1.2, 1.2, 22, '#78716c', '#57534e', '#7c2d12', 9, true);
-      ctx.strokeStyle = '#e7d5b8'; ctx.lineWidth = 2.5;
-      ctx.beginPath(); ctx.moveTo(-15, -26); ctx.lineTo(15, -6); ctx.moveTo(15, -26); ctx.lineTo(-15, -6); ctx.stroke();
+      ctx.strokeStyle = '#fef3c7'; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.moveTo(-16, -27); ctx.lineTo(16, -5); ctx.moveTo(16, -27); ctx.lineTo(-16, -5); ctx.stroke();
     } else if (key === 'ironMine' || key === 'watchtower') {
-      drawPrism(ctx, 0, 2, 0.9, 0.9, 25, '#6b6661', '#44403c', key === 'ironMine' ? '#334155' : '#1e3a8a', 9, true);
+      drawPrism(ctx, 0, 2, 0.9, 0.9, 25, '#6b6661', '#44403c', key === 'ironMine' ? '#334155' : '#1e3a8a', 10, true);
     } else if (key === 'guardhouse' || key === 'defWorkshop') {
-      drawPrism(ctx, -3, 1, 1.5, 1.4, 11, '#855834', '#57371d', '#9a3412', 9, true);
+      drawPrism(ctx, -3, 1, 1.5, 1.4, 11, '#966842', '#614025', '#9a3412', 9, true);
       drawPrism(ctx, 10, 5, 0.5, 0.5, 13, '#78350f', '#451a03', '#d97706', 0, false);
     } else if (key === 'barracks' || key === 'stables') {
-      drawPrism(ctx, 0, 2, 1.9, 1.5, 12, '#7c5334', '#4d311c', '#7f1d1d', 10, true);
+      drawPrism(ctx, 0, 2, 1.9, 1.5, 12, '#855834', '#57371d', '#7f1d1d', 10, true);
     } else if (key === 'stronghold' || key === 'armory' || key === 'relicus') {
-      drawPrism(ctx, 0, 2, 1.5, 1.5, 22, '#57534e', '#3f3b37', key === 'relicus' ? '#0369a1' : '#334155', 7, true);
+      drawPrism(ctx, 0, 2, 1.5, 1.5, 22, '#57534e', '#3f3b37', key === 'relicus' ? '#0284c7' : '#334155', 8, true);
     } else if (key === 'drillGround') {
       drawPrism(ctx, 0, 2, 2.2, 1.4, 3, '#4d7c0f', '#365314', '#65a30d', 0, false);
       drawPrism(ctx, -9, -4, 0.7, 0.7, 9, '#7f1d1d', '#450a0a', '#f59e0b', 6, true);
@@ -147,25 +153,71 @@
     }
     ctx.restore();
   }
+  function syncActionBar() {
+    var old = document.getElementById('place-dock-bar');
+    if (old) old.remove();
+    var bar = document.createElement('div'); bar.id = 'place-dock-bar';
+    Object.assign(bar.style, {
+      position: 'fixed', bottom: '56px', left: '50%', transform: 'translateX(-50%)',
+      display: 'flex', gap: '8px', alignItems: 'center', background: 'rgba(28,18,8,0.94)',
+      border: '2px solid #d97706', borderRadius: '999px', padding: '7px 14px', zIndex: 9400
+    });
+    if (STATE.placing) {
+      var p = STATE.placing;
+      var noBtn = document.createElement('button'); noBtn.textContent = '✕ Cancel';
+      Object.assign(noBtn.style, { background: '#b91c1c', color: '#fff', border: 'none', borderRadius: '999px', padding: '8px 13px', fontWeight: 'bold', fontSize: '12px' });
+      noBtn.onclick = function() {
+        if (p.origItem) { p.origItem.gx = p.origGx; p.origItem.gy = p.origGy; STATE.items.push(p.origItem); }
+        STATE.placing = null; syncActionBar();
+      };
+      var okBtn = document.createElement('button'); okBtn.textContent = p.origItem ? '✓ Confirm Move' : '✓ Confirm Build';
+      Object.assign(okBtn.style, { background: '#4d9e19', color: '#fff', border: 'none', borderRadius: '999px', padding: '8px 15px', fontWeight: 'bold', fontSize: '12px' });
+      okBtn.onclick = function() {
+        if (isBlocked(p.gx, p.gy, p.w, p.h)) return;
+        if (p.origItem) { p.origItem.gx = p.gx; p.origItem.gy = p.gy; STATE.items.push(p.origItem); STATE.selected = p.origItem; }
+        else { STATE.items.push({ key: p.key, label: p.label + ' Lv.1', gx: p.gx, gy: p.gy, w: p.w, h: p.h, endAt: Date.now() + (p.sec * 1000) }); }
+        STATE.placing = null; syncActionBar();
+      };
+      bar.appendChild(noBtn); bar.appendChild(okBtn); document.body.appendChild(bar);
+    } else if (STATE.selected) {
+      var sel = STATE.selected;
+      var mvBtn = document.createElement('button'); mvBtn.textContent = '✥ Move';
+      Object.assign(mvBtn.style, { background: '#d97706', color: '#fff', border: 'none', borderRadius: '999px', padding: '8px 14px', fontWeight: 'bold', fontSize: '12px' });
+      mvBtn.onclick = function() {
+        STATE.items = STATE.items.filter(function(x) { return x !== sel; });
+        STATE.placing = { key: sel.key, label: sel.label, gx: sel.gx, gy: sel.gy, w: sel.w, h: sel.h, origItem: sel, origGx: sel.gx, origGy: sel.gy };
+        STATE.selected = null; syncActionBar();
+      };
+      bar.appendChild(mvBtn);
+      if (sel.endAt > Date.now()) {
+        var skBtn = document.createElement('button'); skBtn.textContent = '⚡ Skip';
+        Object.assign(skBtn.style, { background: '#4d9e19', color: '#fff', border: 'none', borderRadius: '999px', padding: '8px 14px', fontWeight: 'bold', fontSize: '12px' });
+        skBtn.onclick = function() { window.openSkipModal(sel); };
+        bar.appendChild(skBtn);
+      }
+      var clBtn = document.createElement('button'); clBtn.textContent = '✕';
+      Object.assign(clBtn.style, { background: '#57534e', color: '#fff', border: 'none', borderRadius: '999px', padding: '8px 11px', fontWeight: 'bold', fontSize: '12px' });
+      clBtn.onclick = function() { STATE.selected = null; syncActionBar(); };
+      bar.appendChild(clBtn); document.body.appendChild(bar);
+    }
+  }
+
   window.openSkipModal = function(item) {
     var rem = Math.max(0, Math.ceil((item.endAt - Date.now()) / 1000));
-    if (rem <= 0) { item.endAt = 0; return; }
+    if (rem <= 0) { item.endAt = 0; syncActionBar(); return; }
     var ui = openBox('Under Construction: ' + item.label + ' (' + fmtTime(rem) + ')');
     var row = document.createElement('div');
     Object.assign(row.style, { display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '6px', marginBottom: '8px' });
     new Array({ l: '1m', s: 60 }, { l: '5m', s: 300 }, { l: '10m', s: 600 }, { l: '30m', s: 1800 }).forEach(function(sk) {
       var b = document.createElement('button'); b.textContent = '-' + sk.l;
       Object.assign(b.style, { background: '#fef3c7', border: '1.5px solid #b45309', borderRadius: '6px', padding: '8px', fontWeight: 'bold', color: '#451a03' });
-      b.onclick = function() {
-        item.endAt -= sk.s * 1000;
-        if (Date.now() >= item.endAt) { item.endAt = 0; ui.m.remove(); } else window.openSkipModal(item);
-      };
+      b.onclick = function() { item.endAt -= sk.s * 1000; if (Date.now() >= item.endAt) { item.endAt = 0; ui.m.remove(); syncActionBar(); } else window.openSkipModal(item); };
       row.appendChild(b);
     });
     ui.box.appendChild(row);
     var fin = document.createElement('button'); fin.textContent = '🔨 Instant Finish (Skip All)';
     Object.assign(fin.style, { width: '100%', background: '#4d9e19', color: '#fff', border: '2px solid #2b5e0b', borderRadius: '6px', padding: '10px', fontWeight: 'bold' });
-    fin.onclick = function() { item.endAt = 0; ui.m.remove(); };
+    fin.onclick = function() { item.endAt = 0; ui.m.remove(); syncActionBar(); };
     ui.box.appendChild(fin);
   };
 
@@ -175,17 +227,14 @@
     var tabs = document.createElement('div');
     Object.assign(tabs.style, { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px', marginBottom: '8px' });
     new Array('civil', 'military').forEach(function(c) {
-      var b = document.createElement('button');
-      b.textContent = c === 'civil' ? 'Civil' : 'Military';
+      var b = document.createElement('button'); b.textContent = c === 'civil' ? 'Civil' : 'Military';
       Object.assign(b.style, { padding: '7px', borderRadius: '6px', border: '1px solid #9c6f44', fontWeight: 'bold', background: active === c ? '#b45309' : '#e6d3ad', color: active === c ? '#fff' : '#451a03' });
-      b.onclick = function() { window.openBuildAndYardModal(c); };
-      tabs.appendChild(b);
+      b.onclick = function() { window.openBuildAndYardModal(c); }; tabs.appendChild(b);
     });
     ui.box.appendChild(tabs);
 
     Object.keys(BUILDINGS).forEach(function(key) {
-      var b = BUILDINGS[key];
-      if (b.cat !== active || key === 'keep') return;
+      var b = BUILDINGS[key]; if (b.cat !== active || key === 'keep') return;
       var card = document.createElement('div');
       Object.assign(card.style, { background: '#efe2c6', border: '1.5px solid #a67c52', borderRadius: '8px', padding: '6px', marginBottom: '7px' });
       var topBar = document.createElement('div');
@@ -193,20 +242,17 @@
       topBar.innerHTML = '<b>' + b.name + '</b><span style="background:#d97706;color:#fff;border-radius:99px;padding:0 6px;font-size:10px;font-weight:bold;">i</span>';
       topBar.onclick = function() { openBox(b.name).box.innerHTML += '<p style="font-size:12px;">' + b.info + '<br>Footprint: ' + b.w + 'x' + b.h + '</p>'; };
       card.appendChild(topBar);
-
       var row = document.createElement('div');
       Object.assign(row.style, { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px' });
       var thumb = document.createElement('canvas'); thumb.width = 56; thumb.height = 56;
       Object.assign(thumb.style, { background: '#dfd0b0', borderRadius: '6px', border: '1px solid #a67c52', flexShrink: '0' });
       drawBuildingModel(thumb.getContext('2d'), key, 28, 42, 0.9, false);
-
       var stats = document.createElement('div');
       Object.assign(stats.style, { flex: '1', fontSize: '11px', color: '#3b200d', lineHeight: '1.45' });
       stats.innerHTML = '🪵 ' + b.wood + ' &nbsp; 🪨 ' + b.stone + ' &nbsp; ⊞ ' + b.w + 'x' + b.h + '<br>⏳ ' + fmtTime(b.sec) + ' &nbsp; ⭐ +' + b.xp + ' XP';
-
       var btn = document.createElement('button'); btn.innerHTML = '🔨<br>Build';
       Object.assign(btn.style, { background: '#4d9e19', color: '#fff', border: '2px solid #2b5e0b', borderRadius: '7px', padding: '6px 12px', fontWeight: 'bold', fontSize: '11px', lineHeight: '1.15' });
-      btn.onclick = function() { ui.m.remove(); STATE.placing = { key: key, label: b.name, gx: 9, gy: 10, w: b.w, h: b.h, sec: b.sec }; STATE.selected = null; };
+      btn.onclick = function() { ui.m.remove(); STATE.placing = { key: key, label: b.name, gx: 9, gy: 10, w: b.w, h: b.h, sec: b.sec }; STATE.selected = null; syncActionBar(); };
       row.appendChild(thumb); row.appendChild(stats); row.appendChild(btn); card.appendChild(row); ui.box.appendChild(card);
     });
   };
@@ -234,7 +280,7 @@
   window.openCompDetail = function(k) { openBox((k || 'Event').toUpperCase()).box.innerHTML += '<p style="font-size:12px;">Active</p>'; };
 
   var canvas = document.getElementById('game-canvas'), ctx = canvas.getContext('2d');
-  var drag = false, moved = false, wasPinch = false, pinchDist = 0, lx = 0, ly = 0, BTNS = new Array();
+  var drag = false, moved = false, wasPinch = false, pinchDist = 0, lx = 0, ly = 0;
   function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
   window.addEventListener('resize', resize); resize();
 
@@ -261,18 +307,21 @@
   }
 
   function handleTap(px, py) {
-    for (var i = 0; i < BTNS.length; i++) { var b = BTNS.at(i); if (Math.hypot(px - b.x, py - b.y) <= b.r) { b.fn(); return; } }
     var g = toGrid(px, py);
-    if (STATE.placing) { STATE.placing.gx = Math.max(0, Math.min(24 - STATE.placing.w, g.gx - 2)); STATE.placing.gy = Math.max(0, Math.min(24 - STATE.placing.h, g.gy - 2)); return; }
+    if (STATE.placing) {
+      STATE.placing.gx = Math.max(0, Math.min(24 - STATE.placing.w, g.gx - Math.floor(STATE.placing.w / 2)));
+      STATE.placing.gy = Math.max(0, Math.min(24 - STATE.placing.h, g.gy - Math.floor(STATE.placing.h / 2)));
+      return;
+    }
     STATE.selected = null;
     for (var j = STATE.items.length - 1; j >= 0; j--) {
       var it = STATE.items.at(j);
       if (g.gx >= it.gx && g.gx < it.gx + it.w && g.gy >= it.gy && g.gy < it.gy + it.h) {
         STATE.selected = it;
-        if (it.endAt > Date.now()) window.openSkipModal(it);
         break;
       }
     }
+    syncActionBar();
   }
 
   canvas.addEventListener('touchstart', function(e) {
@@ -300,7 +349,7 @@
     drawWall(0, -1.5, 24, 1.5, 14, '#92400e'); drawWall(-1.5, 0, 1.5, 24, 14, '#92400e');
     drawWall(0, 24, 9, 1.5, 14, '#a16207'); drawWall(15, 24, 9, 1.5, 14, '#a16207'); drawWall(24, 0, 1.5, 24, 14, '#a16207');
     STATE.items.slice().sort(function(a, b) { return (a.gx + a.gy) - (b.gx + b.gy); }).forEach(function(it) {
-      if (it.endAt > 0 && now >= it.endAt) it.endAt = 0;
+      if (it.endAt > 0 && now >= it.endAt) { it.endAt = 0; syncActionBar(); }
       var building = it.endAt > now;
       drawDiamond(it.gx, it.gy, it.w, it.h, STATE.selected === it ? 'rgba(250,204,21,0.35)' : 'rgba(0,0,0,0.16)', '#fef08a');
       var c = toIso(it.gx + it.w / 2, it.gy + it.h / 2);
@@ -311,17 +360,10 @@
         ctx.fillText('🔨 ' + fmtTime((it.endAt - now) / 1000), c.x, c.y - 36 * STATE.zoom + 12);
       }
     });
-    BTNS = new Array();
     if (STATE.placing) {
       var p = STATE.placing, ok = !isBlocked(p.gx, p.gy, p.w, p.h), pc = toIso(p.gx + p.w / 2, p.gy + p.h / 2);
       drawDiamond(p.gx, p.gy, p.w, p.h, ok ? 'rgba(34,197,94,0.45)' : 'rgba(239,68,68,0.45)', '#fff');
       drawBuildingModel(ctx, p.key, pc.x, pc.y + 4 * STATE.zoom, STATE.zoom * (p.w / 5), false);
-      var okB = { x: pc.x + 36, y: pc.y - 32, r: 21, fn: function() { if (!isBlocked(p.gx, p.gy, p.w, p.h)) { STATE.items.push({ key: p.key, label: p.label + ' Lv.1', gx: p.gx, gy: p.gy, w: p.w, h: p.h, endAt: Date.now() + (p.sec * 1000) }); STATE.placing = null; } } };
-      var noB = { x: pc.x - 36, y: pc.y - 32, r: 21, fn: function() { STATE.placing = null; } };
-      BTNS.push(okB); BTNS.push(noB);
-      ctx.fillStyle = '#16a34a'; ctx.beginPath(); ctx.arc(okB.x, okB.y, 19, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.arc(noB.x, noB.y, 19, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#fff'; ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('✓', okB.x, okB.y + 5); ctx.fillText('✕', noB.x, noB.y + 5);
     }
     requestAnimationFrame(render);
   }
