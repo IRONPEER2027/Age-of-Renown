@@ -316,7 +316,7 @@
     ctx.fillStyle = topColor; ctx.beginPath(); ctx.moveTo(p0.x, p0.y - lift); ctx.lineTo(p1.x, p1.y - lift); ctx.lineTo(p2.x, p2.y - lift); ctx.lineTo(p3.x, p3.y - lift); ctx.fill();
   }
 
-    function handleTap(px, py) {
+  function handleTap(px, py) {
     if (document.getElementById('clean-modal')) return;
     var best = null, bestDist = 22;
     for (var i = 0; i < RING_BTNS.length; i++) {
@@ -359,6 +359,7 @@
     if (document.getElementById('clean-modal')) { drag = false; wasPinch = false; return; }
     if (e.touches.length === 0) { if (!moved && !wasPinch && e.changedTouches.length === 1) handleTap(e.changedTouches.item(0).clientX, e.changedTouches.item(0).clientY); drag = false; wasPinch = false; pinchDist = 0; }
   });
+
   function render() {
     var st = REALMS[STATE.realm] || REALMS.verdant, now = Date.now();
     ctx.fillStyle = st.bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -403,7 +404,7 @@
         arc.push({ icon: '⏩', label: 'Skip time', col: '#d97706', fn: function() { window.openSkipModal(sel); } });
         arc.push({ icon: '✥', label: 'Move', col: '#2563eb', fn: moveFn });
         arc.push({ icon: 'i', label: 'Building info', col: '#0284c7', fn: infoFn });
-        arc.push({ icon: '🤝', label: 'Construction help', col: '#16a34a', fn: function() { sel.endAt = Math.max(now, sel.endAt - 60000); sel.helped = true; } });
+        arc.push({ icon: '🤝', label: 'Construction help', col: '#16a34a', fn: function() { sel.endAt = Math.max(now, sel.endAt - 60000); } });
       } else {
         arc.push({ icon: '⬆', label: 'Upgrade', col: '#4d9e19', fn: function() { sel.lv = bLv + 1; sel.endAt = Date.now() + 60000; } });
         arc.push({ icon: '✥', label: 'Move', col: '#2563eb', fn: moveFn });
@@ -427,3 +428,12 @@
         ctx.fillText(item.icon, curveX, curveY + 5);
       });
     }
+    if (STATE.placing) {
+      var p = STATE.placing, ok = !isBlocked(p.gx, p.gy, p.w, p.h), pc = toIso(p.gx + p.w / 2, p.gy + p.h / 2);
+      drawDiamond(p.gx, p.gy, p.w, p.h, ok ? 'rgba(34,197,94,0.45)' : 'rgba(239,68,68,0.45)', '#fff');
+      drawBuildingModel(ctx, p.key, pc.x, pc.y + 4 * STATE.zoom, STATE.zoom * (p.w / 5), false);
+    }
+    requestAnimationFrame(render);
+  }
+  requestAnimationFrame(render);
+})();
