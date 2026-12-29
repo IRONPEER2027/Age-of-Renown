@@ -2,38 +2,31 @@
   'use strict';
 
   var BUILDINGS = {
-    keep:        { cat: 'civil',    w: 6, h: 6,  name: 'Keep',             info: 'Main Fortress' },
-    stoneQuarry: { cat: 'civil',    w: 5, h: 5,  name: 'Stone quarry',     info: 'Produces Stone' },
-    farmhouse:   { cat: 'civil',    w: 5, h: 5,  name: 'Farmhouse',        info: 'Produces Food' },
-    dwelling:    { cat: 'civil',    w: 5, h: 5,  name: 'Dwelling',         info: 'Increases Citizens' },
-    woodcutter:  { cat: 'civil',    w: 5, h: 5,  name: 'Woodcutter',       info: 'Produces Wood' },
-    storehouse:  { cat: 'civil',    w: 5, h: 5,  name: 'Storehouse',       info: 'Resource Storage' },
-    bakery:      { cat: 'civil',    w: 5, h: 5,  name: 'Bakery',           info: 'Reduces Food Use' },
-    flourMill:   { cat: 'civil',    w: 5, h: 5,  name: 'Flour mill',       info: 'Boosts Food Prod' },
-    granary:     { cat: 'civil',    w: 5, h: 5,  name: 'Granary',          info: 'Advanced Food' },
-    ironMine:    { cat: 'civil',    w: 5, h: 5,  name: 'Iron mine',        info: 'Produces Iron' },
-    guardhouse:  { cat: 'military', w: 6, h: 6,  name: 'Guardhouse',       info: 'City Watch Guards' },
-    barracks:    { cat: 'military', w: 6, h: 6,  name: 'Barracks',         info: 'Recruits Soldiers' },
-    defWorkshop: { cat: 'military', w: 5, h: 5,  name: 'Defense workshop', info: 'Builds Wall Tools' },
-    stables:     { cat: 'military', w: 6, h: 8,  name: 'Stables',          info: 'Faster Travel' },
-    stronghold:  { cat: 'military', w: 5, h: 5,  name: 'Stronghold',       info: 'Troop Bunker' },
-    watchtower:  { cat: 'military', w: 5, h: 5,  name: 'Watchtower',       info: 'Early Attack Warn' },
-    drillGround: { cat: 'military', w: 6, h: 10, name: 'Drill ground',     info: 'Larger Army Queue' },
-    forge:       { cat: 'military', w: 5, h: 5,  name: 'Forge',            info: 'Crafts Equipment' },
-    relicus:     { cat: 'military', w: 5, h: 5,  name: 'Relicus',          info: 'Relic Conservatory' },
-    armory:      { cat: 'military', w: 5, h: 5,  name: 'Armory',           info: 'Equipment Vault' }
+    keep:        { cat: 'civil',    w: 6, h: 6,  name: 'Keep',             wood: 0,    stone: 0,    sec: 30,   xp: 10, info: 'Main Fortress & Storage' },
+    stoneQuarry: { cat: 'civil',    w: 5, h: 5,  name: 'Stone quarry',     wood: 14,   stone: 0,    sec: 300,  xp: 2,  info: 'Produces Stone (+120/hr)' },
+    farmhouse:   { cat: 'civil',    w: 5, h: 5,  name: 'Farmhouse',        wood: 30,   stone: 0,    sec: 300,  xp: 3,  info: 'Produces Food (+180/hr)' },
+    dwelling:    { cat: 'civil',    w: 5, h: 5,  name: 'Dwelling',         wood: 20,   stone: 10,   sec: 300,  xp: 3,  info: 'Increases Citizens (+15)' },
+    woodcutter:  { cat: 'civil',    w: 5, h: 5,  name: 'Woodcutter',       wood: 0,    stone: 14,   sec: 300,  xp: 2,  info: 'Produces Wood (+120/hr)' },
+    storehouse:  { cat: 'civil',    w: 5, h: 5,  name: 'Storehouse',       wood: 65,   stone: 55,   sec: 600,  xp: 5,  info: 'Storage Capacity (+2,000)' },
+    bakery:      { cat: 'civil',    w: 5, h: 5,  name: 'Bakery',           wood: 140,  stone: 180,  sec: 900,  xp: 8,  info: 'Reduces Food Consumption (-10%)' },
+    flourMill:   { cat: 'civil',    w: 5, h: 5,  name: 'Flour mill',       wood: 220,  stone: 260,  sec: 1200, xp: 10, info: 'Boosts Food Production (+15%)' },
+    granary:     { cat: 'civil',    w: 5, h: 5,  name: 'Granary',          wood: 450,  stone: 520,  sec: 1800, xp: 15, info: 'High-Yield Food Farm (+420/hr)' },
+    ironMine:    { cat: 'civil',    w: 5, h: 5,  name: 'Iron mine',        wood: 380,  stone: 440,  sec: 1500, xp: 12, info: 'Produces Iron Ore (+95/hr)' },
+    guardhouse:  { cat: 'military', w: 6, h: 6,  name: 'Guardhouse',       wood: 45,   stone: 35,   sec: 480,  xp: 4,  info: 'City Watch Agents (+5)' },
+    barracks:    { cat: 'military', w: 6, h: 6,  name: 'Barracks',         wood: 50,   stone: 40,   sec: 600,  xp: 5,  info: 'Recruits Soldiers (+10% Speed)' },
+    defWorkshop: { cat: 'military', w: 5, h: 5,  name: 'Defense workshop', wood: 85,   stone: 75,   sec: 720,  xp: 6,  info: 'Builds Wall Defense Tools' },
+    stables:     { cat: 'military', w: 6, h: 8,  name: 'Stables',          wood: 190,  stone: 160,  sec: 1200, xp: 9,  info: 'Faster Army Travel (+15%)' },
+    stronghold:  { cat: 'military', w: 5, h: 5,  name: 'Stronghold',       wood: 240,  stone: 310,  sec: 1500, xp: 11, info: 'Protects Troops From Raids' },
+    watchtower:  { cat: 'military', w: 5, h: 5,  name: 'Watchtower',       wood: 150,  stone: 210,  sec: 900,  xp: 7,  info: 'Early Attack Warning (+15%)' },
+    drillGround: { cat: 'military', w: 6, h: 10, name: 'Drill ground',     wood: 320,  stone: 280,  sec: 1800, xp: 14, info: 'Increases Recruitment Queue' },
+    forge:       { cat: 'military', w: 5, h: 5,  name: 'Forge',            wood: 290,  stone: 340,  sec: 1500, xp: 12, info: 'Forges Commander Gear' },
+    relicus:     { cat: 'military', w: 5, h: 5,  name: 'Relicus',          wood: 420,  stone: 480,  sec: 2400, xp: 18, info: 'Fuses Relic Equipment' },
+    armory:      { cat: 'military', w: 5, h: 5,  name: 'Armory',           wood: 360,  stone: 410,  sec: 1800, xp: 14, info: 'Stores Equipment (+250 Slots)' }
   };
 
   var STATE = {
-    realm: 'verdant',
-    zoom: 0.65,
-    camX: 0,
-    camY: -20,
-    selected: null,
-    placing: null,
-    items: new Array(
-      { key: 'keep', label: 'Keep Lv.1', gx: 9, gy: 2, w: 6, h: 6 }
-    )
+    realm: 'verdant', zoom: 0.65, camX: 0, camY: -20, selected: null, placing: null,
+    items: new Array({ key: 'keep', label: 'Keep Lv.1', gx: 9, gy: 2, w: 6, h: 6, endAt: 0 })
   };
   var REALMS = {
     verdant: { bg: '#4f8034', tile: '#6ca349', line: '#365314' },
@@ -48,6 +41,12 @@
     storm:   { bg: '#0f294a', tile: '#1d4ed8', line: '#38bdf8' }
   };
 
+  function fmtTime(sec) {
+    var s = Math.max(0, Math.ceil(sec));
+    var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
+    return (h < 10 ? '0' + h : h) + ':' + (m < 10 ? '0' + m : m) + ':' + (r < 10 ? '0' + r : r);
+  }
+
   function isBlocked(gx, gy, w, h, ignore) {
     if (gx < 0 || gy < 0 || (gx + w) > 24 || (gy + h) > 24) return true;
     for (var i = 0; i < STATE.items.length; i++) {
@@ -61,103 +60,124 @@
   function openBox(title) {
     var old = document.getElementById('clean-modal');
     if (old) old.remove();
-    var m = document.createElement('div');
-    m.id = 'clean-modal';
-    Object.assign(m.style, {
-      position: 'fixed', inset: '0', background: 'rgba(0,0,0,0.65)',
-      display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 9500
-    });
+    var m = document.createElement('div'); m.id = 'clean-modal';
+    Object.assign(m.style, { position: 'fixed', inset: '0', background: 'rgba(0,0,0,0.68)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 9500 });
     var box = document.createElement('div');
-    Object.assign(box.style, {
-      background: '#fffbeb', border: '2px solid #8c6239', borderRadius: '12px',
-      padding: '12px', width: '92%', maxWidth: '420px', maxHeight: '78vh', overflowY: 'auto'
-    });
+    Object.assign(box.style, { background: '#f5ebd6', border: '3px solid #6b4423', borderRadius: '10px', padding: '10px', width: '94%', maxWidth: '430px', maxHeight: '80vh', overflowY: 'auto' });
     var head = document.createElement('div');
-    Object.assign(head.style, {
-      display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-      borderBottom: '1px solid #d97706', paddingBottom: '6px', marginBottom: '8px'
-    });
-    head.innerHTML = '<b style="color:#78350f;font-size:14px;">' + title + '</b>';
-    var xBtn = document.createElement('button');
-    xBtn.textContent = 'X';
-    Object.assign(xBtn.style, { background: '#b91c1c', color: '#fff', border: 'none', borderRadius: '5px', padding: '3px 9px', fontWeight: 'bold' });
+    Object.assign(head.style, { display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#e6d3ad', border: '1px solid #9c6f44', borderRadius: '6px', padding: '6px 10px', marginBottom: '8px' });
+    head.innerHTML = '<b style="color:#451a03;font-size:14px;">' + title + '</b>';
+    var xBtn = document.createElement('button'); xBtn.textContent = '✕';
+    Object.assign(xBtn.style, { background: '#991b1b', color: '#fff', border: '1px solid #fef3c7', borderRadius: '5px', padding: '3px 9px', fontWeight: 'bold' });
     xBtn.onclick = function() { m.remove(); };
     head.appendChild(xBtn); box.appendChild(head); m.appendChild(box); document.body.appendChild(m);
     return { m: m, box: box };
   }
-  function isoPart(ctx, cx, cy, w, d, h, wallL, wallR, roofC, peak) {
+  function drawPrism(ctx, cx, cy, w, d, h, cL, cR, cTop, peak, timber) {
     var hw = w * 11, hd = d * 5.5;
-    ctx.strokeStyle = '#291d12'; ctx.lineWidth = 1;
-    ctx.fillStyle = wallL;
+    ctx.strokeStyle = '#1c1208'; ctx.lineWidth = 1.1;
+    ctx.fillStyle = cL;
     ctx.beginPath(); ctx.moveTo(cx - hw, cy); ctx.lineTo(cx, cy + hd);
     ctx.lineTo(cx, cy + hd - h); ctx.lineTo(cx - hw, cy - h); ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = wallR;
+    ctx.fillStyle = cR;
     ctx.beginPath(); ctx.moveTo(cx, cy + hd); ctx.lineTo(cx + hw, cy);
     ctx.lineTo(cx + hw, cy - h); ctx.lineTo(cx, cy + hd - h); ctx.closePath(); ctx.fill(); ctx.stroke();
+    if (timber) {
+      ctx.strokeStyle = '#3b200d'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(cx - hw * 0.5, cy + hd * 0.5); ctx.lineTo(cx - hw * 0.5, cy + hd * 0.5 - h);
+      ctx.moveTo(cx + hw * 0.5, cy + hd * 0.5); ctx.lineTo(cx + hw * 0.5, cy + hd * 0.5 - h); ctx.stroke();
+      ctx.fillStyle = '#fbbf24'; ctx.fillRect(cx - hw * 0.35, cy - h * 0.35, 3, 3);
+    }
+    ctx.strokeStyle = '#1c1208'; ctx.lineWidth = 1.1;
     if (peak > 0) {
-      ctx.fillStyle = roofC;
+      ctx.fillStyle = cTop;
       ctx.beginPath(); ctx.moveTo(cx - hw - 2, cy - h); ctx.lineTo(cx, cy + hd - h + 2);
       ctx.lineTo(cx + hw * 0.35, cy - hd * 0.35 - h - peak); ctx.lineTo(cx - hw * 0.65, cy - hd - h - peak);
       ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#451a03';
+      ctx.fillStyle = '#291509';
       ctx.beginPath(); ctx.moveTo(cx, cy + hd - h + 2); ctx.lineTo(cx + hw + 2, cy - h);
       ctx.lineTo(cx + hw * 0.35, cy - hd * 0.35 - h - peak); ctx.closePath(); ctx.fill(); ctx.stroke();
     } else {
-      ctx.fillStyle = roofC;
+      ctx.fillStyle = cTop;
       ctx.beginPath(); ctx.moveTo(cx, cy - hd - h); ctx.lineTo(cx + hw, cy - h);
       ctx.lineTo(cx, cy + hd - h); ctx.lineTo(cx - hw, cy - h); ctx.closePath(); ctx.fill(); ctx.stroke();
     }
   }
 
-  function drawBuildingModel(ctx, key, cx, cy, z) {
+  function drawBuildingModel(ctx, key, cx, cy, z, underBuild) {
     ctx.save(); ctx.translate(cx, cy); ctx.scale(z, z);
     if (key === 'keep') {
-      isoPart(ctx, 0, 3, 2.4, 2.4, 11, '#78716c', '#57534e', '#a8a29e', 0);
-      isoPart(ctx, 0, -4, 1.8, 1.8, 16, '#92400e', '#78350f', '#7c2d12', 10);
-      isoPart(ctx, 0, -14, 1.0, 1.0, 18, '#a16207', '#854d0e', '#991b1b', 11);
-      ctx.fillStyle = '#dc2626'; ctx.fillRect(0, -48, 10, 5);
+      drawPrism(ctx, 0, 4, 2.5, 2.5, 11, '#6b6661', '#4a4642', '#8c8680', 0, false);
+      drawPrism(ctx, 0, -3, 1.8, 1.8, 17, '#8c6d46', '#5e472c', '#7f1d1d', 11, true);
+      drawPrism(ctx, 0, -14, 0.9, 0.9, 19, '#a88456', '#6e5435', '#991b1b', 12, true);
+      ctx.fillStyle = '#dc2626'; ctx.fillRect(0, -51, 11, 5);
     } else if (key === 'stoneQuarry') {
-      isoPart(ctx, -2, 1, 1.6, 1.5, 11, '#78716c', '#57534e', '#64748b', 7);
-      isoPart(ctx, 11, 6, 0.6, 0.6, 6, '#94a3b8', '#64748b', '#cbd5e1', 0);
+      drawPrism(ctx, -3, 1, 1.5, 1.4, 11, '#7c5334', '#52341e', '#57534e', 7, true);
+      drawPrism(ctx, 10, 6, 0.6, 0.6, 6, '#9ca3af', '#6b7280', '#d1d5db', 0, false);
+      drawPrism(ctx, 14, 3, 0.4, 0.4, 4, '#6b7280', '#4b5563', '#9ca3af', 0, false);
     } else if (key === 'farmhouse' || key === 'bakery' || key === 'granary') {
-      isoPart(ctx, -2, 1, 1.6, 1.5, 12, '#92400e', '#78350f', key === 'bakery' ? '#b91c1c' : '#7c2d12', 10);
-      isoPart(ctx, 10, 6, 0.7, 0.6, 4, '#eab308', '#ca8a04', '#fef08a', 0);
+      drawPrism(ctx, -3, 1, 1.5, 1.4, 11, '#855834', '#57371d', key === 'bakery' ? '#991b1b' : '#4a3520', 10, true);
+      drawPrism(ctx, 10, 6, 0.7, 0.6, 4, '#d97706', '#b45309', '#facc15', 0, false);
     } else if (key === 'dwelling' || key === 'woodcutter' || key === 'storehouse') {
-      isoPart(ctx, 0, 1, 1.6, 1.6, 12, '#92400e', '#78350f', '#9a3412', 13);
-      isoPart(ctx, -9, 6, 0.6, 0.5, 4, '#b45309', '#78350f', '#d97706', 0);
+      drawPrism(ctx, 0, 1, 1.5, 1.5, 12, '#966842', '#614025', '#7c2d12', 14, true);
+      drawPrism(ctx, -10, 6, 0.6, 0.5, 4, '#92400e', '#5c2409', '#b45309', 0, false);
     } else if (key === 'flourMill') {
-      isoPart(ctx, 0, 3, 1.3, 1.3, 21, '#92400e', '#78350f', '#a16207', 8);
-      ctx.strokeStyle = '#fef3c7'; ctx.lineWidth = 2.5;
-      ctx.beginPath(); ctx.moveTo(-14, -24); ctx.lineTo(14, -6); ctx.moveTo(14, -24); ctx.lineTo(-14, -6); ctx.stroke();
+      drawPrism(ctx, 0, 3, 1.2, 1.2, 22, '#78716c', '#57534e', '#7c2d12', 9, true);
+      ctx.strokeStyle = '#e7d5b8'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(-15, -26); ctx.lineTo(15, -6); ctx.moveTo(15, -26); ctx.lineTo(-15, -6); ctx.stroke();
     } else if (key === 'ironMine' || key === 'watchtower') {
-      isoPart(ctx, 0, 2, 0.9, 0.9, 25, '#78350f', '#451a03', key === 'ironMine' ? '#475569' : '#1e3a8a', 8);
+      drawPrism(ctx, 0, 2, 0.9, 0.9, 25, '#6b6661', '#44403c', key === 'ironMine' ? '#334155' : '#1e3a8a', 9, true);
     } else if (key === 'guardhouse' || key === 'defWorkshop') {
-      isoPart(ctx, -3, 1, 1.5, 1.4, 11, '#92400e', '#78350f', '#b45309', 8);
-      isoPart(ctx, 10, 5, 0.5, 0.5, 13, '#78350f', '#451a03', '#f59e0b', 0);
+      drawPrism(ctx, -3, 1, 1.5, 1.4, 11, '#855834', '#57371d', '#9a3412', 9, true);
+      drawPrism(ctx, 10, 5, 0.5, 0.5, 13, '#78350f', '#451a03', '#d97706', 0, false);
     } else if (key === 'barracks' || key === 'stables') {
-      isoPart(ctx, 0, 2, 1.9, 1.5, 12, '#92400e', '#78350f', '#991b1b', 9);
+      drawPrism(ctx, 0, 2, 1.9, 1.5, 12, '#7c5334', '#4d311c', '#7f1d1d', 10, true);
     } else if (key === 'stronghold' || key === 'armory' || key === 'relicus') {
-      isoPart(ctx, 0, 2, 1.5, 1.5, 22, '#64748b', '#475569', key === 'relicus' ? '#0284c7' : '#334155', 6);
+      drawPrism(ctx, 0, 2, 1.5, 1.5, 22, '#57534e', '#3f3b37', key === 'relicus' ? '#0369a1' : '#334155', 7, true);
     } else if (key === 'drillGround') {
-      isoPart(ctx, 0, 2, 2.2, 1.4, 3, '#65a30d', '#4d7c0f', '#84cc16', 0);
-      isoPart(ctx, -9, -4, 0.7, 0.7, 9, '#991b1b', '#7f1d1d', '#fef08a', 6);
+      drawPrism(ctx, 0, 2, 2.2, 1.4, 3, '#4d7c0f', '#365314', '#65a30d', 0, false);
+      drawPrism(ctx, -9, -4, 0.7, 0.7, 9, '#7f1d1d', '#450a0a', '#f59e0b', 6, true);
     } else {
-      isoPart(ctx, 0, 2, 1.5, 1.5, 14, '#92400e', '#78350f', '#7c2d12', 9);
+      drawPrism(ctx, 0, 2, 1.5, 1.5, 14, '#855834', '#57371d', '#7c2d12', 9, true);
+    }
+    if (underBuild) {
+      ctx.strokeStyle = '#d97706'; ctx.lineWidth = 1.6;
+      ctx.strokeRect(-18, -26, 36, 32);
+      ctx.beginPath(); ctx.moveTo(-18, -26); ctx.lineTo(18, 6); ctx.moveTo(18, -26); ctx.lineTo(-18, 6); ctx.stroke();
     }
     ctx.restore();
   }
+  window.openSkipModal = function(item) {
+    var rem = Math.max(0, Math.ceil((item.endAt - Date.now()) / 1000));
+    if (rem <= 0) { item.endAt = 0; return; }
+    var ui = openBox('Under Construction: ' + item.label + ' (' + fmtTime(rem) + ')');
+    var row = document.createElement('div');
+    Object.assign(row.style, { display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '6px', marginBottom: '8px' });
+    new Array({ l: '1m', s: 60 }, { l: '5m', s: 300 }, { l: '10m', s: 600 }, { l: '30m', s: 1800 }).forEach(function(sk) {
+      var b = document.createElement('button'); b.textContent = '-' + sk.l;
+      Object.assign(b.style, { background: '#fef3c7', border: '1.5px solid #b45309', borderRadius: '6px', padding: '8px', fontWeight: 'bold', color: '#451a03' });
+      b.onclick = function() {
+        item.endAt -= sk.s * 1000;
+        if (Date.now() >= item.endAt) { item.endAt = 0; ui.m.remove(); } else window.openSkipModal(item);
+      };
+      row.appendChild(b);
+    });
+    ui.box.appendChild(row);
+    var fin = document.createElement('button'); fin.textContent = '🔨 Instant Finish (Skip All)';
+    Object.assign(fin.style, { width: '100%', background: '#4d9e19', color: '#fff', border: '2px solid #2b5e0b', borderRadius: '6px', padding: '10px', fontWeight: 'bold' });
+    fin.onclick = function() { item.endAt = 0; ui.m.remove(); };
+    ui.box.appendChild(fin);
+  };
+
   window.openBuildAndYardModal = function(cat) {
     var active = cat || 'civil';
-    var ui = openBox('Build Menu (' + active.toUpperCase() + ')');
+    var ui = openBox('Build menu — ' + (active === 'civil' ? 'Civil' : 'Military'));
     var tabs = document.createElement('div');
     Object.assign(tabs.style, { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px', marginBottom: '8px' });
-    ['civil', 'military'].forEach(function(c) {
+    new Array('civil', 'military').forEach(function(c) {
       var b = document.createElement('button');
-      b.textContent = c === 'civil' ? 'Civil Buildings' : 'Military Buildings';
-      Object.assign(b.style, {
-        padding: '7px', borderRadius: '6px', border: 'none', fontWeight: 'bold',
-        background: active === c ? '#d97706' : '#e5e7eb', color: active === c ? '#fff' : '#1f2937'
-      });
+      b.textContent = c === 'civil' ? 'Civil' : 'Military';
+      Object.assign(b.style, { padding: '7px', borderRadius: '6px', border: '1px solid #9c6f44', fontWeight: 'bold', background: active === c ? '#b45309' : '#e6d3ad', color: active === c ? '#fff' : '#451a03' });
       b.onclick = function() { window.openBuildAndYardModal(c); };
       tabs.appendChild(b);
     });
@@ -167,27 +187,27 @@
       var b = BUILDINGS[key];
       if (b.cat !== active || key === 'keep') return;
       var card = document.createElement('div');
-      Object.assign(card.style, {
-        display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-        background: '#fffbeb', border: '1px solid #d97706', borderRadius: '8px', padding: '6px', marginBottom: '6px'
-      });
-      var thumb = document.createElement('canvas'); thumb.width = 50; thumb.height = 50;
-      Object.assign(thumb.style, { background: '#e7e5e4', borderRadius: '6px', border: '1px solid #a8a29e' });
-      drawBuildingModel(thumb.getContext('2d'), key, 25, 37, 0.85);
+      Object.assign(card.style, { background: '#efe2c6', border: '1.5px solid #a67c52', borderRadius: '8px', padding: '6px', marginBottom: '7px' });
+      var topBar = document.createElement('div');
+      Object.assign(topBar.style, { display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #cbb286', paddingBottom: '3px', marginBottom: '5px', fontSize: '12px', color: '#3b200d' });
+      topBar.innerHTML = '<b>' + b.name + '</b><span style="background:#d97706;color:#fff;border-radius:99px;padding:0 6px;font-size:10px;font-weight:bold;">i</span>';
+      topBar.onclick = function() { openBox(b.name).box.innerHTML += '<p style="font-size:12px;">' + b.info + '<br>Footprint: ' + b.w + 'x' + b.h + '</p>'; };
+      card.appendChild(topBar);
 
-      var mid = document.createElement('div');
-      Object.assign(mid.style, { flex: '1', padding: '0 8px', fontSize: '11px', color: '#451a03' });
-      mid.innerHTML = '<b>' + b.name + '</b> (' + b.w + 'x' + b.h + ')<br>' + b.info;
+      var row = document.createElement('div');
+      Object.assign(row.style, { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px' });
+      var thumb = document.createElement('canvas'); thumb.width = 56; thumb.height = 56;
+      Object.assign(thumb.style, { background: '#dfd0b0', borderRadius: '6px', border: '1px solid #a67c52', flexShrink: '0' });
+      drawBuildingModel(thumb.getContext('2d'), key, 28, 42, 0.9, false);
 
-      var btn = document.createElement('button'); btn.textContent = 'Place';
-      Object.assign(btn.style, { background: '#16a34a', color: '#fff', border: 'none', borderRadius: '6px', padding: '8px 12px', fontWeight: 'bold' });
-      btn.onclick = function() {
-        ui.m.remove();
-        STATE.placing = { key: key, label: b.name, gx: 9, gy: 10, w: b.w, h: b.h };
-        STATE.selected = null;
-      };
-      card.appendChild(thumb); card.appendChild(mid); card.appendChild(btn);
-      ui.box.appendChild(card);
+      var stats = document.createElement('div');
+      Object.assign(stats.style, { flex: '1', fontSize: '11px', color: '#3b200d', lineHeight: '1.45' });
+      stats.innerHTML = '🪵 ' + b.wood + ' &nbsp; 🪨 ' + b.stone + ' &nbsp; ⊞ ' + b.w + 'x' + b.h + '<br>⏳ ' + fmtTime(b.sec) + ' &nbsp; ⭐ +' + b.xp + ' XP';
+
+      var btn = document.createElement('button'); btn.innerHTML = '🔨<br>Build';
+      Object.assign(btn.style, { background: '#4d9e19', color: '#fff', border: '2px solid #2b5e0b', borderRadius: '7px', padding: '6px 12px', fontWeight: 'bold', fontSize: '11px', lineHeight: '1.15' });
+      btn.onclick = function() { ui.m.remove(); STATE.placing = { key: key, label: b.name, gx: 9, gy: 10, w: b.w, h: b.h, sec: b.sec }; STATE.selected = null; };
+      row.appendChild(thumb); row.appendChild(stats); row.appendChild(btn); card.appendChild(row); ui.box.appendChild(card);
     });
   };
   window.goToRealmMap = function(r, btn) {
@@ -247,28 +267,21 @@
     STATE.selected = null;
     for (var j = STATE.items.length - 1; j >= 0; j--) {
       var it = STATE.items.at(j);
-      if (g.gx >= it.gx && g.gx < it.gx + it.w && g.gy >= it.gy && g.gy < it.gy + it.h) { STATE.selected = it; break; }
+      if (g.gx >= it.gx && g.gx < it.gx + it.w && g.gy >= it.gy && g.gy < it.gy + it.h) {
+        STATE.selected = it;
+        if (it.endAt > Date.now()) window.openSkipModal(it);
+        break;
+      }
     }
   }
 
   canvas.addEventListener('touchstart', function(e) {
-    if (e.touches.length >= 2) {
-      wasPinch = true; drag = false;
-      var t0 = e.touches.item(0), t1 = e.touches.item(1);
-      pinchDist = Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY);
-    } else if (e.touches.length === 1) {
-      drag = true; moved = false; wasPinch = false;
-      lx = e.touches.item(0).clientX; ly = e.touches.item(0).clientY;
-    }
+    if (e.touches.length >= 2) { wasPinch = true; drag = false; var t0 = e.touches.item(0), t1 = e.touches.item(1); pinchDist = Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY); }
+    else if (e.touches.length === 1) { drag = true; moved = false; wasPinch = false; lx = e.touches.item(0).clientX; ly = e.touches.item(0).clientY; }
   }, { passive: true });
 
   canvas.addEventListener('touchmove', function(e) {
-    if (e.touches.length >= 2) {
-      var t0 = e.touches.item(0), t1 = e.touches.item(1);
-      var nd = Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY);
-      if (pinchDist > 0) STATE.zoom = Math.max(0.32, Math.min(1.6, STATE.zoom * (nd / pinchDist)));
-      pinchDist = nd; return;
-    }
+    if (e.touches.length >= 2) { var t0 = e.touches.item(0), t1 = e.touches.item(1); var nd = Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY); if (pinchDist > 0) STATE.zoom = Math.max(0.32, Math.min(1.6, STATE.zoom * (nd / pinchDist))); pinchDist = nd; return; }
     if (!drag || wasPinch || e.touches.length !== 1) return;
     var nx = e.touches.item(0).clientX, ny = e.touches.item(0).clientY;
     if (Math.abs(nx - lx) > 5 || Math.abs(ny - ly) > 5) moved = true;
@@ -276,32 +289,34 @@
   }, { passive: true });
 
   canvas.addEventListener('touchend', function(e) {
-    if (e.touches.length === 0) {
-      if (!moved && !wasPinch && e.changedTouches.length === 1) {
-        handleTap(e.changedTouches.item(0).clientX, e.changedTouches.item(0).clientY);
-      }
-      drag = false; wasPinch = false; pinchDist = 0;
-    }
+    if (e.touches.length === 0) { if (!moved && !wasPinch && e.changedTouches.length === 1) handleTap(e.changedTouches.item(0).clientX, e.changedTouches.item(0).clientY); drag = false; wasPinch = false; pinchDist = 0; }
   });
 
   function render() {
-    var st = REALMS[STATE.realm] || REALMS.verdant;
+    var st = REALMS[STATE.realm] || REALMS.verdant, now = Date.now();
     ctx.fillStyle = st.bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
     drawDiamond(-4, -4, 32, 32, '#0369a1', '#38bdf8');
     drawDiamond(0, 0, 24, 24, st.tile, st.line);
     drawWall(0, -1.5, 24, 1.5, 14, '#92400e'); drawWall(-1.5, 0, 1.5, 24, 14, '#92400e');
     drawWall(0, 24, 9, 1.5, 14, '#a16207'); drawWall(15, 24, 9, 1.5, 14, '#a16207'); drawWall(24, 0, 1.5, 24, 14, '#a16207');
     STATE.items.slice().sort(function(a, b) { return (a.gx + a.gy) - (b.gx + b.gy); }).forEach(function(it) {
-      drawDiamond(it.gx, it.gy, it.w, it.h, STATE.selected === it ? 'rgba(250,204,21,0.4)' : 'rgba(0,0,0,0.18)', '#fef08a');
+      if (it.endAt > 0 && now >= it.endAt) it.endAt = 0;
+      var building = it.endAt > now;
+      drawDiamond(it.gx, it.gy, it.w, it.h, STATE.selected === it ? 'rgba(250,204,21,0.35)' : 'rgba(0,0,0,0.16)', '#fef08a');
       var c = toIso(it.gx + it.w / 2, it.gy + it.h / 2);
-      drawBuildingModel(ctx, it.key, c.x, c.y + 4 * STATE.zoom, STATE.zoom * (it.w / 5));
+      drawBuildingModel(ctx, it.key, c.x, c.y + 4 * STATE.zoom, STATE.zoom * (it.w / 5), building);
+      if (building) {
+        ctx.fillStyle = 'rgba(15,23,42,0.88)'; ctx.fillRect(c.x - 36, c.y - 36 * STATE.zoom, 72, 16);
+        ctx.fillStyle = '#fde047'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('🔨 ' + fmtTime((it.endAt - now) / 1000), c.x, c.y - 36 * STATE.zoom + 12);
+      }
     });
     BTNS = new Array();
     if (STATE.placing) {
       var p = STATE.placing, ok = !isBlocked(p.gx, p.gy, p.w, p.h), pc = toIso(p.gx + p.w / 2, p.gy + p.h / 2);
       drawDiamond(p.gx, p.gy, p.w, p.h, ok ? 'rgba(34,197,94,0.45)' : 'rgba(239,68,68,0.45)', '#fff');
-      drawBuildingModel(ctx, p.key, pc.x, pc.y + 4 * STATE.zoom, STATE.zoom * (p.w / 5));
-      var okB = { x: pc.x + 36, y: pc.y - 32, r: 21, fn: function() { if (!isBlocked(p.gx, p.gy, p.w, p.h)) { STATE.items.push(p); STATE.placing = null; } } };
+      drawBuildingModel(ctx, p.key, pc.x, pc.y + 4 * STATE.zoom, STATE.zoom * (p.w / 5), false);
+      var okB = { x: pc.x + 36, y: pc.y - 32, r: 21, fn: function() { if (!isBlocked(p.gx, p.gy, p.w, p.h)) { STATE.items.push({ key: p.key, label: p.label + ' Lv.1', gx: p.gx, gy: p.gy, w: p.w, h: p.h, endAt: Date.now() + (p.sec * 1000) }); STATE.placing = null; } } };
       var noB = { x: pc.x - 36, y: pc.y - 32, r: 21, fn: function() { STATE.placing = null; } };
       BTNS.push(okB); BTNS.push(noB);
       ctx.fillStyle = '#16a34a'; ctx.beginPath(); ctx.arc(okB.x, okB.y, 19, 0, Math.PI * 2); ctx.fill();
