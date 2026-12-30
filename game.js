@@ -229,7 +229,6 @@
     };
     bar.appendChild(noBtn); bar.appendChild(okBtn); document.body.appendChild(bar);
   }
-
   function syncArcMenu() {
     var old = document.getElementById('e4k-arc-menu'); if (old) old.remove();
     if (!STATE.selected || STATE.placing) return;
@@ -261,7 +260,6 @@
     });
     document.body.appendChild(wrap);
   }
-
   window.openSkipModal = function(item) {
     var rem = Math.max(0, Math.ceil((item.endAt - Date.now()) / 1000));
     if (rem <= 0) { item.endAt = 0; syncArcMenu(); return; }
@@ -350,7 +348,6 @@
     ctx.fillStyle = '#451a03'; ctx.beginPath(); ctx.moveTo(p2.x, p2.y); ctx.lineTo(p1.x, p1.y); ctx.lineTo(p1.x, p1.y - lift); ctx.lineTo(p2.x, p2.y - lift); ctx.fill();
     ctx.fillStyle = topColor; ctx.beginPath(); ctx.moveTo(p0.x, p0.y - lift); ctx.lineTo(p1.x, p1.y - lift); ctx.lineTo(p2.x, p2.y - lift); ctx.lineTo(p3.x, p3.y - lift); ctx.fill();
   }
-
   function clearHold() { if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; } }
 
   function handleTap(px, py) {
