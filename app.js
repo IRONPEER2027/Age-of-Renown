@@ -76,9 +76,8 @@
     function closeMe(e) { if (e) { e.preventDefault(); e.stopPropagation(); } m.remove(); }
     xBtn.onclick = closeMe; xBtn.ontouchend = closeMe;
     head.appendChild(xBtn); box.appendChild(head); m.appendChild(box); document.body.appendChild(m);
-    return { m: m, box: box };
-  }
-  function drawPrism(ctx, cx, cy, gw, gd, h, cL, cR, cTop, peak, style) {
+    
+  function drawPrism(ctx, cx, cy, gw, gd, h, cL, cR, cTop, peak, style, hasDoor) {
     var topX = cx + (gw - gd) * 7, topY = cy - (gw + gd) * 3.5;
     var rX = cx + (gw + gd) * 7, rY = cy + (gw - gd) * 3.5;
     var bX = cx + (gd - gw) * 7, bY = cy + (gw + gd) * 3.5;
@@ -112,8 +111,12 @@
         ctx.strokeRect(bX + (rX - bX) * 0.58, bY + (rY - bY) * 0.58 - h * 0.72, 4.2, 4.2);
         ctx.fillStyle = '#facc15'; ctx.fillRect(lX + (bX - lX) * 0.66, lY + (bY - lY) * 0.66 - h * 0.44, 4.2, 5.5);
         ctx.strokeStyle = '#78350f'; ctx.strokeRect(lX + (bX - lX) * 0.66, lY + (bY - lY) * 0.66 - h * 0.44, 4.2, 5.5);
-        ctx.fillStyle = '#291509'; ctx.fillRect(bX + (rX - bX) * 0.22, bY + (rY - bY) * 0.22 - 8, 5.5, 8);
-        ctx.strokeStyle = '#d97706'; ctx.lineWidth = 0.8; ctx.strokeRect(bX + (rX - bX) * 0.22, bY + (rY - bY) * 0.22 - 8, 5.5, 8);
+      }
+      if (hasDoor && h >= 12 && gw >= 2.2) {
+        var d0x = bX + (rX - bX) * 0.2, d0y = bY + (rY - bY) * 0.2;
+        var d1x = bX + (rX - bX) * 0.34, d1y = bY + (rY - bY) * 0.34;
+        ctx.fillStyle = '#3b1d08'; ctx.strokeStyle = '#1c1208'; ctx.lineWidth = 0.9;
+        ctx.beginPath(); ctx.moveTo(d0x, d0y); ctx.lineTo(d1x, d1y); ctx.lineTo(d1x, d1y - 8); ctx.quadraticCurveTo((d0x + d1x) * 0.5, (d0y + d1y) * 0.5 - 10.5, d0x, d0y - 8); ctx.closePath(); ctx.fill(); ctx.stroke();
       }
     }
 
@@ -162,76 +165,79 @@
   function drawBuildingModel(ctx, key, cx, cy, z, underBuild) {
     ctx.save(); ctx.translate(cx, cy); ctx.scale(z, z);
     if (key === 'keep') {
-      drawPrism(ctx, 0, 2, 5.9, 5.9, 15, '#6b6661', '#4a4642', '#8c8680', 0, 'base');
-      drawPrism(ctx, -38, 2, 1.2, 1.2, 26, '#78716c', '#57534e', '#7f1d1d', 11, 'base');
-      drawPrism(ctx, 38, 2, 1.2, 1.2, 26, '#78716c', '#57534e', '#7f1d1d', 11, 'base');
-      drawPrism(ctx, 0, -17, 1.2, 1.2, 27, '#78716c', '#57534e', '#7f1d1d', 11, 'base');
-      drawPrism(ctx, 0, 19, 1.5, 1.1, 14, '#57534e', '#3f3b37', '#78716c', 0, 'base');
-      drawPrism(ctx, 0, -4, 3.8, 3.8, 22, '#a88456', '#6e5435', '#7f1d1d', 16, 'tudor');
-      drawPrism(ctx, 0, -21, 1.9, 1.9, 24, '#bfa074', '#7c5e3c', '#991b1b', 17, 'tudor');
-      var wv = Math.sin(Date.now() / 240) * 1.5;
-      ctx.strokeStyle = '#fef3c7'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(0, -61); ctx.lineTo(0, -74); ctx.stroke();
-      ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.moveTo(0, -74); ctx.quadraticCurveTo(9, -75 + wv, 18, -73 - wv); ctx.lineTo(18, -66 - wv); ctx.quadraticCurveTo(9, -68 + wv, 0, -66.5); ctx.fill();
-      ctx.fillStyle = '#facc15'; ctx.fillRect(3, -72 + wv * 0.4, 4.5, 3.5);
+      drawPrism(ctx, 0, 2, 5.9, 5.9, 15, '#6b6661', '#4a4642', '#8c8680', 0, 'base', false);
+      drawPrism(ctx, -38, 2, 1.2, 1.2, 26, '#78716c', '#57534e', '#7f1d1d', 11, 'base', false);
+      drawPrism(ctx, 38, 2, 1.2, 1.2, 26, '#78716c', '#57534e', '#7f1d1d', 11, 'base', false);
+      drawPrism(ctx, 0, -17, 1.2, 1.2, 27, '#78716c', '#57534e', '#7f1d1d', 11, 'base', false);
+      drawPrism(ctx, 0, 19, 1.5, 1.1, 14, '#57534e', '#3f3b37', '#78716c', 0, 'base', true);
+      drawPrism(ctx, 0, -4, 3.8, 3.8, 22, '#a88456', '#6e5435', '#7f1d1d', 16, 'tudor', false);
+      drawPrism(ctx, 0, -21, 1.9, 1.9, 24, '#bfa074', '#7c5e3c', '#991b1b', 17, 'tudor', false);
+      var ph = Date.now() / 220;
+      ctx.strokeStyle = '#fef3c7'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(0, -61); ctx.lineTo(0, -75); ctx.stroke();
+      ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.moveTo(0, -75);
+      for (var fx = 1; fx <= 18; fx++) ctx.lineTo(fx, -75 + Math.sin(ph - fx * 0.36) * (fx * 0.11));
+      for (var bx = 18; bx >= 0; bx--) ctx.lineTo(bx, -67.5 + Math.sin(ph - bx * 0.36) * (bx * 0.11));
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#facc15'; ctx.fillRect(3.5, -72.5 + Math.sin(ph - 1.2) * 0.5, 4, 3);
     } else if (key === 'stoneQuarry') {
-      drawPrism(ctx, -8, 1, 3.3, 3.3, 17, '#78716c', '#57534e', '#475569', 12, 'tudor');
-      drawPrism(ctx, 21, 6, 1.6, 1.6, 10, '#9ca3af', '#6b7280', '#e5e7eb', 0, 'base');
+      drawPrism(ctx, -8, 1, 3.3, 3.3, 17, '#78716c', '#57534e', '#475569', 12, 'tudor', true);
+      drawPrism(ctx, 21, 6, 1.6, 1.6, 10, '#9ca3af', '#6b7280', '#e5e7eb', 0, 'base', false);
       ctx.strokeStyle = '#78350f'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(8, 3); ctx.lineTo(8, -22); ctx.lineTo(24, -14); ctx.stroke();
     } else if (key === 'farmhouse') {
-      drawPrism(ctx, -8, 1, 3.3, 3.3, 16, '#966842', '#614025', '#854d0e', 16, 'tudor');
-      drawPrism(ctx, -18, -14, 0.5, 0.5, 10, '#78716c', '#57534e', '#334155', 0, '');
-      drawPrism(ctx, 21, 6, 1.7, 1.7, 8, '#eab308', '#ca8a04', '#fef08a', 0, '');
+      drawPrism(ctx, -8, 1, 3.3, 3.3, 16, '#966842', '#614025', '#854d0e', 16, 'tudor', true);
+      drawPrism(ctx, -18, -14, 0.5, 0.5, 10, '#78716c', '#57534e', '#334155', 0, '', false);
+      drawPrism(ctx, 21, 6, 1.7, 1.7, 8, '#eab308', '#ca8a04', '#fef08a', 0, '', false);
       drawSmoke(ctx, -18, -25);
     } else if (key === 'dwelling') {
-      drawPrism(ctx, 0, 1, 4.8, 4.8, 18, '#e7d5b8', '#c4ae8c', '#7c2d12', 19, 'tudor');
-      drawPrism(ctx, -15, -13, 1.6, 1.6, 13, '#e7d5b8', '#c4ae8c', '#991b1b', 11, 'tudor');
-      drawPrism(ctx, 19, -12, 0.5, 0.5, 11, '#78716c', '#57534e', '#334155', 0, '');
+      drawPrism(ctx, 0, 1, 4.8, 4.8, 18, '#e7d5b8', '#c4ae8c', '#7c2d12', 19, 'tudor', true);
+      drawPrism(ctx, -15, -13, 1.6, 1.6, 13, '#e7d5b8', '#c4ae8c', '#991b1b', 11, 'tudor', false);
+      drawPrism(ctx, 19, -12, 0.5, 0.5, 11, '#78716c', '#57534e', '#334155', 0, '', false);
       drawSmoke(ctx, 19, -24);
     } else if (key === 'woodcutter') {
-      drawPrism(ctx, -8, 1, 3.2, 3.2, 16, '#78350f', '#451a03', '#5c2409', 15, 'tudor');
-      drawPrism(ctx, 21, 6, 1.6, 1.5, 7, '#b45309', '#78350f', '#d97706', 0, '');
+      drawPrism(ctx, -8, 1, 3.2, 3.2, 16, '#78350f', '#451a03', '#5c2409', 15, 'tudor', true);
+      drawPrism(ctx, 21, 6, 1.6, 1.5, 7, '#b45309', '#78350f', '#d97706', 0, '', false);
     } else if (key === 'storehouse') {
-      drawPrism(ctx, 0, 1, 4.8, 4.8, 18, '#855834', '#57371d', '#4a3520', 15, 'tudor');
+      drawPrism(ctx, 0, 1, 4.8, 4.8, 18, '#855834', '#57371d', '#4a3520', 15, 'tudor', true);
     } else if (key === 'bakery') {
-      drawPrism(ctx, -6, 1, 3.8, 3.8, 17, '#b91c1c', '#7f1d1d', '#451a03', 16, 'tudor');
-      drawPrism(ctx, 20, -12, 0.6, 0.6, 12, '#78716c', '#57534e', '#334155', 0, '');
+      drawPrism(ctx, -6, 1, 3.8, 3.8, 17, '#b91c1c', '#7f1d1d', '#451a03', 16, 'tudor', true);
+      drawPrism(ctx, 20, -12, 0.6, 0.6, 12, '#78716c', '#57534e', '#334155', 0, '', false);
       drawSmoke(ctx, 20, -25);
     } else if (key === 'flourMill') {
-      drawPrism(ctx, -5, 2, 2.8, 2.8, 32, '#78716c', '#57534e', '#7c2d12', 14, 'base');
-      drawPrism(ctx, 21, 7, 1.5, 1.5, 7, '#d97706', '#b45309', '#fef3c7', 0, '');
+      drawPrism(ctx, -5, 2, 2.8, 2.8, 32, '#78716c', '#57534e', '#7c2d12', 14, 'base', true);
+      drawPrism(ctx, 21, 7, 1.5, 1.5, 7, '#d97706', '#b45309', '#fef3c7', 0, '', false);
       ctx.strokeStyle = '#fef3c7'; ctx.lineWidth = 3.4; ctx.beginPath(); ctx.moveTo(-30, -40); ctx.lineTo(22, -6); ctx.moveTo(22, -40); ctx.lineTo(-30, -6); ctx.stroke();
     } else if (key === 'granary') {
-      drawPrism(ctx, -12, 2, 2.5, 2.5, 28, '#a88456', '#6e5435', '#92400e', 15, 'tudor');
-      drawPrism(ctx, 15, 4, 2.4, 2.4, 22, '#a88456', '#6e5435', '#b45309', 13, 'tudor');
+      drawPrism(ctx, -12, 2, 2.5, 2.5, 28, '#a88456', '#6e5435', '#92400e', 15, 'tudor', true);
+      drawPrism(ctx, 15, 4, 2.4, 2.4, 22, '#a88456', '#6e5435', '#b45309', 13, 'tudor', false);
     } else if (key === 'ironMine') {
-      drawPrism(ctx, -8, 1, 3.2, 3.2, 17, '#475569', '#334155', '#1e293b', 13, 'base');
-      drawPrism(ctx, 20, 6, 1.7, 1.7, 11, '#334155', '#0f172a', '#64748b', 0, '');
+      drawPrism(ctx, -8, 1, 3.2, 3.2, 17, '#475569', '#334155', '#1e293b', 13, 'base', true);
+      drawPrism(ctx, 20, 6, 1.7, 1.7, 11, '#334155', '#0f172a', '#64748b', 0, '', false);
     } else if (key === 'guardhouse') {
-      drawPrism(ctx, 0, 2, 5.8, 5.8, 18, '#966842', '#614025', '#9a3412', 16, 'tudor');
+      drawPrism(ctx, 0, 2, 5.8, 5.8, 18, '#966842', '#614025', '#9a3412', 16, 'tudor', true);
     } else if (key === 'barracks') {
-      drawPrism(ctx, 0, 2, 5.8, 5.8, 19, '#855834', '#57371d', '#991b1b', 16, 'tudor');
+      drawPrism(ctx, 0, 2, 5.8, 5.8, 19, '#855834', '#57371d', '#991b1b', 16, 'tudor', true);
     } else if (key === 'defWorkshop') {
-      drawPrism(ctx, -5, 1, 3.8, 3.8, 17, '#7c5334', '#4d311c', '#b45309', 13, 'tudor');
-      drawPrism(ctx, 21, 7, 1.4, 1.4, 9, '#57534e', '#292524', '#94a3b8', 0, 'base');
+      drawPrism(ctx, -5, 1, 3.8, 3.8, 17, '#7c5334', '#4d311c', '#b45309', 13, 'tudor', true);
+      drawPrism(ctx, 21, 7, 1.4, 1.4, 9, '#57534e', '#292524', '#94a3b8', 0, 'base', false);
     } else if (key === 'stables') {
-      drawPrism(ctx, 0, 2, 5.8, 7.8, 17, '#92400e', '#5c2409', '#78350f', 15, 'tudor');
+      drawPrism(ctx, 0, 2, 5.8, 7.8, 17, '#92400e', '#5c2409', '#78350f', 15, 'tudor', true);
     } else if (key === 'stronghold') {
-      drawPrism(ctx, 0, 2, 4.8, 4.8, 30, '#57534e', '#3f3b37', '#334155', 9, 'base');
+      drawPrism(ctx, 0, 2, 4.8, 4.8, 30, '#57534e', '#3f3b37', '#334155', 9, 'base', true);
     } else if (key === 'watchtower') {
-      drawPrism(ctx, 0, 2, 4.6, 4.6, 12, '#6b6661', '#44403c', '#78716c', 0, 'base');
-      drawPrism(ctx, 0, -10, 2.2, 2.2, 28, '#78716c', '#57534e', '#1e3a8a', 14, 'base');
+      drawPrism(ctx, 0, 2, 4.6, 4.6, 12, '#6b6661', '#44403c', '#78716c', 0, 'base', true);
+      drawPrism(ctx, 0, -10, 2.2, 2.2, 28, '#78716c', '#57534e', '#1e3a8a', 14, 'base', false);
     } else if (key === 'drillGround') {
-      drawPrism(ctx, 0, 2, 5.8, 9.8, 16, '#855834', '#57371d', '#991b1b', 14, 'tudor');
-      drawPrism(ctx, -14, -7, 2.2, 2.2, 22, '#a88456', '#6e5435', '#7f1d1d', 12, 'tudor');
+      drawPrism(ctx, 0, 2, 5.8, 9.8, 16, '#855834', '#57371d', '#991b1b', 14, 'tudor', true);
+      drawPrism(ctx, -14, -7, 2.2, 2.2, 22, '#a88456', '#6e5435', '#7f1d1d', 12, 'tudor', false);
       ctx.fillStyle = '#facc15'; ctx.fillRect(-15, -45, 14, 6);
     } else if (key === 'forge') {
-      drawPrism(ctx, -5, 1, 3.7, 3.7, 18, '#57534e', '#292524', '#9a3412', 13, 'base');
-      drawPrism(ctx, 20, -12, 0.65, 0.65, 13, '#44403c', '#1c1917', '#ea580c', 0, '');
+      drawPrism(ctx, -5, 1, 3.7, 3.7, 18, '#57534e', '#292524', '#9a3412', 13, 'base', true);
+      drawPrism(ctx, 20, -12, 0.65, 0.65, 13, '#44403c', '#1c1917', '#ea580c', 0, '', false);
       drawSmoke(ctx, 20, -26);
     } else if (key === 'relicus') {
-      drawPrism(ctx, 0, 2, 4.8, 4.8, 21, '#cbd5e1', '#94a3b8', '#0284c7', 14, 'base');
+      drawPrism(ctx, 0, 2, 4.8, 4.8, 21, '#cbd5e1', '#94a3b8', '#0284c7', 14, 'base', true);
     } else if (key === 'armory') {
-      drawPrism(ctx, 0, 2, 4.8, 4.8, 23, '#475569', '#1e293b', '#7f1d1d', 13, 'base');
+      drawPrism(ctx, 0, 2, 4.8, 4.8, 23, '#475569', '#1e293b', '#7f1d1d', 13, 'base', true);
     }
     if (underBuild) {
       ctx.strokeStyle = '#d97706'; ctx.lineWidth = 2; ctx.strokeRect(-28, -36, 56, 44);
@@ -464,3 +470,5 @@
   }
   requestAnimationFrame(render);
 })();
+
+  
