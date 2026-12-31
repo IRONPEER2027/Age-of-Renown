@@ -458,5 +458,58 @@
     }
   }, { passive: false });
 
-  canvas.addEventListener('touchmove', function(e) {
-    if (document.getElementById
+    canvas.addEventListener('touchmove', function(e) {
+    if (document.getElementById('clean-modal')) return;
+    e.preventDefault();
+    if (e.touches.length >= 2) { clearHold(); var t0 = e.touches.item(0), t1 = e.touches.item(1); var nd = Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY); if (pinchDist > 0) STATE.zoom = Math.max(0.32, Math.min(2.2, STATE.zoom * (nd / pinchDist))); pinchDist = nd; return; }
+    if (wasPinch || e.touches.length !== 1) return;
+    var nx = e.touches.item(0).clientX, ny = e.touches.item(0).clientY;
+    if (Math.abs(nx - lx) > 14 || Math.abs(ny - ly) > 14) { moved = true; clearHold(); }
+    if (dragBuild && STATE.placing) {
+      wasDragged = true;
+      var g = toGrid(nx, ny);
+      STATE.placing.gx = Math.max(0, Math.min(24 - STATE.placing.w, g.gx - grabOffX));
+      STATE.placing.gy = Math.max(0, Math.min(24 - STATE.placing.h, g.gy - grabOffY));
+    } else if (drag) { STATE.camX += nx - lx; STATE.camY += ny - ly; }
+    lx = nx; ly = ny;
+  }, { passive: false });
+
+  canvas.addEventListener('touchend', function(e) {
+    clearHold();
+    if (e.touches.length === 0) {
+      if (!moved && !wasPinch && !wasDragged && e.changedTouches.length === 1) {
+        var tch = e.changedTouches.item(0);
+        handleTap(tch.clientX, tch.clientY);
+      }
+      drag = false; dragBuild = false; wasDragged = false; wasPinch = false; pinchDist = 0;
+    }
+  });
+
+  function render() {
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    var st = REALMS[STATE.realm] || REALMS.verdant, now = Date.now();
+    ctx.fillStyle = st.bg; ctx.fillRect(0, 0, W, H);
+    drawDiamond(-4, -4, 32, 32, '#0369a1', '#38bdf8'); drawDiamond(0, 0, 24, 24, st.tile, st.line);
+    drawWall(0, -1.5, 24, 1.5, 14, '#92400e'); drawWall(-1.5, 0, 1.5, 24, 14, '#92400e');
+    drawWall(0, 24, 9, 1.5, 14, '#a16207'); drawWall(15, 24, 9, 1.5, 14, '#a16207'); drawWall(24, 0, 1.5, 24, 14, '#a16207');
+    STATE.items.slice().sort(function(a, b) { return (a.gx + a.gy) - (b.gx + b.gy); }).forEach(function(it) {
+      if (it.endAt > 0 && now >= it.endAt) { it.endAt = 0; if (STATE.selected === it) syncArcMenu(); }
+      var building = it.endAt > now;
+      drawDiamond(it.gx, it.gy, it.w, it.h, STATE.selected === it ? 'rgba(250,204,21,0.35)' : 'rgba(0,0,0,0.16)', '#fef08a');
+      var c = toIso(it.gx + it.w / 2, it.gy + it.h / 2);
+      drawBuildingModel(ctx, it.key, c.x, c.y, STATE.zoom, building, it.rot || 0);
+      if (building) {
+        ctx.fillStyle = 'rgba(15,23,42,0.88)'; ctx.fillRect(c.x - 36, c.y - 36 * STATE.zoom, 72, 16);
+        ctx.fillStyle = '#fde047'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('🔨 ' + fmtTime((it.endAt - now) / 1000), c.x, c.y - 36 * STATE.zoom + 12);
+      }
+    });
+    if (STATE.placing) {
+      var p = STATE.placing, ok = !isBlocked(p.gx, p.gy, p.w, p.h), pc = toIso(p.gx + p.w / 2, p.gy + p.h / 2);
+      drawDiamond(p.gx, p.gy, p.w, p.h, ok ? 'rgba(34,197,94,0.45)' : 'rgba(239,68,68,0.45)', '#fff');
+      drawBuildingModel(ctx, p.key, pc.x, pc.y, STATE.zoom, false, p.rot || 0);
+    }
+    requestAnimationFrame(render);
+  }
+  requestAnimationFrame(render);
+})();
