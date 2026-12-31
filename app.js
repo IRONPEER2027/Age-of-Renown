@@ -374,6 +374,10 @@
       stats.innerHTML = '🪵 ' + b.wood + ' &nbsp; 🪨 ' + b.stone + ' &nbsp; ⊞ ' + b.w + 'x' + b.h + '<br>⏳ ' + fmtTime(b.sec) + ' &nbsp; ⭐ +' + b.xp + ' XP';
       var btn = document.createElement('button'); btn.innerHTML = '🔨<br>Build';
       btn.style.cssText = 'background:#4d9e19;color:#fff;border:2px solid #2b5e0b;border-radius:7px;padding:6px 12px;font-weight:bold;font-size:11px;line-height:1.15;';
+      row.appendChild(thumb); row.appendChild(stats); row.appendChild(btn); card.appendChild(row); ui.box.appendChild(card);
+    });
+  };
+
   window.goToRealmMap = function(r, btn) { STATE.realm = (r || 'verdant').toLowerCase(); document.querySelectorAll('.realm-btn').forEach(function(b) { b.classList.remove('active'); }); if (btn) btn.classList.add('active'); };
   window.setViewMode = function() {};
   window.openArmyAndHospitalModal = function() { openBox('Army & Barracks').box.innerHTML += '<p style="font-size:12px;">Troops ready.</p>'; };
